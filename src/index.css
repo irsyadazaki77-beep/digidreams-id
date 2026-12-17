@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  --color-alabaster: #F5F7FA;
+  --color-ice: #EBF0F7;
+  --color-card: #FFFFFF;
+  --color-navy-deep: #0B172E;
+  --color-navy-brand: #001848;
+  --color-navy-surface: #112242;
+  --color-digi-blue: #1664FE;
+  --color-digi-blue-dark: #0A66C2;
+  --color-digi-emerald: #10B981;
+}
+
+/* ==================== DIGIDREAMS BRAND COLOR TOKENS ==================== */
+/* Referensi Resmi: Logo Digidreams (#1664FE & #001848) + Manifest (#0B172E & #0A66C2) */
+:root,
+[data-theme="day"] {
+  color-scheme: light;
+  --bg-canvas: #F5F7FA;
+  --bg-surface: #EBF0F7;
+  --bg-elevated: #FFFFFF;
+  --bg-dark-band: #0B172E;
+  --bg-dark-surface: #112242;
+
+  --ink-primary: #09152B;
+  --ink-secondary: #3B4C6B;
+  --ink-muted: #64748B;
+  --ink-on-dark: #F4F7FB;
+  --ink-on-dark-muted: #9FB3D4;
+
+  --accent-primary: #1664FE;
+  --accent-hover: #0A53E0;
+  --accent-soft: rgba(22, 100, 254, 0.1);
+  --accent-sage: #059669;
+  --accent-sage-soft: rgba(5, 150, 105, 0.1);
+
+  --status-available: #10B981;
+  --status-occupied: #EF4444;
+  --status-booked: #F59E0B;
+
+  --border-hairline: rgba(11, 23, 46, 0.12);
+  --border-strong: rgba(11, 23, 46, 0.24);
+  --border-dark: rgba(244, 247, 251, 0.14);
+  --shadow-tactile: 2px 2px 0 rgba(11, 23, 46, 0.08);
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg-canvas: #0B172E;
+  --bg-surface: #112242;
+  --bg-elevated: #162B52;
+  --bg-dark-band: #060E1E;
+  --bg-dark-surface: #0E1C38;
+
+  --ink-primary: #F4F7FB;
+  --ink-secondary: #C5D3EB;
+  --ink-muted: #8BA2C9;
+  --ink-on-dark: #F4F7FB;
+  --ink-on-dark-muted: #9FB3D4;
+
+  --accent-primary: #3B82FF;
+  --accent-hover: #5C98FF;
+  --accent-soft: rgba(59, 130, 255, 0.16);
+  --accent-sage: #34D399;
+  --accent-sage-soft: rgba(52, 211, 153, 0.14);
+
+  --status-available: #34D399;
+  --status-occupied: #F87171;
+  --status-booked: #FBBF24;
+
+  --border-hairline: rgba(244, 247, 251, 0.13);
+  --border-strong: rgba(244, 247, 251, 0.26);
+  --border-dark: rgba(244, 247, 251, 0.14);
+  --shadow-tactile: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.font-serif {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+h1 em,
+h2 em,
+h3 em {
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* Editorial Marquee Keyframes */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll-reverse 42s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
