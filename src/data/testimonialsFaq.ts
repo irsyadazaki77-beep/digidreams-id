@@ -147,7 +147,7 @@ export const FAQS: FaqItem[] = [
     code: 'Q.04',
     question: 'Apakah bisa datang langsung tanpa reservasi / booking?',
     answer:
-      'Bisa banget! Datang langsung (walk-in) gratis tanpa biaya booking dan bebas pilih spot duduk yang kosong. Denah meja di website hanya ilustrasi dan bukan data ketersediaan langsung. Untuk menanyakan atau memesan meja, hubungi kami via WhatsApp; staf akan mengonfirmasi ketersediaannya (meja yang dikonfirmasi ditahan ± 15 menit dari jam kedatangan, tanpa minimal order).',
+      'Bisa banget! Datang langsung (walk-in) tanpa biaya booking. Untuk menanyakan ketersediaan atau meminta reservasi, hubungi kami via WhatsApp; staf akan mengonfirmasikannya. Reservasi yang dikonfirmasi ditahan sekitar 15 menit dari waktu kedatangan.',
   },
   {
     code: 'Q.05',
@@ -171,7 +171,7 @@ export const FAQS: FaqItem[] = [
     code: 'Q.08',
     question: 'Apakah Digidreams melayani pesan antar (Delivery)?',
     answer:
-      'Layanan pesan antar (Delivery) online saat ini sedang dalam persiapan (Coming Soon). Website ini membantu menyusun permintaan menu dine-in atau takeaway dan membukanya di WhatsApp; pesanan belum dikirim otomatis ke sistem kasir dan perlu dikonfirmasi staf.',
+      'Saat ini website membantu menyusun permintaan menu dine-in atau takeaway dan membukanya di WhatsApp. Pesanan perlu dikirim oleh pengunjung dan dikonfirmasi staf; pemesanan online belum terhubung ke sistem kasir.',
   },
   {
     code: 'Q.09',
@@ -183,6 +183,6 @@ export const FAQS: FaqItem[] = [
     code: 'Q.10',
     question: 'Apakah pendaftaran membership Digidreams berbayar dan apa keuntungannya?',
     answer:
-      '100% GRATIS seumur hidup! Kamu bisa aktifkan opsi Member Digizens di Keranjang Order atau sebutkan nomor WhatsApp saat konfirmasi ke kasir untuk mendapatkan diskon 10% menu reguler serta mengumpulkan Poin Jam Terbang.',
+      'Membership Digizens menawarkan diskon 10% untuk menu reguler dan Poin Jam Terbang. Tanyakan cara bergabung kepada staf atau kunjungi halaman pendaftaran member.',
   },
 ];

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="day">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,10 +10,6 @@
     <meta
       name="description"
       content="Rekomendasi kopi Sukoharjo & coffee shop nugas terbaik dekat Solo (Surakarta & Solo Baru). Nikmati artisan specialty coffee, tempat kerja nyaman, WiFi 100 Mbps, colokan tiap meja, buka setiap hari s/d 02.00 subuh."
-    />
-    <meta
-      name="keywords"
-      content="kopi sukoharjo,kopi solo,coffee shop sukoharjo,coffee shop solo,tempat ngopi sukoharjo,tempat ngopi solo,cafe sukoharjo,cafe solo,cafe nugas sukoharjo,cafe nugas solo,kopi enak sukoharjo,kopi solo baru,wfc solo,wfc sukoharjo,coworking space sukoharjo,coworking space solo,tempat nongkrong sukoharjo,tempat nongkrong solo,digidreams cafe and space,digidreams space,specialty coffee sukoharjo,cafe wifi kencang sukoharjo,cafe buka malam sukoharjo"
     />
     <meta name="author" content="Digidreams Cafe and Space" />
     <meta name="robots" content="index, follow" />
@@ -39,23 +35,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://digidreams.id/images/spot-night.jpg" />
 
-    <!-- Prevent dark-mode FOUC before React hydration -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('digidreams-atmosphere-theme');
-          if (t === 'night' || t === 'day') {
-            document.documentElement.setAttribute('data-theme', t);
-          }
-        } catch (e) {}
-      })();
-    </script>
-
-    <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+    <!-- Google Fonts: Plus Jakarta Sans and Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -123,24 +107,26 @@
             ]
           },
           {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Apa saja fasilitas yang tersedia di Digidreams Cafe & Coworking Space Sukoharjo?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Digidreams menyediakan WiFi Fiber Optic 100+ Mbps, colokan listrik di setiap meja, parkir motor & mobil luas 100% gratis tanpa tukang parkir, Full AC, area outdoor smoking luas, musholla, toilet, dan specialty coffee."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Berapa jam operasional Digidreams dan apakah buka setiap hari?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Buka setiap hari pukul 09.00 pagi hingga 02.00 subuh (dini hari)."
-                }
-              }
+            "@type": "CafeOrCoffeeShop",
+            "@id": "https://digidreams.id/#cafe",
+            "name": "Digidreams Cafe and Space",
+            "url": "https://digidreams.id",
+            "telephone": "+6287879841058",
+            "priceRange": "Rp 8.000–Rp 45.000",
+            "currenciesAccepted": "IDR",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Jl. Jend. Sudirman No. 199, depan Menara Wijaya",
+              "addressLocality": "Sukoharjo",
+              "addressRegion": "Jawa Tengah",
+              "postalCode": "57521",
+              "addressCountry": "ID"
+            },
+            "hasMap": "https://maps.app.goo.gl/79DxANC9Jmd8DYNWA",
+            "openingHours": "Mo-Su 09:00-02:00",
+            "sameAs": [
+              "https://instagram.com/digidreams.space",
+              "https://tiktok.com/@digidreams.space"
             ]
           }
         ]
