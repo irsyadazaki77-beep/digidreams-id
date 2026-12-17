@@ -15,15 +15,15 @@ export function Navbar() {
   const closeMenu = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-slate-200/70 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 h-16 border-b border-stone-200/70 bg-[#FAF9F6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1140px] items-center justify-between gap-6 px-5">
         <a href="#top" aria-label="Digidreams Cafe & Space — beranda" onClick={closeMenu}>
           <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-8 w-auto" />
         </a>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 text-sm text-slate-600 md:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 text-sm text-stone-600 md:flex">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} className="transition-colors hover:text-slate-950" href={link.href}>
+            <a key={link.href} className="transition-colors hover:text-[#1664FE]" href={link.href}>
               {link.label}
             </a>
           ))}
@@ -35,7 +35,7 @@ export function Navbar() {
           </a>
           <button
             type="button"
-            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-2 text-stone-700 hover:bg-stone-100 md:hidden"
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((open) => !open)}
@@ -46,10 +46,10 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <nav aria-label="Navigasi mobile" className="border-b border-slate-200 bg-white px-5 pb-5 pt-2 shadow-sm md:hidden">
+        <nav aria-label="Navigasi mobile" className="border-b border-stone-200 bg-[#FAF9F6] px-5 pb-5 pt-2 shadow-sm md:hidden">
           <div className="mx-auto flex max-w-[1140px] flex-col">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu} className="border-b border-slate-100 py-3 text-sm text-slate-700">
+              <a key={link.href} href={link.href} onClick={closeMenu} className="border-b border-stone-100 py-3 text-sm text-stone-700">
                 {link.label}
               </a>
             ))}

@@ -10,8 +10,8 @@
 :root {
   color-scheme: light;
   font-family: var(--font-sans);
-  color: #0F172A;
-  background: #FAFAFA;
+  color: #1C1917;
+  background: #FAF9F6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -23,7 +23,7 @@
 body {
   min-width: 320px;
   margin: 0;
-  background: #FAFAFA;
+  background: #FAF9F6;
 }
 
 button, a {
@@ -53,7 +53,7 @@ button { cursor: pointer; }
 }
 
 .section-eyebrow {
-  color: #64748B;
+  color: #78716C;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -61,7 +61,7 @@ button { cursor: pointer; }
 
 .section-title {
   margin-top: 0.75rem;
-  color: #0F172A;
+  color: #1C1917;
   font-family: var(--font-heading);
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 600;
@@ -71,7 +71,7 @@ button { cursor: pointer; }
 
 .section-description {
   margin-top: 0.75rem;
-  color: #475569;
+  color: #57534E;
   font-size: 0.9375rem;
   line-height: 1.7;
 }
