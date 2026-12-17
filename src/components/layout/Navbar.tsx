@@ -3,10 +3,11 @@ import { Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const NAV_LINKS = [
+  { label: 'Meja', href: '#meja' },
   { label: 'Ruang', href: '#ruang' },
   { label: 'Menu', href: '#menu' },
   { label: 'Ekosistem', href: '#ekosistem' },
-  { label: 'Lokasi', href: '#lokasi' },
+  { label: 'FAQ', href: '#faq' },
 ];
 
 export function Navbar() {
@@ -15,10 +16,10 @@ export function Navbar() {
   const closeMenu = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-stone-200/70 bg-[#FAF9F6]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 h-16 border-b border-[#E5E3DC] bg-[#FAF9F6]/90 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1140px] items-center justify-between gap-6 px-5">
         <a href="#top" aria-label="Digidreams Cafe & Space — beranda" onClick={closeMenu}>
-          <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-8 w-auto" />
+          <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-7 w-auto" />
         </a>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-8 text-sm text-stone-600 md:flex">
@@ -30,9 +31,10 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a className="button-primary hidden sm:inline-flex" href={SITE_CONFIG.links.waReserveTable} target="_blank" rel="noreferrer">
-            Reservasi WA
+          <a className="hidden text-sm text-stone-600 transition-colors hover:text-[#1664FE] sm:inline-flex" href={SITE_CONFIG.links.registerMember}>
+            Sign In
           </a>
+          <a className="button-primary hidden sm:inline-flex" href="#menu">Pesan Menu</a>
           <button
             type="button"
             className="rounded-lg p-2 text-stone-700 hover:bg-stone-100 md:hidden"
@@ -53,9 +55,8 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a href={SITE_CONFIG.links.waReserveTable} target="_blank" rel="noreferrer" onClick={closeMenu} className="button-primary mt-4 justify-center sm:hidden">
-              Reservasi WA
-            </a>
+            <a href={SITE_CONFIG.links.registerMember} onClick={closeMenu} className="py-3 text-sm text-stone-600">Sign In</a>
+            <a href="#menu" onClick={closeMenu} className="button-primary mt-2 justify-center sm:hidden">Pesan Menu</a>
           </div>
         </nav>
       )}

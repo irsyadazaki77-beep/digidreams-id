@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Minus, Plus, X } from 'lucide-react';
-import { MENU_ITEMS, type MenuCategoryId, type MenuItem } from '../../data/menu';
+import { COMBO_DEALS, MENU_ITEMS, type MenuCategoryId, type MenuItem } from '../../data/menu';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const FILTERS: { id: MenuCategoryId; label: string }[] = [
@@ -29,10 +29,13 @@ export function MenuSection() {
     ? (showAll ? MENU_ITEMS : featured)
     : MENU_ITEMS.filter((item) => item.category === category);
   const quantity = Object.values(cart).reduce((sum, count) => sum + count, 0);
-  const total = MENU_ITEMS.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0);
+  const comboItems = COMBO_DEALS.map((combo) => ({ id: combo.id, name: combo.name, price: combo.promoPrice }));
+  const total = MENU_ITEMS.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0)
+    + comboItems.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0);
   const orderMessage = [
     'Halo Digidreams! Saya ingin mengajukan pesanan:',
     ...MENU_ITEMS.filter((item) => cart[item.id]).map((item) => `- ${cart[item.id]}x ${item.name} (${formatPrice(item.price * cart[item.id])})`),
+    ...comboItems.filter((item) => cart[item.id]).map((item) => `- ${cart[item.id]}x ${item.name} (${formatPrice(item.price * cart[item.id])})`),
     '',
     `Perkiraan total: ${formatPrice(total)}`,
     'Mohon konfirmasi ketersediaan dan pesanan saya. Terima kasih.',
@@ -54,21 +57,67 @@ export function MenuSection() {
       <div className="mx-auto max-w-[1140px] px-5 py-20 md:py-28">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="section-eyebrow">Menu &amp; Harga</p>
-            <h2 className="section-title">Favorit untuk menemani waktumu.</h2>
-            <p className="section-description">Pilih menu, lalu kirim permintaan melalui WhatsApp.</p>
+            <p className="section-eyebrow">03 — Menu &amp; Harga</p>
+            <h2 className="section-title">Pilihan untuk menemani fokusmu.</h2>
+            <p className="section-description">Pilih kombo, menu, atau paket coworking. Kirim permintaan melalui WhatsApp untuk konfirmasi.</p>
           </div>
-          <div className="flex flex-wrap gap-2" aria-label="Filter kategori menu">
-            {FILTERS.map((filter) => (
-              <button key={filter.id} type="button" onClick={() => setCategory(filter.id)} aria-pressed={category === filter.id}
-                className={`rounded-full px-4 py-2 text-sm transition-colors ${category === filter.id ? 'bg-stone-900 text-white' : 'bg-white text-stone-600 hover:text-stone-900'}`}>
-                {filter.label}
-              </button>
+        </div>
+
+        <div className="mt-10">
+          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">01 — Tiga Kombo Hemat</p>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            {COMBO_DEALS.map((combo) => (
+              <article key={combo.id} className="flex flex-col rounded-2xl border border-[#E5E3DC] bg-white p-6">
+                <h3 className="text-base font-semibold text-[#111111]">{combo.name}</h3>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-stone-600">{combo.itemsDescription}</p>
+                <div className="mt-5 flex items-baseline gap-2">
+                  <del className="text-sm text-stone-500">{formatPrice(combo.originalPrice)}</del>
+                  <span className="text-lg font-semibold text-[#111111]">{formatPrice(combo.promoPrice)}</span>
+                </div>
+                {cart[combo.id] ? (
+                  <div className="mt-5 flex h-9 w-fit items-center gap-3 rounded-full border border-[#E5E3DC] px-2">
+                    <button type="button" onClick={() => removeItem(combo.id)} aria-label={`Kurangi ${combo.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100"><Minus size={14} /></button>
+                    <span className="min-w-4 text-center text-sm font-medium text-[#111111]">{cart[combo.id]}</span>
+                    <button type="button" onClick={() => addItem(combo.id)} aria-label={`Tambah ${combo.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100"><Plus size={14} /></button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => addItem(combo.id)} className="mt-5 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[#111111] px-4 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"><Plus size={15} /> Tambah</button>
+                )}
+              </article>
             ))}
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+        <div className="mt-12 border-y border-[#E5E3DC] py-5">
+          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">02 — Paket Coworking</p>
+          <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+            {MENU_ITEMS.filter((item) => item.category === 'coworking').map((item) => (
+              <div key={item.id} className="flex items-center justify-between gap-3 text-left">
+                <span><span className="font-medium text-[#111111]">{item.name}</span><span className="mt-1 block text-xs text-stone-500">{item.category === 'coworking' ? item.description.split('+')[0].trim() : ''}</span></span>
+                <span className="flex shrink-0 items-center gap-2 font-medium text-[#111111]">{item.priceLabel}{cart[item.id] ? <span className="flex items-center gap-1"><button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => removeItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Minus size={13} /></button><span className="min-w-3 text-center text-xs">{cart[item.id]}</span><button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button></span> : <button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button>}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs uppercase tracking-[0.08em] text-stone-500">03 — Katalog</p>
+              <h3 className="mt-2 font-heading text-2xl font-semibold tracking-[-0.035em] text-[#111111]">Menu pilihan</h3>
+            </div>
+            <div className="flex flex-wrap gap-2" aria-label="Filter kategori menu">
+              {FILTERS.map((filter) => (
+                <button key={filter.id} type="button" onClick={() => setCategory(filter.id)} aria-pressed={category === filter.id}
+                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${category === filter.id ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E5E3DC] bg-white text-stone-600 hover:text-[#111111]'}`}>
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {visibleItems.map((item) => (
             <article key={item.id} className="min-w-0">
               <div className="overflow-hidden rounded-xl bg-stone-200/60">
@@ -98,10 +147,9 @@ export function MenuSection() {
         </div>
 
         {category === 'all' && !showAll && (
-          <div className="mt-12 text-center">
-            <button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950">
-              Lihat Semua Menu
-            </button>
+          <div className="mt-12 flex flex-col items-center gap-3 text-center">
+            <button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950">Lihat Semua Menu</button>
+            <a href={SITE_CONFIG.links.products} target="_blank" rel="noreferrer" className="text-xs text-stone-500 underline underline-offset-4 transition-colors hover:text-[#1664FE]">Katalog 60+ menu &amp; QRIS ↗</a>
           </div>
         )}
       </div>

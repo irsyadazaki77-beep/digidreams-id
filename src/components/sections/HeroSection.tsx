@@ -4,21 +4,24 @@ import { SITE_CONFIG } from '../../data/siteConfig';
 export function HeroSection() {
   return (
     <section id="top" className="bg-[#FAF9F6]">
-      <div className="mx-auto grid max-w-[1140px] items-center gap-12 px-5 py-20 md:grid-cols-2 md:gap-16 md:py-28">
+      <div className="mx-auto grid max-w-[1160px] items-center gap-12 px-5 py-20 md:grid-cols-2 md:gap-16 md:py-28">
         <div>
-          <p className="mb-6 text-sm text-stone-500">Sukoharjo <span aria-hidden="true">•</span> Buka 09:00 – 02:00 WIB</p>
+          <p className="mb-6 text-xs uppercase tracking-[0.08em] text-stone-500">Sukoharjo – Solo · Buka 09:00 – 02:00 WIB</p>
           <h1 className="max-w-xl text-4xl font-bold leading-[1.08] tracking-[-0.04em] text-stone-900 sm:text-5xl lg:text-[58px]">
-            Ngopi &amp; Nugas Nyaman Sampai Subuh.
+            Tempat Nyaman Buat Fokus Nugas &amp; Nongkrong Santai.
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-stone-600">
-            Digidreams Cafe &amp; Space, di depan Menara Wijaya Sukoharjo. Nikmati WiFi fiber 100 Mbps dan colokan di setiap meja.
+          <p className="mt-6 max-w-lg text-base leading-[1.75] text-stone-600">
+            Coffee shop &amp; coworking space di depan Menara Wijaya Sukoharjo dengan WiFi fiber 100 Mbps, colokan tiap meja, dan buka sampai 02:00 WIB. Cek area meja dan ajukan pesanan menu dengan mudah.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-6">
-            <a className="button-primary" href="#menu">Lihat Menu <ArrowRight size={16} /></a>
-            <a className="text-sm font-medium text-stone-600 underline-offset-4 hover:text-[#1664FE] hover:underline" href={SITE_CONFIG.contact.mapsUrl} target="_blank" rel="noreferrer">
-              Buka Google Maps
-            </a>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a className="button-primary" href="#menu">Pesan Menu &amp; Space <ArrowRight size={16} /></a>
+            <a className="inline-flex items-center justify-center rounded-lg border border-[#E5E3DC] px-5 py-3 text-sm font-medium text-[#111111] transition-colors hover:border-[#111111]" href="#meja">Cek Denah Meja</a>
           </div>
+          <dl className="mt-10 grid grid-cols-3 divide-x divide-[#E5E3DC] border-t border-[#E5E3DC] pt-6">
+            <div className="pr-3"><dt className="text-xs leading-5 text-stone-500">Ulasan Google</dt><dd className="mt-1 text-sm font-semibold text-[#111111]">{SITE_CONFIG.operational.rating}/5 ({SITE_CONFIG.operational.reviewCount})</dd></div>
+            <div className="px-3"><dt className="text-xs leading-5 text-stone-500">Komunitas</dt><dd className="mt-1 text-sm font-semibold text-[#111111]">{SITE_CONFIG.operational.digizensCount} Digizens</dd></div>
+            <div className="pl-3"><dt className="text-xs leading-5 text-stone-500">Jam buka</dt><dd className="mt-1 text-sm font-semibold text-[#111111]">s/d 02:00 WIB</dd></div>
+          </dl>
         </div>
         <img
           src="/images/spot-afternoon.jpg"
