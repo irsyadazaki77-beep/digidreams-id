@@ -1,31 +1,32 @@
+import { CartProvider } from './context/CartContext';
 import { Navbar } from './components/layout/Navbar';
+import { CartOverlay } from './components/layout/CartOverlay';
 import { ContactFooter } from './components/layout/ContactFooter';
-import { OperationalStrip } from './components/layout/OperationalStrip';
 import { HeroSection } from './components/sections/HeroSection';
-import { PartnerStrip } from './components/sections/PartnerStrip';
-import { SeatingSection } from './components/sections/SeatingSection';
-import { SpaceSection } from './components/sections/SpaceSection';
 import { MenuSection } from './components/sections/MenuSection';
+import { PartnerStrip } from './components/sections/PartnerStrip';
+import { SpaceSection } from './components/sections/SpaceSection';
+import { SeatingSection } from './components/sections/SeatingSection';
 import { EcosystemSection } from './components/sections/EcosystemSection';
 import { ReviewsAndFaqSection } from './components/sections/ReviewsAndFaqSection';
 import { ClosingSection } from './components/sections/ClosingSection';
 
 export default function App() {
   return (
-    <>
-      <OperationalStrip />
+    <CartProvider>
       <Navbar />
       <main>
         <HeroSection />
+        <MenuSection />
         <PartnerStrip />
         <SpaceSection />
-        <MenuSection />
         <SeatingSection />
         <EcosystemSection />
         <ReviewsAndFaqSection />
         <ClosingSection />
       </main>
       <ContactFooter />
-    </>
+      <CartOverlay />
+    </CartProvider>
   );
 }

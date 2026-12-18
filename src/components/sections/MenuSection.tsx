@@ -1,170 +1,300 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Minus, Plus, X } from 'lucide-react';
-import { COMBO_DEALS, MENU_ITEMS, type MenuCategoryId, type MenuItem } from '../../data/menu';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { COMBO_DEALS, MENU_ITEMS, type ComboDeal, type MenuItem } from '../../data/menu';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { formatRp, useCart } from '../../context/CartContext';
 
-const FILTERS: { id: MenuCategoryId; label: string }[] = [
-  { id: 'all', label: 'Semua' },
+type MenuMode = 'items' | 'combos' | 'coworking';
+type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
+
+const COMBO_IMAGES: Record<string, string> = {
+  'kombo-favorit': '/images/menu/butterscotch-legit.webp',
+  'kombo-kenyang': '/images/menu/nasi-ayam-katsu.webp',
+  'kombo-begadang': '/images/menu/kopi-susu-aren.jpg',
+};
+
+const SUB_FILTERS: { id: SubFilter; label: string }[] = [
+  { id: 'all', label: 'Semua (15)' },
+  { id: 'bestseller', label: 'Best Seller' },
   { id: 'coffee', label: 'Kopi' },
-  { id: 'non-coffee', label: 'Non-kopi' },
-  { id: 'food', label: 'Makanan' },
-  { id: 'snack', label: 'Camilan' },
+  { id: 'non-coffee', label: 'Non-Kopi' },
+  { id: 'food-snack', label: 'Makanan & Camilan' },
 ];
-
-const FEATURED_IDS = [
-  'butterscotch-legit', 'salted-caramel', 'kopi-susu-aren', 'americano-reserve',
-  'matcha-signature', 'peach-splash', 'nasi-ayam-katsu', 'mix-platter',
-];
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString('id-ID')}`;
-}
 
 export function MenuSection() {
-  const [category, setCategory] = useState<MenuCategoryId>('all');
-  const [showAll, setShowAll] = useState(false);
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [cartOpen, setCartOpen] = useState(false);
-  const featured = useMemo(() => FEATURED_IDS.map((id) => MENU_ITEMS.find((item) => item.id === id)).filter((item): item is MenuItem => Boolean(item)), []);
-  const visibleItems = category === 'all'
-    ? (showAll ? MENU_ITEMS : featured)
-    : MENU_ITEMS.filter((item) => item.category === category);
-  const quantity = Object.values(cart).reduce((sum, count) => sum + count, 0);
-  const comboItems = COMBO_DEALS.map((combo) => ({ id: combo.id, name: combo.name, price: combo.promoPrice }));
-  const total = MENU_ITEMS.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0)
-    + comboItems.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0);
-  const orderMessage = [
-    'Halo Digidreams! Saya ingin mengajukan pesanan:',
-    ...MENU_ITEMS.filter((item) => cart[item.id]).map((item) => `- ${cart[item.id]}x ${item.name} (${formatPrice(item.price * cart[item.id])})`),
-    ...comboItems.filter((item) => cart[item.id]).map((item) => `- ${cart[item.id]}x ${item.name} (${formatPrice(item.price * cart[item.id])})`),
-    '',
-    `Perkiraan total: ${formatPrice(total)}`,
-    'Mohon konfirmasi ketersediaan dan pesanan saya. Terima kasih.',
-  ].join('\n');
-  const whatsappUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(orderMessage)}`;
+  const { addItem, openVariantPrompt } = useCart();
+  const [mode, setMode] = useState<MenuMode>('items');
+  const [subFilter, setSubFilter] = useState<SubFilter>('all');
 
-  const addItem = (id: string) => setCart((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
-  const removeItem = (id: string) => setCart((current) => {
-    const nextQuantity = (current[id] ?? 0) - 1;
-    if (nextQuantity <= 0) {
-      const { [id]: _removed, ...remaining } = current;
-      return remaining;
+  const regularItems = useMemo(
+    () => MENU_ITEMS.filter((item) => item.category !== 'coworking'),
+    [],
+  );
+
+  const coworkingPackages = useMemo(
+    () => MENU_ITEMS.filter((item) => item.category === 'coworking'),
+    [],
+  );
+
+  const filteredItems = useMemo(() => {
+    return regularItems.filter((item) => {
+      if (subFilter === 'all') return true;
+      if (subFilter === 'bestseller') return Boolean(item.isBestSeller || item.isHot);
+      if (subFilter === 'food-snack') return item.category === 'food' || item.category === 'snack';
+      return item.category === subFilter;
+    });
+  }, [regularItems, subFilter]);
+
+  const handleAddMenu = (item: MenuItem) => {
+    if (item.variants && item.variants.length > 0) {
+      openVariantPrompt({ id: item.id, name: item.name, price: item.price, variants: item.variants });
+    } else {
+      addItem(item.id, item.name, item.price);
     }
-    return { ...current, [id]: nextQuantity };
-  });
+  };
+
+  const handleAddCombo = (combo: ComboDeal) => {
+    if (combo.variants && combo.variants.length > 0) {
+      openVariantPrompt({
+        id: combo.id,
+        name: combo.name,
+        price: combo.promoPrice,
+        variants: combo.variants,
+      });
+    } else {
+      addItem(combo.id, combo.name, combo.promoPrice);
+    }
+  };
 
   return (
-    <section id="menu" className="bg-[#F3F1EC]">
-      <div className="mx-auto max-w-[1160px] px-5 py-16 md:py-16">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <p className="section-eyebrow">02 — Menu &amp; Harga</p>
-            <h2 className="section-title">Pilihan untuk menemani fokusmu.</h2>
-            <p className="section-description">Pilih kombo, menu, atau paket coworking. Kirim permintaan melalui WhatsApp untuk konfirmasi.</p>
+    <section id="menu" className="bg-white py-14 sm:py-20">
+      <div className="mx-auto max-w-[1160px] px-5">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-5">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">01 — Menu &amp; Paket</p>
+            <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-slate-900 sm:text-5xl">
+              Menu Pilihan Teman Lembur
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              Dari kopi favorit Digizens sampai paket meja kerja mulai Rp 8.000. Tambah ke keranjang lalu kirim pesanan langsung via WhatsApp.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 lg:flex lg:flex-col lg:items-end lg:justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className="font-semibold text-slate-900">17 Meja · 4 Zona</span>
+                <span className="text-slate-400">|</span>
+                <span className="text-slate-600">WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
+                <span className="hidden text-slate-400 sm:inline">|</span>
+                <span className="hidden text-slate-600 sm:inline">Bisa QRIS &amp; Cash</span>
+              </div>
+              <a
+                href={SITE_CONFIG.links.liveTables}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+              >
+                <span>Cek Live Meja</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10">
-          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Tiga Kombo Hemat</p>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            {COMBO_DEALS.map((combo) => (
-              <article key={combo.id} className="flex flex-col rounded-2xl border border-[#E5E3DC] bg-white p-6">
-                <h3 className="text-base font-semibold text-[#111111]">{combo.name}</h3>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-stone-600">{combo.itemsDescription}</p>
-                <div className="mt-5 flex items-baseline gap-2">
-                  <del className="text-sm text-stone-500">{formatPrice(combo.originalPrice)}</del>
-                  <span className="text-lg font-semibold text-[#111111]">{formatPrice(combo.promoPrice)}</span>
-                </div>
-                {cart[combo.id] ? (
-                  <div className="mt-5 flex h-9 w-fit items-center gap-3 rounded-full border border-[#E5E3DC] px-2">
-                    <button type="button" onClick={() => removeItem(combo.id)} aria-label={`Kurangi ${combo.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100"><Minus size={14} /></button>
-                    <span className="min-w-4 text-center text-sm font-medium text-[#111111]">{cart[combo.id]}</span>
-                    <button type="button" onClick={() => addItem(combo.id)} aria-label={`Tambah ${combo.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100"><Plus size={14} /></button>
+        {/* Unified 3-Mode Bar */}
+        <div className="mt-8 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1"
+            role="tablist"
+            aria-label="Kategori utama menu"
+          >
+            {(
+              [
+                ['items', 'Menu Kopi & Makanan'],
+                ['combos', `Kombo Hemat (${COMBO_DEALS.length})`],
+                ['coworking', `Paket Meja Kerja (${coworkingPackages.length})`],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mode === id}
+                onClick={() => setMode(id)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:px-5 sm:text-sm ${
+                  mode === id ? 'bg-brand text-white' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <a
+            href={SITE_CONFIG.links.products}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 transition-colors hover:text-brand"
+          >
+            <span>Lihat 60+ Menu Lengkap</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        {/* Sub-filters for Menu Kopi & Makanan */}
+        {mode === 'items' && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {SUB_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setSubFilter(f.id)}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                  subFilter === f.id
+                    ? 'border-obsidian bg-obsidian text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Menu Items Grid */}
+        {mode === 'items' && (
+          <div className="mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+            {filteredItems.map((item) => (
+              <article
+                key={item.id}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:border-brand/50 hover:shadow-md"
+              >
+                <div>
+                  <div className="relative aspect-square overflow-hidden bg-slate-100">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    {(item.note || item.isBestSeller) && (
+                      <span className="absolute left-2.5 top-2.5 rounded-full bg-obsidian/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        {item.note || 'Best Seller'}
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <button type="button" onClick={() => addItem(combo.id)} className="mt-5 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[#111111] px-4 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"><Plus size={15} /> Tambah</button>
-                )}
+                  <div className="p-3.5 sm:p-4">
+                    <h3 className="text-sm font-bold leading-snug text-slate-900">{item.name}</h3>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{item.description}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between px-3.5 pb-3.5 pt-1 sm:px-4 sm:pb-4">
+                  <span className="tabular-nums text-sm font-extrabold text-slate-900">{item.priceLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleAddMenu(item)}
+                    aria-label={`Tambah ${item.name} ke keranjang`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white shadow-sm transition-transform hover:scale-105 hover:bg-brand-dark"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               </article>
             ))}
           </div>
-        </div>
+        )}
 
-        <div className="mt-12 border-y border-[#E5E3DC] py-5">
-          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Paket Coworking</p>
-          <div className="mt-4 grid items-start gap-4 text-sm sm:grid-cols-3">
-            {MENU_ITEMS.filter((item) => item.category === 'coworking').map((item) => (
-              <div key={item.id} className="flex items-start justify-between gap-3 text-left">
-                <span><span className="font-medium text-[#111111]">{item.name}</span><span className="mt-1 block text-xs leading-5 text-stone-500">{item.id === 'paket-pelajar' ? '8 jam coworking + WiFi 100 Mbps. Khusus pelajar/mahasiswa (tunjukkan kartu pelajar/KTM).' : item.description.split('+').slice(0, 2).join('+').trim()}</span></span>
-                <span className="flex shrink-0 items-center gap-2 font-medium text-[#111111]">{item.priceLabel}{cart[item.id] ? <span className="flex items-center gap-1"><button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => removeItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Minus size={13} /></button><span className="min-w-3 text-center text-xs">{cart[item.id]}</span><button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button></span> : <button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button>}</span>
-              </div>
+        {/* Combo Deals Grid */}
+        {mode === 'combos' && (
+          <div className="mt-7 grid gap-5 md:grid-cols-3">
+            {COMBO_DEALS.map((combo) => (
+              <article
+                key={combo.id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:border-brand/50 hover:shadow-md"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                    <img
+                      src={COMBO_IMAGES[combo.id] || '/images/menu/butterscotch-legit.webp'}
+                      alt={combo.name}
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-obsidian px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-volt">
+                      {combo.savingsLabel}
+                    </span>
+                  </div>
+                  <div className="p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand">{combo.badge}</p>
+                    <h3 className="mt-1 text-base font-bold text-slate-900">{combo.name}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-slate-600">{combo.itemsDescription}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+                  <div>
+                    <span className="tabular-nums text-xs text-slate-400 line-through">
+                      {formatRp(combo.originalPrice)}
+                    </span>
+                    <p className="tabular-nums text-base font-extrabold text-slate-900">
+                      {formatRp(combo.promoPrice)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAddCombo(combo)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Tambah</span>
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
-        </div>
+        )}
 
-        <div className="mt-12">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Katalog</p>
-              <h3 className="mt-2 font-heading text-2xl font-semibold tracking-[-0.035em] text-[#111111]">Menu pilihan</h3>
-            </div>
-            <div className="flex flex-wrap gap-2" aria-label="Filter kategori menu">
-              {FILTERS.map((filter) => (
-                <button key={filter.id} type="button" onClick={() => setCategory(filter.id)} aria-pressed={category === filter.id}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${category === filter.id ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E5E3DC] bg-white text-stone-600 hover:text-[#111111]'}`}>
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-          {visibleItems.map((item) => (
-            <article key={item.id} className="min-w-0">
-              <div className="overflow-hidden rounded-xl border border-[#E5E3DC] bg-stone-200/60">
-                <img src={item.imageUrl} alt={item.name} decoding="async" className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]" />
-              </div>
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h3 className="truncate text-sm font-semibold text-stone-900 sm:text-base">{item.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-stone-500">{item.description}{item.id === 'paket-pelajar' ? ' Khusus pelajar / mahasiswa (tunjukkan kartu pelajar/KTM).' : ''}</p>
-                  <p className="mt-2 text-sm font-medium text-stone-900">{item.priceLabel}</p>
-                </div>
-                {cart[item.id] ? (
-                  <div className="flex h-8 shrink-0 items-center gap-2 rounded-full border border-stone-200 bg-white px-1">
-                    <button type="button" onClick={() => removeItem(item.id)} aria-label={`Kurangi ${item.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 hover:text-stone-900"><Minus size={14} /></button>
-                    <span className="min-w-3 text-center text-xs font-semibold text-stone-900" aria-label={`${cart[item.id]} item`}>{cart[item.id]}</span>
-                    <button type="button" onClick={() => addItem(item.id)} aria-label={`Tambah ${item.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 hover:text-stone-900"><Plus size={14} /></button>
+        {/* Coworking Packages Grid */}
+        {mode === 'coworking' && (
+          <div className="mt-7 grid gap-5 md:grid-cols-3">
+            {coworkingPackages.map((pkg) => (
+              <article
+                key={pkg.id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:border-brand/50 hover:shadow-md"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                    <img
+                      src={pkg.imageUrl}
+                      alt={pkg.name}
+                      className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-obsidian px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                      {pkg.note || 'Paket Meja Kerja'}
+                    </span>
                   </div>
-                ) : (
-                  <button type="button" onClick={() => addItem(item.id)} aria-label={`Tambah ${item.name} ke pesanan`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 hover:border-stone-900 hover:text-stone-950">
-                    <Plus size={16} />
+                  <div className="p-5">
+                    {pkg.flavorTag && <p className="text-[11px] font-semibold text-brand">{pkg.flavorTag}</p>}
+                    <h3 className="mt-1 text-base font-bold text-slate-900">{pkg.name}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-slate-600">{pkg.description}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+                  <p className="tabular-nums text-base font-extrabold text-slate-900">{pkg.priceLabel}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleAddMenu(pkg)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Pilih Paket</span>
                   </button>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {(category === 'all' && !showAll) && <div className="mt-12 text-center"><button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950">Lihat Semua Menu</button></div>}
-        <div className="mt-5 text-center"><a href={SITE_CONFIG.links.products} target="_blank" rel="noopener noreferrer" className="text-xs text-stone-500 underline underline-offset-4 transition-colors hover:text-[#1664FE]">Lihat katalog lengkap 60+ menu &amp; bayar QRIS di digidreams.id/products ↗</a></div>
-      </div>
-
-      {quantity > 0 && (
-        <aside className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white px-5 py-3 shadow-[0_-4px_20px_rgba(28,25,23,0.08)]" aria-label="Ringkasan pesanan">
-          {cartOpen && <div className="mx-auto mb-3 max-h-[55vh] max-w-[1160px] overflow-y-auto rounded-xl border border-[#E5E3DC] bg-white p-4 shadow-lg">{[...MENU_ITEMS.map((item) => ({ id: item.id, name: item.name, price: item.price })), ...comboItems].filter((item) => cart[item.id]).map((item) => <div key={item.id} className="flex items-center justify-between gap-4 border-b border-[#E5E3DC] py-3 last:border-0"><div><p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-xs text-stone-500">{formatPrice(item.price * cart[item.id])} subtotal</p></div><div className="flex items-center gap-2"><button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => removeItem(item.id)} className="rounded-full border p-1"><Minus size={14} /></button><span>{cart[item.id]}</span><button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="rounded-full border p-1"><Plus size={14} /></button></div></div>)}</div>}
-          <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4">
-            <button type="button" onClick={() => setCartOpen((open) => !open)} aria-expanded={cartOpen} className="text-left text-sm text-stone-700"><span className="font-semibold">{quantity} item</span><span className="mx-2 text-stone-300">·</span>{formatPrice(total)}</button>
-            <div className="flex items-center gap-3">
-              <a className="button-primary px-4 py-2 text-sm" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                <span className="hidden sm:inline">Kirim Pesanan via WA</span><span className="sm:hidden">Pesan via WA</span><ArrowRight size={15} />
-              </a>
-              <button type="button" aria-label="Kosongkan pesanan" onClick={() => { setCart({}); setCartOpen(false); }} className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"><X size={17} /></button>
-            </div>
+                </div>
+              </article>
+            ))}
           </div>
-        </aside>
-      )}
+        )}
+      </div>
     </section>
   );
 }

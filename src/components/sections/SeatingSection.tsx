@@ -1,26 +1,175 @@
-import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, MessageCircle, Plug, Snowflake, Users, Wifi } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const AREAS = [
-  { name: 'Meja Utama', count: 4, detail: 'Indoor Full AC · Colokan tiap meja · Cocok fokus solo/laptop' },
-  { name: 'Sofa L', count: 3, detail: 'Indoor Full AC · Colokan · Cocok kerja kelompok & diskusi' },
-  { name: 'Area Lesehan', count: 3, detail: 'Indoor Full AC · Colokan · Santai untuk belajar lama' },
-  { name: 'Outdoor', count: 7, detail: 'Area Terbuka · Smoking Area · Suasana malam santai' },
+  { id: 'all', label: 'Semua', count: 17 },
+  { id: 'main', label: 'Meja Utama', count: 4 },
+  { id: 'sofa', label: 'Sofa L', count: 3 },
+  { id: 'lesehan', label: 'Area Lesehan', count: 3 },
+  { id: 'outdoor', label: 'Outdoor', count: 7 },
+] as const;
+
+type AreaId = (typeof AREAS)[number]['id'];
+
+interface TableItem {
+  id: string;
+  number: number;
+  area: Exclude<AreaId, 'all'>;
+  areaName: string;
+  env: string;
+}
+
+const TABLES: TableItem[] = [
+  ...Array.from({ length: 4 }, (_, i) => ({ id: `main-${i + 1}`, number: i + 1, area: 'main' as const, areaName: 'Meja Utama', env: 'Indoor Full AC' })),
+  ...Array.from({ length: 3 }, (_, i) => ({ id: `sofa-${i + 1}`, number: i + 1, area: 'sofa' as const, areaName: 'Sofa L', env: 'Indoor Full AC' })),
+  ...Array.from({ length: 3 }, (_, i) => ({ id: `lesehan-${i + 1}`, number: i + 1, area: 'lesehan' as const, areaName: 'Area Lesehan', env: 'Indoor Santai' })),
+  ...Array.from({ length: 7 }, (_, i) => ({ id: `outdoor-${i + 1}`, number: i + 1, area: 'outdoor' as const, areaName: 'Outdoor', env: 'Outdoor Smoking' })),
 ];
 
 export function SeatingSection() {
-  const [selected, setSelected] = useState<{ area: string; number: number } | null>(null);
-  const reserveUrl = selected
-    ? `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(`Halo Digidreams! Saya ingin reservasi ${selected.area} ${selected.number}. Mohon konfirmasi ketersediaannya. Terima kasih.`)}`
-    : '#meja';
+  const [area, setArea] = useState<AreaId>('all');
+  const [selected, setSelected] = useState<TableItem>(TABLES[0]);
+
+  const tables = useMemo(
+    () => (area === 'all' ? TABLES : TABLES.filter((t) => t.area === area)),
+    [area],
+  );
+
+  const handleAreaChange = (nextArea: AreaId) => {
+    setArea(nextArea);
+    const list = nextArea === 'all' ? TABLES : TABLES.filter((t) => t.area === nextArea);
+    if (list.length > 0) setSelected(list[0]);
+  };
+
+  const reserveUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
+    `Halo Digidreams! Saya ingin menanyakan reservasi ${selected.areaName} ${selected.number}. Mohon konfirmasi ketersediaannya. Terima kasih.`,
+  )}`;
+
   return (
-    <section id="meja" className="bg-[#F3F1EC]">
-      <div className="mx-auto max-w-[1160px] px-5 py-16 md:py-16">
-        <p className="section-eyebrow">03 — Area &amp; 17 Meja</p>
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><h2 className="section-title">Pilih spot duduk sebelum berangkat.</h2><p className="section-description">Pilih area, lalu tentukan nomor meja untuk mengajukan reservasi.</p></div><a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-stone-600 hover:text-[#1664FE]">Cek Status Live POS <ArrowUpRight size={14} /></a></div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{AREAS.map((area) => <button type="button" key={area.name} onClick={() => setSelected({ area: area.name, number: 1 })} aria-pressed={selected?.area === area.name} className={`rounded-xl border bg-white p-5 text-left transition-colors ${selected?.area === area.name ? 'border-[#111111]' : 'border-[#E5E3DC] hover:border-stone-400'}`}><span className="text-xs uppercase tracking-wide text-stone-500">{area.count} meja</span><h3 className="mt-2 text-lg font-semibold text-[#111111]">{area.name}</h3><p className="mt-2 text-sm leading-6 text-stone-600">{area.detail}</p></button>)}</div>
-        {selected && <div className="mt-6 rounded-xl border border-[#E5E3DC] bg-white p-5"><p className="text-sm font-semibold text-[#111111]">Pilih nomor — {selected.area}</p><div className="mt-3 flex flex-wrap gap-2">{Array.from({ length: AREAS.find((area) => area.name === selected.area)?.count ?? 0 }, (_, index) => index + 1).map((number) => <button type="button" key={number} onClick={() => setSelected({ ...selected, number })} aria-pressed={selected.number === number} className={`rounded-full border px-4 py-2 text-sm ${selected.number === number ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E5E3DC] hover:border-stone-500'}`}>{selected.area} {number}</button>)}</div><div className="mt-5 flex flex-wrap items-center gap-4"><a className="button-primary" href={reserveUrl} target="_blank" rel="noopener noreferrer">Reservasi Meja Ini via WA →</a><a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noopener noreferrer" className="text-sm text-stone-600 underline underline-offset-2 hover:text-[#1664FE]">Cek Status Live POS di digidreams.id/live-tables ↗</a></div></div>}
+    <section id="meja" className="border-t border-slate-200/80 bg-cream py-16 sm:py-24">
+      <div className="mx-auto max-w-[1160px] px-5">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">03 — Denah 4 Zona · 17 Meja</p>
+            <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-slate-900 sm:text-5xl">
+              Pilih Spot Duduk Sebelum Berangkat
+            </h2>
+          </div>
+          <p className="text-sm text-slate-600">Meja Utama (4) · Sofa L (3) · Area Lesehan (3) · Outdoor (7)</p>
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-2" aria-label="Filter area meja">
+          {AREAS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={area === item.id}
+              onClick={() => handleAreaChange(item.id)}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                area === item.id
+                  ? 'border-obsidian bg-obsidian text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand'
+              }`}
+            >
+              {item.label} ({item.count})
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
+            {tables.map((table) => {
+              const active = selected.id === table.id;
+              return (
+                <button
+                  key={table.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelected(table)}
+                  className={`rounded-2xl border p-4 text-left transition-all ${
+                    active
+                      ? 'border-brand bg-brand text-white shadow-md'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-brand/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold">
+                      {table.areaName} {table.number}
+                    </span>
+                    <Plug className={`h-3.5 w-3.5 ${active ? 'text-volt' : 'text-slate-400'}`} />
+                  </div>
+                  <p className={`mt-2 text-xs ${active ? 'text-white/85' : 'text-slate-500'}`}>{table.env}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <aside className="lg:col-span-4">
+            <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand">
+                  {selected.areaName}
+                </span>
+                <span className="text-xs font-medium text-slate-500">Total 72 Kursi</span>
+              </div>
+              <h3 className="font-display mt-4 text-3xl font-extrabold uppercase text-slate-900">
+                {selected.areaName} {selected.number}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Setiap meja dilengkapi stopkontak pribadi. Klik tombol di bawah untuk tanya ketersediaan atau reservasi meja ini ke staf kami via WhatsApp.
+              </p>
+
+              <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+                  <Plug className="h-4 w-4 text-brand" />
+                  <span>Colokan Tiap Meja</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+                  <Wifi className="h-4 w-4 text-brand" />
+                  <span>WiFi 100 Mbps</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+                  <Snowflake className="h-4 w-4 text-brand" />
+                  <span>{selected.env}</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+                  <Users className="h-4 w-4 text-brand" />
+                  <span>Kapasitas: tanya staf</span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2.5">
+                <a
+                  href={reserveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Reservasi Meja Ini via WA</span>
+                </a>
+                <a
+                  href={SITE_CONFIG.links.liveTables}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand hover:text-brand"
+                >
+                  <span>Cek Status Live Kasir POS</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p className="mt-6 text-xs leading-5 text-slate-500">
+          Kapasitas keseluruhan kafe 72 kursi; ini adalah panduan zona area, bukan status kosong/terisi secara langsung. Status real-time tersedia di{' '}
+          <a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noreferrer" className="font-medium text-slate-700 underline underline-offset-2 hover:text-brand">
+            Live POS
+          </a>
+          ; reservasi perlu dikonfirmasi staf dan ditahan sekitar 15 menit dari waktu kedatangan.
+        </p>
       </div>
     </section>
   );

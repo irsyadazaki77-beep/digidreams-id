@@ -1,91 +1,223 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-brand: #111111;
-  --color-brand-hover: #262626;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Inter", sans-serif;
+  --color-brand: #1664FE;
+  --color-brand-dark: #0E4ED1;
+  --color-brand-light: #EEF4FF;
+  --color-obsidian: #0A0F1E;
+  --color-cream: #FAF7F0;
+  --color-volt: #FACC15;
 }
 
 :root {
   color-scheme: light;
   font-family: var(--font-sans);
-  color: #111111;
-  background: #FAF9F6;
+  color: #0F172A;
+  background-color: #FFFFFF;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   min-width: 320px;
   margin: 0;
-  background: #FAF9F6;
+  overflow-x: hidden;
+  background-color: #FFFFFF;
 }
 
 button, a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button { cursor: pointer; }
-
-.button-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid #111111;
-  border-radius: 0.5rem;
-  background: #111111;
-  padding: 0.75rem 1.25rem;
-  color: #FAF9F6;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease;
+button {
+  cursor: pointer;
 }
 
-.button-primary:hover {
-  border-color: #262626;
-  background: #262626;
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
-.section-eyebrow {
-  color: #78716C;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.section-title {
-  margin-top: 0.75rem;
-  color: #111111;
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+/* Architectural blueprint grid for Electric Blue Hero & Closing CTA */
+.hero-blue-grid {
+  background-color: #1664FE;
+  background-image:
+    radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(10, 15, 30, 0.18) 0%, transparent 48%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
 }
 
-.section-description {
-  margin-top: 0.75rem;
-  color: #57534E;
-  font-size: 0.9375rem;
-  line-height: 1.7;
+/* Unclipped diagonal dark marquee ribbon */
+.ticker-outer {
+  position: relative;
+  z-index: 25;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: 1.4rem 0;
+  margin-top: -2.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.ticker-wrap {
+  width: 108vw;
+  margin-left: -4vw;
+  transform: rotate(-1.55deg);
+  transform-origin: center;
+  box-shadow: 0 18px 36px -14px rgba(10, 15, 30, 0.42);
+}
+
+@media (max-width: 639px) {
+  .mascot-card {
+    transform: none !important;
+  }
+  .ticker-wrap {
+    transform: rotate(-1.1deg);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeRun 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeRun {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Stickman WFC Mascot card & animations */
+.mascot-card {
+  transform: rotate(-1.7deg);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.mascot-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 30px 60px -18px rgba(10, 15, 30, 0.38);
+}
+
+@keyframes headBob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(2px) rotate(1.8deg); }
+}
+.stick-head {
+  transform-origin: 122px 105px;
+  animation: headBob 2s ease-in-out infinite;
+}
+
+@keyframes eyeBlink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+.stick-eyes {
+  transform-origin: 132px 104px;
+  animation: eyeBlink 3.8s infinite;
+}
+
+@keyframes typeLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes typeRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+.arm-left {
+  transform-origin: 118px 140px;
+  animation: typeLeft 0.38s ease-in-out infinite;
+}
+.arm-right {
+  transform-origin: 125px 140px;
+  animation: typeRight 0.38s ease-in-out 0.19s infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes footKick {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-9deg); }
+}
+.leg-swing {
+  transform-origin: 124px 195px;
+  animation: footKick 2.4s ease-in-out infinite;
+}
+
+@keyframes sparkPop {
+  0%, 100% { opacity: 0.2; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+.type-sparks {
+  transform-origin: 175px 142px;
+  animation: sparkPop 0.75s ease-in-out infinite;
+}
+
+.coffee-cup {
+  transform-origin: 245px 158px;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stickman-svg.is-sipping .arm-right {
+  animation: none;
+  transform: rotate(-34deg) translate(-8px, -16px);
+}
+.stickman-svg.is-sipping .arm-left {
+  animation: none;
+  transform: rotate(-3deg);
+}
+.stickman-svg.is-sipping .coffee-cup {
+  transform: translate(-64px, -46px) rotate(-14deg);
+}
+.stickman-svg.is-sipping .stick-head {
+  animation: none;
+  transform: translateY(-2px) rotate(-6deg);
+}
+.stickman-svg.is-sipping .type-sparks {
+  opacity: 0;
+  animation: none;
+}
+
+/* 3D Tilt Kartu Member */
+.tilt-stage {
+  perspective: 1100px;
+}
+.digizen-card {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes popBadge {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+.cart-pop {
+  animation: popBadge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee-track, .stick-head, .stick-eyes, .arm-left, .arm-right, .leg-swing, .type-sparks {
+    animation: none !important;
+  }
   *, *::before, *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid #1664FE;
-  outline-offset: 2px;
-}
-

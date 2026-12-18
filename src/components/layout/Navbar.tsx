@@ -1,64 +1,137 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Menu, ShoppingBag, X } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { useCart } from '../../context/CartContext';
 
 const NAV_LINKS = [
-  { label: 'Meja', href: '#meja' },
-  { label: 'Ruang', href: '#ruang' },
   { label: 'Menu', href: '#menu' },
-  { label: 'Ekosistem', href: '#ekosistem' },
+  { label: 'Ruang & Fasilitas', href: '#ruang' },
+  { label: '17 Meja', href: '#meja' },
+  { label: 'Layanan & Member', href: '#layanan' },
   { label: 'FAQ', href: '#faq' },
-];
+  { label: 'Lokasi', href: '#lokasi' },
+] as const;
 
 export function Navbar() {
+  const { totalQty, badgePopKey, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
 
-  const closeMenu = () => setMobileOpen(false);
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const denom = doc.scrollHeight - doc.clientHeight;
+      if (denom <= 0) return;
+      setScrollPct(Math.min(100, Math.max(0, (doc.scrollTop / denom) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-[#E5E3DC] bg-[#FAF9F6]/90 backdrop-blur-md">
-<div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-6 px-5">
-        <a href="#top" aria-label="Digidreams Cafe & Space — beranda" onClick={closeMenu}>
-          <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" loading="eager" decoding="sync" width="180" height="36" className="h-7 w-auto" />
-        </a>
+    <>
+      <div
+        aria-hidden="true"
+        className="fixed left-0 top-0 z-[60] h-[3px] bg-volt transition-[width] duration-75 ease-linear"
+        style={{ width: `${scrollPct}%` }}
+      />
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 text-sm text-stone-600 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} className="transition-colors hover:text-[#1664FE]" href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <a className="hidden text-sm text-stone-600 transition-colors hover:text-[#1664FE] sm:inline-flex" href={SITE_CONFIG.links.registerMember} target="_blank" rel="noopener noreferrer">
-            Sign In
+      <header className="pointer-events-none fixed left-0 right-0 top-3 z-50 px-3 sm:px-5">
+        <nav
+          aria-label="Navigasi Utama"
+          className="pointer-events-auto mx-auto flex max-w-[1160px] items-center justify-between gap-3 rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 shadow-[0_12px_32px_-12px_rgba(10,15,30,0.2)] backdrop-blur-md sm:px-6"
+        >
+          <a href="#top" className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Digidreams">
+            <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-7 w-auto sm:h-8" />
           </a>
-          <a className="button-primary px-3 py-2 text-xs sm:px-5 sm:py-3 sm:text-sm" href="#menu">Pesan</a>
-          <button
-            type="button"
-            className="rounded-lg p-2 text-stone-700 hover:bg-stone-100 md:hidden"
-            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((open) => !open)}
-          >
-            {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
-        </div>
-      </div>
 
-      {mobileOpen && (
-        <nav aria-label="Navigasi mobile" className="border-b border-stone-200 bg-[#FAF9F6] px-5 pb-5 pt-2 shadow-sm md:hidden">
-<div className="mx-auto flex max-w-[1160px] flex-col">
-            {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu} className="border-b border-stone-100 py-3 text-sm text-stone-700">
-                {link.label}
+          <div className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
+            {NAV_LINKS.map((item) => (
+              <a key={item.href} href={item.href} className="transition-colors hover:text-brand">
+                {item.label}
               </a>
             ))}
-            <a href={SITE_CONFIG.links.registerMember} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="py-3 text-sm text-stone-600">Sign In</a>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <a
+              href={SITE_CONFIG.links.registerMember}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-brand sm:inline-flex"
+            >
+              Member
+            </a>
+            <a
+              href="#menu"
+              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:border-brand hover:text-brand sm:inline-flex"
+            >
+              <span>Pesan Menu</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Buka keranjang pesanan"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-900 transition-colors hover:border-brand hover:bg-brand-light hover:text-brand"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span
+                key={badgePopKey}
+                className={`tabular-nums absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-obsidian px-1 text-[11px] font-bold text-white ${
+                  badgePopKey > 0 ? 'cart-pop' : ''
+                }`}
+              >
+                {totalQty}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Toggle menu navigasi"
+              aria-expanded={mobileOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 lg:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </nav>
-      )}
-    </header>
+
+        {mobileOpen && (
+          <div className="pointer-events-auto mx-auto mt-2 max-w-[1160px] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden">
+            <div className="grid gap-1 text-sm font-medium text-slate-700">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 hover:bg-slate-50 hover:text-brand"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+            <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+              <a
+                href={SITE_CONFIG.links.registerMember}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 rounded-full border border-slate-200 py-2 text-center text-xs font-semibold text-slate-800"
+              >
+                Daftar Member
+              </a>
+              <a
+                href={SITE_CONFIG.links.waGeneral}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 rounded-full bg-brand py-2 text-center text-xs font-semibold text-white"
+              >
+                Chat WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

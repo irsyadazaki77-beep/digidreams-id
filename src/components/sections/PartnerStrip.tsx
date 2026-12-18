@@ -1,27 +1,39 @@
+import { SITE_CONFIG } from '../../data/siteConfig';
+
 const PARTNERS = [
-  ['bri.png', 'BRI'], ['man.png', 'MAN'], ['pemkab.png', 'Pemkab Sukoharjo'],
-  ['sma1bulu.png', 'SMA Negeri 1 Bulu'], ['sma3skh.png', 'SMA Negeri 3 Sukoharjo'],
-  ['smansa.png', 'SMAN 1 Sukoharjo'], ['smkmuh1skh.png', 'SMK Muhammadiyah 1 Sukoharjo'],
-  ['udb.png', 'Universitas Duta Bangsa'], ['ugm.png', 'Universitas Gadjah Mada'],
-  ['ui.png', 'Universitas Indonesia'], ['ums.png', 'Universitas Muhammadiyah Surakarta'],
-  ['unnes.png', 'Universitas Negeri Semarang'], ['uns.png', 'Universitas Sebelas Maret'],
-];
+  ['bri.png', 'BRI'],
+  ['man.png', 'MAN'],
+  ['pemkab.png', 'Pemkab Sukoharjo'],
+  ['sma1bulu.png', 'SMA Negeri 1 Bulu'],
+  ['sma3skh.png', 'SMA Negeri 3 Sukoharjo'],
+  ['smansa.png', 'SMAN 1 Sukoharjo'],
+  ['smkmuh1skh.png', 'SMK Muhammadiyah 1 Sukoharjo'],
+  ['udb.png', 'Universitas Duta Bangsa'],
+  ['ugm.png', 'Universitas Gadjah Mada'],
+  ['ui.png', 'Universitas Indonesia'],
+  ['ums.png', 'Universitas Muhammadiyah Surakarta'],
+  ['unnes.png', 'Universitas Negeri Semarang'],
+  ['uns.png', 'Universitas Sebelas Maret'],
+] as const;
 
 export function PartnerStrip() {
   return (
-    <section aria-label="Komunitas dan partner Digidreams" className="border-y border-[#E5E3DC] bg-white py-10">
+    <section aria-label="Komunitas dan partner Digidreams" className="border-y border-slate-200/80 bg-slate-50/60 py-10">
       <div className="mx-auto max-w-[1160px] px-5">
-        <p className="text-center text-xs uppercase tracking-[0.08em] text-stone-500">
-          Dipercaya mahasiswa, freelancer, &amp; komunitas Solo Raya
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+          Dipercaya {SITE_CONFIG.operational.digizensCount} Digizens, Mahasiswa, Freelancer &amp; Komunitas Solo Raya
         </p>
-        <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-9 gap-y-6">
+        <ul className="mt-7 grid grid-cols-3 items-center gap-x-6 gap-y-6 sm:grid-cols-5 lg:grid-cols-7">
           {PARTNERS.map(([image, name]) => (
-            <li key={image} className="flex h-10 items-center justify-center">
+            <li
+              key={image}
+              className="flex h-12 items-center justify-center rounded-xl border border-slate-200/70 bg-white px-3 py-2"
+            >
               <img
                 src={`/images/partners/${image}`}
                 alt={name}
                 loading="lazy"
-                className="h-9 max-w-full object-contain grayscale opacity-80 transition duration-200 hover:grayscale-0 hover:opacity-100 sm:h-10"
+                className="max-h-9 max-w-full object-contain opacity-85 transition duration-200 hover:opacity-100"
               />
             </li>
           ))}

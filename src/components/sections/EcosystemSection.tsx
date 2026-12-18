@@ -1,64 +1,215 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
+import { ArrowRight, ArrowUpRight, Briefcase, CheckCircle2, Code2 } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 export function EcosystemSection() {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const handleCardMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 12,
+      ry: (px - 0.5) * 14,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
+  };
+
+  const handleCardLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
+
   return (
-    <section id="ekosistem" className="bg-white">
-      <div className="mx-auto max-w-[1160px] px-5 py-16 md:py-16">
-        <p className="section-eyebrow">04 — Ekosistem</p>
-        <h2 className="section-title">Ruang kerja. Gagasan. Langkah berikutnya.</h2>
+    <section id="layanan" className="bg-obsidian py-16 text-white sm:py-24">
+      <div className="mx-auto max-w-[1160px] px-5">
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-volt">04 — Layanan Lain &amp; Member</p>
+          <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-white sm:text-5xl">
+            Lebih Dari Sekadar Tempat Ngopi
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-300">
+            Butuh bikin website, persiapan tes CPNS, atau mau dapat diskon 10% tiap kali ngopi? Semua tersedia langsung di Digidreams.
+          </p>
+        </div>
 
-        <div className="mt-10 grid gap-x-12 md:grid-cols-2">
-          <article className="border-t border-[#E5E3DC] py-6">
-            <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Software &amp; Web House</p>
-            <h3 className="mt-3 text-xl font-semibold tracking-[-0.03em] text-[#111111]">Dari ide digital ke produk yang bekerja.</h3>
-            <p className="mt-3 text-sm leading-7 text-stone-600">Jasa website bisnis, web app/POS dengan Next.js dan React, landing page, hingga bimbingan skripsi IT. Mulai Rp 500rb.</p>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-              <a href={SITE_CONFIG.links.waWebConsult} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-[#111111] hover:text-[#1664FE]">Konsultasi via WA <ArrowUpRight size={15} /></a>
-              <a href={SITE_CONFIG.links.waWebEstimate} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-stone-600 hover:text-[#1664FE]">Tanya Estimasi <ArrowUpRight size={15} /></a>
+        {/* 2 Clean Hairline Service Cards */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <article className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-8">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-sky-400">
+                  <Code2 className="h-4 w-4" />
+                  Jasa Digital
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                  Mulai Rp 500rb
+                </span>
+              </div>
+              <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white">
+                Jasa Bikin Website &amp; Aplikasi
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">
+                Pembuatan website bisnis, aplikasi kasir/web dengan Next.js &amp; React, halaman promosi, hingga bimbingan skripsi IT bareng tim developer kami.
+              </p>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
+              <a
+                href={SITE_CONFIG.links.waWebConsult}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+              >
+                <span>Konsultasi via WA</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={SITE_CONFIG.links.waWebEstimate}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+              >
+                <span>Tanya Estimasi Biaya</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </article>
 
-          <article className="border-t border-[#E5E3DC] py-6">
-            <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Karier &amp; Persiapan</p>
-            <h3 className="mt-3 text-xl font-semibold tracking-[-0.03em] text-[#111111]">LulusKerja.id</h3>
-            <p className="mt-3 text-sm leading-7 text-stone-600">Tryout CAT SKD/SKB dengan AI Tutor 24/7, persiapan formasi CPNS 2026, dan AI CV Builder ATS Harvard. Gratis 55 Diamond, mulai Rp 9rb, kode WISUDA10.</p>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-              <a href={SITE_CONFIG.links.lulusKerjaHome} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-[#111111] hover:text-[#1664FE]">Coba di LulusKerja.id <ArrowUpRight size={15} /></a>
-              <a href={SITE_CONFIG.links.lulusKerjaCvAts} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-stone-600 hover:text-[#1664FE]">Bikin CV ATS AI <ArrowUpRight size={15} /></a>
+          <article className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-8">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-volt">
+                  <Briefcase className="h-4 w-4" />
+                  Karier &amp; CPNS
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                  Kode: WISUDA10
+                </span>
+              </div>
+              <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white">
+                LulusKerja.id — CPNS 2026 &amp; Cek CV
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">
+                Latihan soal CAT SKD/SKB dengan tutor otomatis 24 jam, persiapan formasi CPNS 2026, serta pembuat &amp; cek CV otomatis format Harvard. Gratis 55 Diamond, mulai Rp 9rb.
+              </p>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
+              <a
+                href={SITE_CONFIG.links.lulusKerjaHome}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-obsidian transition-colors hover:bg-cream"
+              >
+                <span>Coba di LulusKerja.id</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={SITE_CONFIG.links.lulusKerjaCvAts}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+              >
+                <span>Bikin CV Otomatis</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </article>
         </div>
 
-        <div className="mt-5 flex flex-col justify-between gap-3 border-y border-[#E5E3DC] py-5 sm:flex-row sm:items-center">
-          <p className="text-sm leading-6 text-stone-600">Lagi nugas di kafe? Bisa diskusi offline bareng tim kami langsung di lokasi.</p>
-          <a href={SITE_CONFIG.links.waOfflineConsult} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sm font-medium text-[#111111] hover:text-[#1664FE]">Chat Tim di Lokasi →</a>
+        {/* Offline Consult Bar */}
+        <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 sm:flex-row sm:items-center">
+          <p className="text-sm text-slate-300">
+            Lagi nugas di kafe? Bisa ngobrol langsung secara offline bareng tim kami di lokasi.
+          </p>
+          <a
+            href={SITE_CONFIG.links.waOfflineConsult}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-volt hover:underline"
+          >
+            <span>Chat Tim di Lokasi</span>
+            <ArrowRight className="h-4 w-4" />
+          </a>
         </div>
 
-        <div className="mt-20 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="section-eyebrow">Membership · Digizens</p>
-            <h3 className="mt-3 max-w-lg font-heading text-3xl font-semibold leading-tight tracking-[-0.035em] text-[#111111]">Satu Kartu Virtual, Diskon Tiap Kunjungan.</h3>
-            <ul className="mt-6 space-y-3 text-sm leading-6 text-stone-600">
-              <li>100% gratis daftar.</li>
-              <li>Diskon 10% untuk menu reguler.</li>
-              <li>Poin Jam Terbang bisa ditukar kopi atau merchandise.</li>
-              <li>Peluang Free Coworking 1 Bulan di leaderboard 5 tier.</li>
+        {/* Member Gratis Digizens + Interactive 3D Virtual Card */}
+        <div className="mt-14 grid items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand/20 px-3 py-1 text-xs font-semibold text-sky-300">
+              Member Gratis · {SITE_CONFIG.operational.digizensCount} Digizens
+            </span>
+            <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white sm:text-4xl">
+              Satu Kartu Member, Diskon 10% Tiap Kunjungan
+            </h3>
+            <ul className="mt-5 grid gap-3 text-sm text-slate-300 sm:grid-cols-2">
+              {[
+                '100% gratis pendaftaran',
+                'Diskon 10% untuk semua menu reguler',
+                'Poin Jam Terbang tukar kopi & merch',
+                'Peluang gratis meja kerja 1 bulan',
+              ].map((benefit) => (
+                <li key={benefit} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{benefit}</span>
+                </li>
+              ))}
             </ul>
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-              <a href={SITE_CONFIG.links.registerMember} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-[#111111] hover:text-[#1664FE]">Daftar Member Gratis <ArrowUpRight size={15} /></a>
-              <a href={SITE_CONFIG.links.leaderboard} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-stone-600 hover:text-[#1664FE]">Cek Leaderboard <ArrowUpRight size={15} /></a>
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <a
+                href={SITE_CONFIG.links.registerMember}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 text-sm font-bold text-obsidian transition-transform hover:-translate-y-0.5"
+              >
+                <span>Daftar Member Gratis</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a
+                href={SITE_CONFIG.links.leaderboard}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 transition-colors hover:text-white"
+              >
+                <span>Cek Peringkat Member</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#111111] p-7 text-[#FAF9F6] sm:p-9">
-            <div className="flex items-center justify-between">
-              <img src="/images/logo-dark.png" alt="Digidreams" className="h-7 w-auto brightness-0 invert" />
-              <span className="text-[10px] tracking-[0.12em] text-white/60">PRO TIER</span>
+          <div className="tilt-stage lg:col-span-5">
+            <div
+              onMouseMove={handleCardMove}
+              onMouseLeave={handleCardLeave}
+              style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+              className="digizen-card rounded-2xl border border-white/20 bg-gradient-to-br from-[#1664FE] via-[#1049BC] to-[#0B1736] p-6 text-white shadow-2xl sm:p-7"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+                style={{
+                  opacity: tilt.active ? 1 : 0,
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.22), transparent 60%)`,
+                }}
+              />
+              <div className="relative z-10 flex items-center justify-between">
+                <img src="/images/logo-dark.png" alt="Digidreams" className="h-7 w-auto brightness-0 invert" />
+                <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
+                  PRO TIER
+                </span>
+              </div>
+              <p className="relative z-10 mt-10 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
+                DIGIZEN PASS
+              </p>
+              <p className="tabular-nums relative z-10 mt-2 font-mono text-lg font-semibold tracking-[0.14em] text-white">
+                8820 •••• •••• 2026
+              </p>
+              <div className="relative z-10 mt-8 flex items-center justify-between border-t border-white/15 pt-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
+                <span>KARTU MEMBER VIRTUAL</span>
+                <span className="text-volt">DISKON 10%</span>
+              </div>
             </div>
-            <p className="mt-12 text-xs tracking-[0.16em] text-white/65">DIGIZEN PASS</p>
-            <p className="mt-5 font-mono text-lg tracking-[0.14em]">8820 •••• •••• 2026</p>
-            <p className="mt-8 text-[10px] tracking-[0.12em] text-white/55">MEMBER CARD · VIRTUAL</p>
           </div>
         </div>
       </div>
