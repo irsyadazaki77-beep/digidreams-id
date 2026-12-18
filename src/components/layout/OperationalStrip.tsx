@@ -9,7 +9,7 @@ export function OperationalStrip() {
         <span>
           Estimasi buka Senin, 21 Desember 2026
           <span aria-hidden="true" className="mx-2 text-white/35">·</span>
-          <a className="underline underline-offset-2 hover:text-white" href={banner.renovationWaUrl} target="_blank" rel="noreferrer">
+          <a className="underline underline-offset-2 hover:text-white" href={banner.renovationWaUrl} target="_blank" rel="noopener noreferrer">
             Info via WA →
           </a>
         </span>

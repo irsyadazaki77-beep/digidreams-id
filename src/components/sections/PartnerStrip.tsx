@@ -14,14 +14,14 @@ export function PartnerStrip() {
         <p className="text-center text-xs uppercase tracking-[0.08em] text-stone-500">
           Dipercaya mahasiswa, freelancer, &amp; komunitas Solo Raya
         </p>
-        <ul className="mt-7 grid grid-cols-3 items-center gap-x-8 gap-y-7 sm:grid-cols-5 lg:grid-cols-7">
+        <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-9 gap-y-6">
           {PARTNERS.map(([image, name]) => (
-            <li key={image} className="flex h-12 items-center justify-center">
+            <li key={image} className="flex h-10 items-center justify-center">
               <img
                 src={`/images/partners/${image}`}
                 alt={name}
                 loading="lazy"
-                className="max-h-11 max-w-full object-contain grayscale opacity-60 transition duration-200 hover:grayscale-0 hover:opacity-100"
+                className="h-9 max-w-full object-contain grayscale opacity-80 transition duration-200 hover:grayscale-0 hover:opacity-100 sm:h-10"
               />
             </li>
           ))}

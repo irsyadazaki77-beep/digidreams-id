@@ -24,6 +24,7 @@ export function MenuSection() {
   const [category, setCategory] = useState<MenuCategoryId>('all');
   const [showAll, setShowAll] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartOpen, setCartOpen] = useState(false);
   const featured = useMemo(() => FEATURED_IDS.map((id) => MENU_ITEMS.find((item) => item.id === id)).filter((item): item is MenuItem => Boolean(item)), []);
   const visibleItems = category === 'all'
     ? (showAll ? MENU_ITEMS : featured)
@@ -54,17 +55,17 @@ export function MenuSection() {
 
   return (
     <section id="menu" className="bg-[#F3F1EC]">
-      <div className="mx-auto max-w-[1140px] px-5 py-20 md:py-28">
+      <div className="mx-auto max-w-[1160px] px-5 py-16 md:py-16">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="section-eyebrow">03 — Menu &amp; Harga</p>
+            <p className="section-eyebrow">02 — Menu &amp; Harga</p>
             <h2 className="section-title">Pilihan untuk menemani fokusmu.</h2>
             <p className="section-description">Pilih kombo, menu, atau paket coworking. Kirim permintaan melalui WhatsApp untuk konfirmasi.</p>
           </div>
         </div>
 
         <div className="mt-10">
-          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">01 — Tiga Kombo Hemat</p>
+          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Tiga Kombo Hemat</p>
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             {COMBO_DEALS.map((combo) => (
               <article key={combo.id} className="flex flex-col rounded-2xl border border-[#E5E3DC] bg-white p-6">
@@ -89,11 +90,11 @@ export function MenuSection() {
         </div>
 
         <div className="mt-12 border-y border-[#E5E3DC] py-5">
-          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">02 — Paket Coworking</p>
-          <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+          <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Paket Coworking</p>
+          <div className="mt-4 grid items-start gap-4 text-sm sm:grid-cols-3">
             {MENU_ITEMS.filter((item) => item.category === 'coworking').map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 text-left">
-                <span><span className="font-medium text-[#111111]">{item.name}</span><span className="mt-1 block text-xs text-stone-500">{item.category === 'coworking' ? item.description.split('+')[0].trim() : ''}</span></span>
+              <div key={item.id} className="flex items-start justify-between gap-3 text-left">
+                <span><span className="font-medium text-[#111111]">{item.name}</span><span className="mt-1 block text-xs leading-5 text-stone-500">{item.id === 'paket-pelajar' ? '8 jam coworking + WiFi 100 Mbps. Khusus pelajar/mahasiswa (tunjukkan kartu pelajar/KTM).' : item.description.split('+').slice(0, 2).join('+').trim()}</span></span>
                 <span className="flex shrink-0 items-center gap-2 font-medium text-[#111111]">{item.priceLabel}{cart[item.id] ? <span className="flex items-center gap-1"><button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => removeItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Minus size={13} /></button><span className="min-w-3 text-center text-xs">{cart[item.id]}</span><button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button></span> : <button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC]"><Plus size={13} /></button>}</span>
               </div>
             ))}
@@ -103,7 +104,7 @@ export function MenuSection() {
         <div className="mt-12">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs uppercase tracking-[0.08em] text-stone-500">03 — Katalog</p>
+              <p className="text-xs uppercase tracking-[0.08em] text-stone-500">Katalog</p>
               <h3 className="mt-2 font-heading text-2xl font-semibold tracking-[-0.035em] text-[#111111]">Menu pilihan</h3>
             </div>
             <div className="flex flex-wrap gap-2" aria-label="Filter kategori menu">
@@ -120,13 +121,13 @@ export function MenuSection() {
         <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {visibleItems.map((item) => (
             <article key={item.id} className="min-w-0">
-              <div className="overflow-hidden rounded-xl bg-stone-200/60">
-                <img src={item.imageUrl} alt={item.name} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]" />
+              <div className="overflow-hidden rounded-xl border border-[#E5E3DC] bg-stone-200/60">
+                <img src={item.imageUrl} alt={item.name} decoding="async" className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]" />
               </div>
               <div className="mt-3 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold text-stone-900 sm:text-base">{item.name}</h3>
-                  <p className="mt-1 truncate text-xs text-stone-500">{item.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-stone-500">{item.description}{item.id === 'paket-pelajar' ? ' Khusus pelajar / mahasiswa (tunjukkan kartu pelajar/KTM).' : ''}</p>
                   <p className="mt-2 text-sm font-medium text-stone-900">{item.priceLabel}</p>
                 </div>
                 {cart[item.id] ? (
@@ -146,23 +147,20 @@ export function MenuSection() {
           ))}
         </div>
 
-        {category === 'all' && !showAll && (
-          <div className="mt-12 flex flex-col items-center gap-3 text-center">
-            <button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950">Lihat Semua Menu</button>
-            <a href={SITE_CONFIG.links.products} target="_blank" rel="noreferrer" className="text-xs text-stone-500 underline underline-offset-4 transition-colors hover:text-[#1664FE]">Katalog 60+ menu &amp; QRIS ↗</a>
-          </div>
-        )}
+        {(category === 'all' && !showAll) && <div className="mt-12 text-center"><button type="button" onClick={() => setShowAll(true)} className="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950">Lihat Semua Menu</button></div>}
+        <div className="mt-5 text-center"><a href={SITE_CONFIG.links.products} target="_blank" rel="noopener noreferrer" className="text-xs text-stone-500 underline underline-offset-4 transition-colors hover:text-[#1664FE]">Lihat katalog lengkap 60+ menu &amp; bayar QRIS di digidreams.id/products ↗</a></div>
       </div>
 
       {quantity > 0 && (
         <aside className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white px-5 py-3 shadow-[0_-4px_20px_rgba(28,25,23,0.08)]" aria-label="Ringkasan pesanan">
-          <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4">
-            <div className="text-sm text-stone-700"><span className="font-semibold">{quantity} item</span><span className="mx-2 text-stone-300">·</span>{formatPrice(total)}</div>
+          {cartOpen && <div className="mx-auto mb-3 max-h-[55vh] max-w-[1160px] overflow-y-auto rounded-xl border border-[#E5E3DC] bg-white p-4 shadow-lg">{[...MENU_ITEMS.map((item) => ({ id: item.id, name: item.name, price: item.price })), ...comboItems].filter((item) => cart[item.id]).map((item) => <div key={item.id} className="flex items-center justify-between gap-4 border-b border-[#E5E3DC] py-3 last:border-0"><div><p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-xs text-stone-500">{formatPrice(item.price * cart[item.id])} subtotal</p></div><div className="flex items-center gap-2"><button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => removeItem(item.id)} className="rounded-full border p-1"><Minus size={14} /></button><span>{cart[item.id]}</span><button type="button" aria-label={`Tambah ${item.name}`} onClick={() => addItem(item.id)} className="rounded-full border p-1"><Plus size={14} /></button></div></div>)}</div>}
+          <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4">
+            <button type="button" onClick={() => setCartOpen((open) => !open)} aria-expanded={cartOpen} className="text-left text-sm text-stone-700"><span className="font-semibold">{quantity} item</span><span className="mx-2 text-stone-300">·</span>{formatPrice(total)}</button>
             <div className="flex items-center gap-3">
-              <a className="button-primary px-4 py-2 text-sm" href={whatsappUrl} target="_blank" rel="noreferrer">
+              <a className="button-primary px-4 py-2 text-sm" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 <span className="hidden sm:inline">Kirim Pesanan via WA</span><span className="sm:hidden">Pesan via WA</span><ArrowRight size={15} />
               </a>
-              <button type="button" aria-label="Kosongkan pesanan" onClick={() => setCart({})} className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"><X size={17} /></button>
+              <button type="button" aria-label="Kosongkan pesanan" onClick={() => { setCart({}); setCartOpen(false); }} className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"><X size={17} /></button>
             </div>
           </div>
         </aside>

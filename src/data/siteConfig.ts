@@ -21,7 +21,7 @@ export const SITE_CONFIG = {
     digizensCount: '494+',
     wifiSpeed: '100+ Mbps',
     banner: {
-      mode: 'renovation' as 'open' | 'renovation',
+      mode: 'open' as 'open' | 'renovation',
       openText:
         'BUKA SETIAP HARI 09:00 – 02:00 WIB • JL. JEND. SUDIRMAN NO. 199 SUKOHARJO (DEPAN MENARA WIJAYA) • WIFI 100 MBPS',
       renovationText:

@@ -18,9 +18,9 @@ export default function App() {
       <main>
         <HeroSection />
         <PartnerStrip />
-        <SeatingSection />
         <SpaceSection />
         <MenuSection />
+        <SeatingSection />
         <EcosystemSection />
         <ReviewsAndFaqSection />
         <ClosingSection />

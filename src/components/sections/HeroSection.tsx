@@ -27,6 +27,10 @@ export function HeroSection() {
           src="/images/spot-afternoon.jpg"
           alt="Suasana ruang indoor Digidreams Cafe & Space pada sore hari"
           fetchPriority="high"
+          loading="eager"
+          decoding="sync"
+          width={1200}
+          height={900}
           className="aspect-[4/3] w-full rounded-2xl object-cover"
         />
       </div>
