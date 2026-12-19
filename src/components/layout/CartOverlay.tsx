@@ -18,7 +18,8 @@ export function CartOverlay() {
     closeCart,
     closeVariantPrompt,
   } = useCart();
-  const cartIsEmpty = items.length === 0;
+
+  const isEmpty = items.length === 0;
 
   return (
     <>
@@ -84,7 +85,7 @@ export function CartOverlay() {
             </div>
 
             <div className="mt-4 max-h-[50vh] space-y-3 overflow-y-auto pr-1">
-              {items.length === 0 ? (
+              {isEmpty ? (
                 <p className="py-8 text-center text-sm text-slate-500">
                   Keranjang masih kosong. Yuk pilih kopi atau paket meja dulu.
                 </p>
@@ -132,19 +133,24 @@ export function CartOverlay() {
               <div className="mt-4 flex gap-2.5">
                 <button
                   type="button"
+                  disabled={isEmpty}
                   onClick={clearCart}
-                  disabled={cartIsEmpty}
-                  className={`rounded-full border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 ${cartIsEmpty ? 'pointer-events-none cursor-not-allowed opacity-45' : ''}`}
+                  className="rounded-full border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   Kosongkan
                 </button>
                 <a
-                  href={waCheckoutUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-disabled={cartIsEmpty}
-                  tabIndex={cartIsEmpty ? -1 : undefined}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-dark ${cartIsEmpty ? 'pointer-events-none cursor-not-allowed opacity-45' : ''}`}
+                  href={isEmpty ? undefined : waCheckoutUrl}
+                  target={isEmpty ? undefined : '_blank'}
+                  rel={isEmpty ? undefined : 'noreferrer'}
+                  aria-disabled={isEmpty}
+                  tabIndex={isEmpty ? -1 : undefined}
+                  onClick={(e) => {
+                    if (isEmpty) e.preventDefault();
+                  }}
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors ${
+                    isEmpty ? 'pointer-events-none cursor-not-allowed opacity-45' : 'hover:bg-brand-dark'
+                  }`}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Kirim Pesanan via WhatsApp</span>
@@ -167,10 +173,10 @@ export function CartOverlay() {
           }}
         >
           <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand">Pilih Varian</p>
-                <h3 id="variant-modal-title" className="font-display mt-0.5 text-2xl font-extrabold uppercase text-slate-900">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">Pilih Varian</p>
+                <h3 id="variant-modal-title" className="font-display mt-1 text-2xl font-extrabold uppercase text-slate-900">
                   {variantPrompt.name}
                 </h3>
               </div>
@@ -178,24 +184,29 @@ export function CartOverlay() {
                 type="button"
                 onClick={closeVariantPrompt}
                 aria-label="Tutup pilihan varian"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-4 grid gap-2.5">
+            <div className="mt-4 space-y-2.5">
               {variantPrompt.variants.map((variant) => (
                 <button
                   key={variant}
                   type="button"
                   onClick={() => {
-                    addItem(variantPrompt.id, variantPrompt.name, variantPrompt.price, variant);
+                    addItem({
+                      id: variantPrompt.id,
+                      name: variantPrompt.name,
+                      price: variantPrompt.price,
+                      variant,
+                    });
                     closeVariantPrompt();
                   }}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-colors hover:border-brand hover:bg-brand-light/50 hover:text-brand"
+                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-colors hover:border-brand hover:bg-brand-light/40"
                 >
                   <span>{variant}</span>
-                  <span className="tabular-nums text-xs text-slate-500">{formatRp(variantPrompt.price)}</span>
+                  <span className="tabular-nums text-xs font-bold text-brand">{formatRp(variantPrompt.price)}</span>
                 </button>
               ))}
             </div>
@@ -203,15 +214,16 @@ export function CartOverlay() {
         </div>
       )}
 
-      {/* Non-blocking Toast lifted clear of the bottom bar */}
-      <div
-        aria-live="polite"
-        className={`pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-white shadow-xl transition-all duration-300 ${
-          toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-        }`}
-      >
-        {toastMessage}
-      </div>
+      {/* Toast Notification (raised above floating cart bar to prevent overlap) */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-full bg-obsidian px-4 py-2 text-xs font-semibold text-white shadow-xl"
+        >
+          {toastMessage}
+        </div>
+      )}
     </>
   );
 }

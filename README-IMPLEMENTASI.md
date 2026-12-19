@@ -1,28 +1,28 @@
-# Digidreams Cafe & Space — Fusion 2 v4 (Production React/Vite Drop-In)
+# Digidreams Cafe & Space — Fusion 2 v5 (Final QA Verified Drop-In)
 
-Paket ini berisi implementasi lengkap **Fusion 2 (v4)** sesuai struktur repo `digidreams-id` (`React 19 + TypeScript + Tailwind CSS v4 + lucide-react`), memakai seluruh data asli dari `src/data/*` dan 36 gambar asli dari `public/images/*`.
+Paket ini berisi versi lengkap **Fusion 2 v5** yang sudah diverifikasi menyeluruh lewat QA Ronde 1–3, mencakup **Live Meja 3D (`LiveTable3D.tsx`)** yang dirancang 1:1 mengikuti tata letak asli Digidreams (`Meja Utama 4`, `Area Lesehan 3`, `Sofa L Electric Blue 3`, `Partisi Kaca Geser`, `Semi-Outdoor 2`, `Outdoor Depan 2`, `Trotoar 3`), serta seluruh perbaikan UI & konsistensi data.
 
-## Ringkasan Pembaruan yang Sudah Tercakup (v1 → v4)
-- **Fusion 2 Core**: Hero Electric Blue (`#1664FE`) + blueprint grid, tipografi `Barlow Condensed` + `Inter`, maskot interaktif Stickman WFC, marquee obsidian, dan copy bahasa Indonesia natural.
-- **Revisi Divisi Software Engineer (v2)**:
-  - Live Google Maps embed (`ClosingSection.tsx`) + ringkasan patokan & parkir.
-  - Dukungan status live meja (`available` / `occupied` / `reserved`) via prop `liveStatusMap` di `SeatingSection.tsx`.
-  - Ukuran kartu meja seragam di seluruh filter tab (`min-h-[84px]`, `content-start`).
-  - Heading FAQ dipindah ke luar kartu + grid 2×5 seimbang dengan panel jawaban Stickman (`ReviewsAndFaqSection.tsx`).
-  - Perbaikan overlap toast keranjang (`CartOverlay.tsx`) dan `loading="eager"` gambar tab Combo/Coworking (`MenuSection.tsx`).
-- **Revisi Kak Hellen & Tim (v3 → v4)**:
-  - Tabel perbandingan diganti **Opsi A** (*Kenapa Harus Pilih Digidreams? — Satu Tempat Untuk Semua Aktivitasmu*: Nugas & Skripsi, Kerja Remote & Meeting, Nongkrong & Komunitas) di `SpaceSection.tsx`.
-  - Tombol **`Cek Live Meja (POS) ↗`** di header bagian 17 Meja + toggle **`3D Live` | `Grid 2D`** dengan *lazy-load* iframe `digidreams.id/live-tables` serta prop `render3DView` bila tim SE ingin menyambungkan komponen 3D native langsung.
+## Semua Pembaruan di v5
+1. **Live Meja 3D Akurat & Anti-WSOD (`LiveTable3D.tsx` + `SeatingSection.tsx`):**
+   - Proporsi 4 zona & 17 meja mengikuti denah asli `digidreams.id/live-tables` (dinding cutaway dark navy, 3 poster dinding belakang, pilar tengah, Sofa L Electric Blue, partisi kaca berbingkai hitam + pintu geser animasi `E`, tanaman pot semi-outdoor, dek kayu, dan trotoar kanstin hitam-putih).
+   - Pin HTML 3D-to-2D yang klik-sinkron ke kartu detail meja di kanan, plus kontrol `Mode Tamu` (WASD + Space + Shift), `Pintu Masuk`, `Siang Terang` / `Sore Hangat`, `Reset 3D`, dan zoom `+`/`-`.
+   - Dimuat *lazy-load* (`React.lazy`) dan dibungkus `Live3DErrorBoundary` + cek WebGL `try/catch` sehingga tidak pernah crash layar putih.
+2. **Perbaikan QA Lengkap:**
+   - Logo navbar pakai `/images/logo-light.png` (kontras tajam di latar putih dari `scroll = 0`).
+   - Ikon `Wind` untuk zona `Outdoor Smoking` (bukan salju AC).
+   - Tombol `Kosongkan` & `Kirim Pesanan via WhatsApp` otomatis `disabled` saat keranjang kosong.
+   - Baris kedua logo partner rata tengah (`flex-wrap justify-center`).
+   - Konsistensi nilai 100%: `4.7/5 (85+ ulasan)` sinkron dengan Google Maps embed & `100+ Mbps` seragam di semua section (termasuk badge & marquee Hero).
 
-## Cara Pasang di VS Code (3 Langkah)
-1. Ekstrak zip ini lalu timpa (`replace`) folder `src/` dan file `index.html` di root repo `digidreams-id` kamu.  
-   *(Folder `src/data/` dan `public/images/` tidak tersentuh — semua data & foto lama tetap utuh).*
-2. Jalankan preview lokal:
+## Cara Pasang di VS Code
+1. Pastikan `three` dan `@types/three` sudah terpasang (skip jika sebelumnya sudah di-install):
    ```bash
-   npm run dev
+   npm install three @types/three
    ```
-3. Cek build produksi lalu push ke GitHub untuk auto-deploy Vercel:
+2. Ekstrak zip ini lalu timpa (`replace`) folder `src/` dan file `index.html` di root repo `digidreams-id` kamu.  
+   *(File `src/data/menu.ts`, `src/data/testimonialsFaq.ts`, dan `public/images/*` tetap aman tidak terhapus).*
+3. Cek preview & build lalu push ke GitHub:
    ```bash
    npm run build
-   git add . && git commit -m "feat: fusion 2 v4 opsi A + toggle live meja 3d lazy-load" && git push
+   git add . && git commit -m "feat: fusion 2 v5 live meja 3d akurat + full qa fixes" && git push
    ```

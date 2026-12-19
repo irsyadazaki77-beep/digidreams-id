@@ -1,7 +1,8 @@
-import { lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
+import { Component, lazy, Suspense, type ErrorInfo, type ReactNode, useMemo, useState } from 'react';
 import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi, Wind } from 'lucide-react';
-import { Component, type ErrorInfo } from 'react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+
+const LiveTable3D = lazy(() => import('./LiveTable3D'));
 
 const AREAS = [
   { id: 'all', label: 'Semua', count: 17 },
@@ -13,47 +14,6 @@ const AREAS = [
 
 type AreaId = (typeof AREAS)[number]['id'];
 type ViewMode = 'grid' | '3d';
-const LiveTable3D = lazy(() => import('./LiveTable3D'));
-
-interface Live3DErrorBoundaryProps {
-  children: ReactNode;
-  onSwitchToGrid: () => void;
-}
-
-interface Live3DErrorBoundaryState {
-  hasError: boolean;
-}
-
-class Live3DErrorBoundary extends Component<Live3DErrorBoundaryProps, Live3DErrorBoundaryState> {
-  state: Live3DErrorBoundaryState = { hasError: false };
-
-  static getDerivedStateFromError(): Live3DErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('LiveTable3D gagal ditampilkan:', error, info.componentStack);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex min-h-[460px] flex-col items-center justify-center bg-slate-50 px-6 py-10 text-center sm:min-h-[520px]">
-          <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand"><Box className="h-6 w-6" /></span>
-            <h3 className="font-display mt-4 text-2xl font-extrabold uppercase text-slate-900">Denah 3D belum tersedia</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Perangkat atau browser ini tidak dapat menampilkan denah 3D. Kamu tetap bisa memilih meja dari Grid 2D atau membuka Live POS.</p>
-            <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-              <button type="button" onClick={this.props.onSwitchToGrid} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Pindah ke Grid 2D</button>
-              <a href="https://digidreams.id/live-tables" target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand">Buka Live POS</a>
-            </div>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
 
 /**
  * Siap disambungkan ke API Live POS (digidreams.id/live-tables).
@@ -113,11 +73,68 @@ const STATUS_BADGE: Record<TableStatus, { label: string; className: string }> = 
   reserved: { label: 'Direservasi', className: 'bg-amber-50 text-amber-700 border-amber-200' },
 };
 
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  onFallbackToGrid: () => void;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class Live3DErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Ditangkap oleh Error Boundary agar halaman utama tidak pernah WSOD
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-[460px] flex-col items-center justify-center bg-slate-50 px-6 py-12 text-center sm:min-h-[520px]">
+          <p className="font-display text-2xl font-extrabold uppercase text-slate-900">Denah 3D Belum Tersedia</p>
+          <p className="mt-2 max-w-md text-sm text-slate-600">
+            WebGL tidak didukung atau terjadi kendala saat memuat tampilan 3D di browser ini. Kamu bisa tetap memilih meja melalui Grid 2D atau membuka Live POS.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false });
+                this.props.onFallbackToGrid();
+              }}
+              className="rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand"
+            >
+              Pindah ke Grid 2D
+            </button>
+            <a
+              href={SITE_CONFIG.links.liveTables}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand"
+            >
+              <span>Buka Live POS</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 interface SeatingSectionProps {
   /** Opsional: kirim status live per table ID (mis. { 'main-1': 'occupied' }) saat API Live POS sudah tersambung */
   liveStatusMap?: Partial<Record<string, TableStatus>>;
-  /** Opsional: slot komponen 3D native (Three.js / R3F) dari tim SE untuk menggantikan iframe Live POS saat mode 3D aktif */
+  /** Opsional: override komponen 3D native dari tim SE jika ingin mengganti LiveTable3D bawaan */
   render3DView?: (ctx: {
+    tables: TableItem[];
     selectedTable: TableItem;
     onSelectTable: (id: string) => void;
     activeArea: AreaId;
@@ -238,48 +255,33 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
           {viewMode === '3d' ? (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-8">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                  <span>LIVE POS · Denah 3D Interaktif</span>
-                </div>
-                <a
-                  href={SITE_CONFIG.links.liveTables}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                >
-                  <span>Buka Layar Penuh</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-
-              {render3DView ? (
-                <div className="min-h-[460px] w-full bg-white sm:min-h-[520px]">
-                  {render3DView({
+              <Live3DErrorBoundary onFallbackToGrid={() => setViewMode('grid')}>
+                {render3DView ? (
+                  render3DView({
+                    tables: tablesWithStatus,
                     selectedTable: selected,
                     onSelectTable: setSelectedId,
                     activeArea: area,
-                  })}
-                </div>
-              ) : (
-                <Live3DErrorBoundary onSwitchToGrid={() => setViewMode('grid')}>
-                  <Suspense fallback={<div className="flex h-[460px] w-full items-center justify-center bg-white text-sm text-slate-500 sm:h-[520px]">Memuat denah 3D...</div>}>
-                    <LiveTable3D tables={tablesWithStatus} selectedId={selectedId} onSelectTable={setSelectedId} activeArea={area} onSwitchToGrid={() => setViewMode('grid')} />
+                  })
+                ) : (
+                  <Suspense
+                    fallback={
+                      <div className="flex h-[470px] flex-col items-center justify-center gap-2 bg-slate-50 text-center sm:h-[540px]">
+                        <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+                        <p className="text-xs font-medium text-slate-600">Memuat denah 3D...</p>
+                      </div>
+                    }
+                  >
+                    <LiveTable3D
+                      tables={tablesWithStatus}
+                      selectedId={selected.id}
+                      onSelectTable={setSelectedId}
+                      activeArea={area}
+                      onFallbackToGrid={() => setViewMode('grid')}
+                    />
                   </Suspense>
-                </Live3DErrorBoundary>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
-                <span>Mode 3D dimuat lazy-load agar halaman utama tetap ringan di perangkat mobile.</span>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  className="font-semibold text-slate-700 underline underline-offset-2 hover:text-brand"
-                >
-                  Pindah ke Grid 2D
-                </button>
-              </div>
+                )}
+              </Live3DErrorBoundary>
             </div>
           ) : (
             /* content-start + fixed min-h-[84px] ensures identical card sizing across all filter tabs */
@@ -375,7 +377,11 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   <span>WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
-                  {selected.area === 'outdoor' ? <Wind className="h-4 w-4 text-brand" /> : <Snowflake className="h-4 w-4 text-brand" />}
+                  {selected.area === 'outdoor' ? (
+                    <Wind className="h-4 w-4 text-brand" />
+                  ) : (
+                    <Snowflake className="h-4 w-4 text-brand" />
+                  )}
                   <span>{selected.env}</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">

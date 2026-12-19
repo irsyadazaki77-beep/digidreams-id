@@ -100,7 +100,7 @@ export function HeroSection() {
                   />
                 </svg>
                 <div className="relative z-10 text-center leading-none text-obsidian">
-                  <div className="font-display text-2xl font-extrabold sm:text-[28px]">100</div>
+                  <div className="font-display text-2xl font-extrabold sm:text-[28px]">100+</div>
                   <div className="text-[9px] font-bold uppercase tracking-wider">MBPS WIFI</div>
                 </div>
               </div>
@@ -221,7 +221,7 @@ export function HeroSection() {
           <div className="marquee-track items-center text-[15px] font-extrabold uppercase tracking-[0.06em] sm:text-lg">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-6 px-3" aria-hidden={dup === 1}>
-                <span className="text-white">WIFI 100 MBPS</span>
+                <span className="text-white">WIFI 100+ MBPS</span>
                 <span className="text-slate-500">•</span>
                 <span className="text-volt">17 MEJA BERCOLOKAN</span>
                 <span className="text-slate-500">•</span>

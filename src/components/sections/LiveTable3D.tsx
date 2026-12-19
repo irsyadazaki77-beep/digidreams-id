@@ -1,594 +1,913 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { ArrowUpRight, DoorOpen, Footprints, Minus, Plus, RotateCcw, Sun, Sunset } from 'lucide-react';
+import { SITE_CONFIG } from '../../data/siteConfig';
+import type { TableItem, TableStatus } from './SeatingSection';
 
-export type LiveTableArea = 'main' | 'sofa' | 'lesehan' | 'outdoor';
-export type LiveTableStatus = 'available' | 'occupied' | 'reserved';
-
-export interface LiveTableItem {
-  id: string;
-  number: number;
-  area: LiveTableArea;
-  areaName: string;
-  env: string;
-  status: LiveTableStatus;
-}
+type AreaFilter = 'all' | 'main' | 'sofa' | 'lesehan' | 'outdoor';
 
 export interface LiveTable3DProps {
-  tables: LiveTableItem[];
+  tables: TableItem[];
   selectedId: string;
   onSelectTable: (id: string) => void;
-  activeArea: 'all' | LiveTableArea;
-  onSwitchToGrid?: () => void;
+  activeArea: AreaFilter;
+  onFallbackToGrid: () => void;
 }
 
-type TablePlacement = { id: string; area: LiveTableArea; position: THREE.Vector3 };
-type CameraView = { target: THREE.Vector3; position: THREE.Vector3 };
+interface TableLayoutSpec {
+  id: string;
+  shortLabel: string;
+  x: number;
+  z: number;
+  kind: 'main' | 'lesehan' | 'sofa' | 'semi' | 'front' | 'sidewalk';
+}
 
-const BLUE = 0x1664fe;
-const NAVY = 0x0a0f1e;
-const AREA_VIEWS: Record<LiveTable3DProps['activeArea'], CameraView> = {
-  all: { target: new THREE.Vector3(0, 0, 2), position: new THREE.Vector3(0, 18, 29) },
-  main: { target: new THREE.Vector3(-4, 0, -2), position: new THREE.Vector3(-1, 10, 13) },
-  lesehan: { target: new THREE.Vector3(4, 0.3, -4), position: new THREE.Vector3(6, 9, 8) },
-  sofa: { target: new THREE.Vector3(4, 0, 0), position: new THREE.Vector3(8, 9, 11) },
-  outdoor: { target: new THREE.Vector3(0, 0, 8), position: new THREE.Vector3(0, 12, 23) },
-};
+const TABLE_LAYOUT: TableLayoutSpec[] = [
+  // Indoor Kiri — Meja Utama (belakang ke depan seperti denah asli)
+  { id: 'main-4', shortLabel: 'Meja 04', x: -4.8, z: -5.4, kind: 'main' },
+  { id: 'main-3', shortLabel: 'Meja 03', x: -4.8, z: -3.5, kind: 'main' },
+  { id: 'main-2', shortLabel: 'Meja 02', x: -4.8, z: -1.6, kind: 'main' },
+  { id: 'main-1', shortLabel: 'Meja 01', x: -4.8, z: 0.2, kind: 'main' },
 
-const STATUS_COLORS: Record<LiveTableStatus | 'selected', string> = {
-  available: '#16a34a',
-  occupied: '#dc2626',
-  reserved: '#eab308',
-  selected: '#1664fe',
-};
-const TABLE_LABELS: Record<string, string> = {
-  ...Object.fromEntries(Array.from({ length: 4 }, (_, i) => [`main-${i + 1}`, `Meja 0${i + 1}`])),
-  ...Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`sofa-${i + 1}`, `Sofa L-${i + 1}`])),
-  ...Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`lesehan-${i + 1}`, `Lesehan ${i + 1}`])),
-  'outdoor-1': 'Semi 01', 'outdoor-2': 'Semi 02', 'outdoor-3': 'Depan 01', 'outdoor-4': 'Depan 02',
-  'outdoor-5': 'Trotoar 01', 'outdoor-6': 'Trotoar 02', 'outdoor-7': 'Trotoar 03',
-};
+  // Indoor Kanan Belakang — Area Lesehan (panggung elevated)
+  { id: 'lesehan-1', shortLabel: 'Lesehan 1', x: 2.7, z: -5.4, kind: 'lesehan' },
+  { id: 'lesehan-2', shortLabel: 'Lesehan 2', x: 5.5, z: -5.4, kind: 'lesehan' },
+  { id: 'lesehan-3', shortLabel: 'Lesehan 3', x: 5.5, z: -3.7, kind: 'lesehan' },
 
-const TABLE_LAYOUT: TablePlacement[] = [
-  ...[-5.2, -2.9, -0.6, 1.5].map((z, i) => ({ id: `main-${i + 1}`, area: 'main' as const, position: new THREE.Vector3(-4.4, 0, z) })),
-  ...[-5, -2.8, -0.6].map((z, i) => ({ id: `lesehan-${i + 1}`, area: 'lesehan' as const, position: new THREE.Vector3(4, 0.25, z) })),
-  ...[-0.2, 1.7, 3.6].map((z, i) => ({ id: `sofa-${i + 1}`, area: 'sofa' as const, position: new THREE.Vector3(3.3, 0, z) })),
-  { id: 'outdoor-1', area: 'outdoor', position: new THREE.Vector3(-2.6, 0, 4.9) },
-  { id: 'outdoor-2', area: 'outdoor', position: new THREE.Vector3(2.6, 0, 4.9) },
-  { id: 'outdoor-3', area: 'outdoor', position: new THREE.Vector3(-2.6, 0, 7.7) },
-  { id: 'outdoor-4', area: 'outdoor', position: new THREE.Vector3(2.6, 0, 7.7) },
-  { id: 'outdoor-5', area: 'outdoor', position: new THREE.Vector3(-4.7, 0, 11.3) },
-  { id: 'outdoor-6', area: 'outdoor', position: new THREE.Vector3(0, 0, 11.3) },
-  { id: 'outdoor-7', area: 'outdoor', position: new THREE.Vector3(4.7, 0, 11.3) },
+  // Indoor Kanan Tengah — Sofa L Electric Blue
+  { id: 'sofa-1', shortLabel: 'Sofa L-1', x: 2.9, z: -1.1, kind: 'sofa' },
+  { id: 'sofa-2', shortLabel: 'Sofa L-2', x: 5.1, z: -1.1, kind: 'sofa' },
+  { id: 'sofa-3', shortLabel: 'Sofa L-3', x: 5.7, z: 0.3, kind: 'sofa' },
+
+  // Outdoor — Semi-Outdoor (2), Outdoor Depan (2), Trotoar (3)
+  { id: 'outdoor-1', shortLabel: 'Semi 01', x: -4.4, z: 2.65, kind: 'semi' },
+  { id: 'outdoor-2', shortLabel: 'Semi 02', x: -0.7, z: 2.65, kind: 'semi' },
+  { id: 'outdoor-3', shortLabel: 'Depan 01', x: -4.1, z: 5.1, kind: 'front' },
+  { id: 'outdoor-4', shortLabel: 'Depan 02', x: -0.5, z: 5.1, kind: 'front' },
+  { id: 'outdoor-5', shortLabel: 'Trotoar 01', x: -5.2, z: 7.15, kind: 'sidewalk' },
+  { id: 'outdoor-6', shortLabel: 'Trotoar 02', x: -0.8, z: 7.15, kind: 'sidewalk' },
+  { id: 'outdoor-7', shortLabel: 'Trotoar 03', x: 4.3, z: 7.15, kind: 'sidewalk' },
 ];
 
-const guestKeys = new Set<string>();
+const CAMERA_PRESETS: Record<AreaFilter | 'entrance', { pos: [number, number, number]; target: [number, number, number] }> = {
+  all: { pos: [0, 12.6, 15.8], target: [0, 0.2, 0.6] },
+  main: { pos: [-7.2, 8.2, 5.2], target: [-4.6, 0.4, -2.5] },
+  sofa: { pos: [5.5, 7.6, 6.2], target: [4.6, 0.5, -0.8] },
+  lesehan: { pos: [4.6, 8.0, 2.2], target: [4.3, 0.4, -4.8] },
+  outdoor: { pos: [-0.8, 8.6, 13.8], target: [-1.0, 0.3, 5.1] },
+  entrance: { pos: [-0.4, 2.1, 10.6], target: [-0.4, 1.0, -2.2] },
+};
 
-function box(
-  parent: THREE.Object3D,
-  geometry: THREE.BufferGeometry,
-  material: THREE.Material,
-  position: THREE.Vector3 | [number, number, number],
-  scale?: [number, number, number],
-) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.copy(Array.isArray(position) ? new THREE.Vector3(...position) : position);
-  if (scale) mesh.scale.set(...scale);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function buildTable(
-  scene: THREE.Scene,
-  placement: TablePlacement,
-  selectableMeshes: THREE.Object3D[],
-  materials: Record<string, THREE.Material>,
-) {
-  const group = new THREE.Group();
-  group.position.copy(placement.position);
-  group.userData.tableId = placement.id;
-  scene.add(group);
-
-  const tabletopSize = placement.area === 'sofa' ? [1.12, 0.1, 0.82] as const : [1.5, 0.12, 0.95] as const;
-  const finish = placement.area === 'main' || placement.area === 'sofa' ? materials.table : placement.area === 'outdoor' && Number(placement.id.split('-')[1]) >= 3 ? materials.darkTable : materials.wood;
-  const tabletop = box(group, new THREE.BoxGeometry(...tabletopSize), finish, [0, placement.area === 'lesehan' ? 0.45 : 0.82, 0]);
-  tabletop.userData.tableId = placement.id;
-  selectableMeshes.push(tabletop);
-  for (const x of [-0.58, 0.58]) {
-    for (const z of [-0.32, 0.32]) box(group, new THREE.BoxGeometry(0.08, 0.78, 0.08), materials.wood, [x, 0.4, z]);
-  }
-
-  if (placement.area === 'main') {
-    // Slim laptop and desk lamp details keep the work tables recognizable at the overview scale.
-    box(group, new THREE.BoxGeometry(0.42, 0.035, 0.28), materials.laptop, [0.18, 0.91, 0]);
-    box(group, new THREE.BoxGeometry(0.09, 0.22, 0.09), materials.handle, [-0.5, 0.98, -0.28]);
-    box(group, new THREE.BoxGeometry(0.28, 0.035, 0.2), materials.art, [-0.5, 1.1, -0.28]);
-    for (const z of [-0.78, 0.78]) {
-      box(group, new THREE.BoxGeometry(0.48, 0.08, 0.48), materials.blue, [0, 0.53, z]);
-      box(group, new THREE.BoxGeometry(0.46, 0.58, 0.08), materials.chair, [0, 0.24, z + (z < 0 ? -0.2 : 0.2)]);
-    }
-  } else if (placement.area === 'lesehan') {
-    tabletop.scale.set(0.88, 0.8, 0.88);
-    tabletop.position.y = 0.45;
-    for (const x of [-0.62, 0.62]) {
-      const cushion = box(group, new THREE.BoxGeometry(0.55, 0.2, 0.58), materials.cushion, [x, 0.1, 0]);
-      cushion.userData.tableId = placement.id;
-      selectableMeshes.push(cushion);
-    }
-  } else if (placement.area === 'sofa') {
-    for (const [x, z] of [[0, -0.78], [0, 0.78]]) {
-      box(group, new THREE.BoxGeometry(0.42, 0.07, 0.42), materials.chair, [x, 0.5, z]);
-      box(group, new THREE.BoxGeometry(0.4, 0.48, 0.07), materials.chair, [x, 0.25, z + (z < 0 ? -0.17 : 0.17)]);
-    }
-  } else {
-    for (const [x, z] of [[-0.82, 0], [0.82, 0], [0, -0.72], [0, 0.72]]) {
-      box(group, new THREE.BoxGeometry(0.42, 0.07, 0.42), materials.chair, [x, 0.5, z]);
-      box(group, new THREE.BoxGeometry(0.4, 0.48, 0.07), materials.chair, [x + (x < 0 ? -0.17 : x > 0 ? 0.17 : 0), 0.25, z + (z < 0 ? -0.17 : z > 0 ? 0.17 : 0)]);
-    }
+function isWebGLAvailable(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
   }
 }
 
-function makeRoom(scene: THREE.Scene, mats: Record<string, THREE.Material>) {
-  box(scene, new THREE.BoxGeometry(15, 0.22, 10.8), mats.floor, [0, -0.12, -3.2]);
-  // Open-front U-shaped cutaway room with a dark rear wall and narrow side walls.
-  box(scene, new THREE.BoxGeometry(15, 3.8, 0.2), mats.navy, [0, 1.78, -8.6]);
-  box(scene, new THREE.BoxGeometry(0.2, 3.8, 10.8), mats.navy, [-7.5, 1.78, -3.2]);
-  box(scene, new THREE.BoxGeometry(0.2, 3.8, 10.8), mats.navy, [7.5, 1.78, -3.2]);
-  box(scene, new THREE.BoxGeometry(0.72, 3.8, 0.72), mats.navy, [0, 1.78, -1.15]);
-  box(scene, new THREE.BoxGeometry(15, 0.06, 0.12), mats.trim, [0, 0.02, -8.45]);
-
-  // Raised timber lesehan platform at the rear-right.
-  box(scene, new THREE.BoxGeometry(6.2, 0.3, 5.8), mats.stage, [4, 0.03, -4.1]);
-  box(scene, new THREE.BoxGeometry(6, 0.06, 5.6), mats.wood, [4, 0.21, -4.1]);
-
-  // Bright semi-outdoor tile, a thin timber threshold, and the front sidewalk.
-  box(scene, new THREE.BoxGeometry(15, 0.16, 4.1), mats.floor, [0, -0.18, 4.9]);
-  box(scene, new THREE.BoxGeometry(15, 0.16, 1.05), mats.wood, [0, -0.06, 7.45]);
-  box(scene, new THREE.BoxGeometry(16.5, 0.22, 5.6), mats.paving, [0, -0.12, 10.8]);
-  for (let x = -7.7; x <= 7.7; x += 1.4) box(scene, new THREE.BoxGeometry(1.05, 0.22, 0.42), Math.round((x + 8) / 1.4) % 2 ? mats.navy : mats.white, [x, -0.06, 13.55]);
-
-  // Glass wall spans the room opening; side return creates the glazed front-right corner.
-  const frameZ = 2.7;
-  for (const x of [-7.2, -4.8, -2.4, 4.8, 7.2]) box(scene, new THREE.BoxGeometry(0.08, 2.8, 0.08), mats.frame, [x, 1.35, frameZ]);
-  for (const y of [0.04, 2.68]) box(scene, new THREE.BoxGeometry(14.5, 0.08, 0.1), mats.frame, [0, y, frameZ]);
-  const glassMaterial = mats.glass as THREE.MeshPhysicalMaterial;
-  for (const x of [-6, -3.6, -1.2, 4.8, 6]) {
-    const panel = box(scene, new THREE.BoxGeometry(2.28, 2.5, 0.035), glassMaterial, [x, 1.35, frameZ]);
-    panel.castShadow = false;
-  }
-  const door = new THREE.Group();
-  door.position.set(0, 0, frameZ);
-  scene.add(door);
-  box(door, new THREE.BoxGeometry(2.25, 2.65, 0.09), mats.frame, [0, 1.35, 0]);
-  box(door, new THREE.BoxGeometry(2.05, 2.42, 0.035), glassMaterial, [0, 1.35, 0]);
-  box(door, new THREE.BoxGeometry(0.06, 0.3, 0.06), mats.handle, [0.88, 1.35, -0.06]);
-  box(scene, new THREE.BoxGeometry(0.08, 2.8, 0.08), mats.frame, [7.2, 1.35, 5.1]);
-  box(scene, new THREE.BoxGeometry(0.08, 2.8, 4.8), glassMaterial, [7.2, 1.35, 4.9]);
-
-  // Three framed pictures on the rear wall.
-  for (const x of [2.5, 4, 5.5]) {
-    box(scene, new THREE.BoxGeometry(0.95, 1.25, 0.08), mats.frame, [x, 2.45, -8.43]);
-    box(scene, new THREE.BoxGeometry(0.78, 1.08, 0.045), mats.white, [x, 2.45, -8.37]);
-    box(scene, new THREE.SphereGeometry(0.12, 10, 8), mats.art, [x, 2.55, -8.32]);
-  }
-
-  // Electric-blue L sofa along the indoor right side and forward edge.
-  box(scene, new THREE.BoxGeometry(0.8, 0.55, 6.2), mats.blue, [6.45, 0.32, 0.1]);
-  box(scene, new THREE.BoxGeometry(2.5, 0.55, 0.8), mats.blue, [5.6, 0.32, 3.15]);
-  box(scene, new THREE.BoxGeometry(0.18, 0.95, 6.2), mats.blue, [6.83, 0.66, 0.1]);
-  box(scene, new THREE.BoxGeometry(2.4, 0.95, 0.18), mats.blue, [5.6, 0.66, 3.52]);
-
-  // Potted foliage in the semi-outdoor strip.
-  for (const [x, z] of [[-0.2, 4.6], [5.2, 4.6], [-6.6, 5.8], [6.6, 5.8]] as const) {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), mats.pot);
-    pot.position.set(x, 0.18, z);
-    pot.castShadow = true;
-    scene.add(pot);
-    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), mats.leaves);
-    leaves.position.set(x, 0.76, z);
-    leaves.scale.set(0.9, 1.2, 0.9);
-    leaves.castShadow = true;
-    scene.add(leaves);
-  }
-
-  return door;
+interface ProjectedPin {
+  id: string;
+  shortLabel: string;
+  status: TableStatus;
+  x: number;
+  y: number;
+  visible: boolean;
 }
 
-function createMaterials() {
-  return {
-    floor: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.83 }),
-    white: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38 }),
-    navy: new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.76 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0x222b3c, roughness: 0.65 }),
-    stage: new THREE.MeshStandardMaterial({ color: 0xd6dce7, roughness: 0.82 }),
-    paving: new THREE.MeshStandardMaterial({ color: 0xcfd4dc, roughness: 0.9 }),
-    wood: new THREE.MeshStandardMaterial({ color: 0x9b6840, roughness: 0.66 }),
-    table: new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.45 }),
-    darkTable: new THREE.MeshStandardMaterial({ color: 0x273449, roughness: 0.5 }),
-    laptop: new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.25, roughness: 0.32 }),
-    chair: new THREE.MeshStandardMaterial({ color: 0x242c3b, roughness: 0.6 }),
-    blue: new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.45 }),
-    cushion: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x9ddcf8, roughness: 0.12, metalness: 0.12, transparent: true, opacity: 0.25, transmission: 0.4, thickness: 0.08 }),
-    handle: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.28 }),
-    art: new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.65 }),
-    pot: new THREE.MeshStandardMaterial({ color: 0x996342, roughness: 0.78 }),
-    leaves: new THREE.MeshStandardMaterial({ color: 0x218354, roughness: 0.83 }),
-  };
-}
-
-export default function LiveTable3D({ tables, selectedId, onSelectTable, activeArea, onSwitchToGrid }: LiveTable3DProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ tables, selectedId, onSelectTable, activeArea });
-  propsRef.current = { tables, selectedId, onSelectTable, activeArea };
-  const apiRef = useRef<{
-    setNight: (night: boolean) => void;
-    setDoor: (open: boolean) => void;
-    setView: (view: CameraView) => void;
-    setGuest: (guest: boolean) => void;
-    entrance: () => void;
-    reset: () => void;
-    zoom: (factor: number) => void;
-  } | null>(null);
-  const [night, setNight] = useState(false);
-  const [doorOpen, setDoorOpen] = useState(false);
+export default function LiveTable3D({
+  tables,
+  selectedId,
+  onSelectTable,
+  activeArea,
+  onFallbackToGrid,
+}: LiveTable3DProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [webglError, setWebglError] = useState<string | null>(null);
   const [guestMode, setGuestMode] = useState(false);
-  const [rendererError, setRendererError] = useState<string | null>(null);
+  const [doorOpen, setDoorOpen] = useState(false);
+  const [brightMode, setBrightMode] = useState(true);
+  const [pins, setPins] = useState<ProjectedPin[]>([]);
+
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+
+  const tablesRef = useRef(tables);
+  tablesRef.current = tables;
+
+  const onSelectRef = useRef(onSelectTable);
+  onSelectRef.current = onSelectTable;
+
+  const guestModeRef = useRef(guestMode);
+  guestModeRef.current = guestMode;
+
+  const doorOpenRef = useRef(doorOpen);
+  doorOpenRef.current = doorOpen;
+
+  const brightModeRef = useRef(brightMode);
+  brightModeRef.current = brightMode;
+
+  const cameraGoalRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+
+  const statusCounts = useMemo(() => {
+    let available = 0;
+    let occupied = 0;
+    let reserved = 0;
+    for (const t of tables) {
+      if (t.status === 'occupied') occupied += 1;
+      else if (t.status === 'reserved') reserved += 1;
+      else available += 1;
+    }
+    return { available, occupied, reserved };
+  }, [tables]);
+
+  // Smooth camera transition when activeArea filter changes
+  useEffect(() => {
+    if (guestModeRef.current) return;
+    const preset = CAMERA_PRESETS[activeArea] ?? CAMERA_PRESETS.all;
+    cameraGoalRef.current = {
+      pos: new THREE.Vector3(...preset.pos),
+      target: new THREE.Vector3(...preset.target),
+    };
+  }, [activeArea]);
+
+  const moveToPreset = (key: AreaFilter | 'entrance') => {
+    setGuestMode(false);
+    const preset = CAMERA_PRESETS[key];
+    cameraGoalRef.current = {
+      pos: new THREE.Vector3(...preset.pos),
+      target: new THREE.Vector3(...preset.target),
+    };
+  };
+
+  const handleZoom = (factor: number) => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!camera || !controls) return;
+    cameraGoalRef.current = null;
+    const offset = camera.position.clone().sub(controls.target);
+    const nextLength = Math.max(4.5, Math.min(24, offset.length() * factor));
+    offset.setLength(nextLength);
+    camera.position.copy(controls.target).add(offset);
+    controls.update();
+  };
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host || rendererError) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    let webglSupported = false;
-    try {
-      const probe = document.createElement('canvas');
-      const context = probe.getContext('webgl2') ?? probe.getContext('webgl') ?? probe.getContext('experimental-webgl');
-      webglSupported = Boolean(context);
-      if (context && 'getExtension' in context) {
-        (context as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
-      }
-    } catch {
-      webglSupported = false;
-    }
-    if (!webglSupported) {
-      setRendererError('WebGL tidak didukung atau dinonaktifkan di browser ini.');
+    if (!isWebGLAvailable()) {
+      setWebglError('WebGL tidak didukung atau dinonaktifkan di browser ini.');
       return;
     }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ffffff');
-    scene.fog = new THREE.Fog('#ffffff', 34, 70);
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.copy(AREA_VIEWS.all.position);
-    camera.lookAt(AREA_VIEWS.all.target);
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     } catch {
-      setRendererError('WebGL gagal diinisialisasi pada perangkat ini.');
+      setWebglError('Gagal menginisialisasi renderer 3D di perangkat ini.');
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth || 720, container.clientHeight || 500);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    renderer.domElement.className = 'absolute inset-0 h-full w-full touch-none';
-    renderer.domElement.setAttribute('aria-label', 'Denah 3D interaktif Digidreams Cafe & Space');
-    host.appendChild(renderer.domElement);
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#FFFFFF');
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      (container.clientWidth || 720) / (container.clientHeight || 500),
+      0.1,
+      100,
+    );
+    camera.position.set(...CAMERA_PRESETS.all.pos);
+    cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(...CAMERA_PRESETS.all.target);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.075;
-    controls.minDistance = 8;
-    controls.maxDistance = 35;
-    controls.maxPolarAngle = Math.PI / 2.15;
-    controls.target.copy(AREA_VIEWS.all.target);
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI / 2.18;
+    controls.update();
+    controlsRef.current = controls;
 
-    const hemisphere = new THREE.HemisphereLight(0xffffff, 0x738096, 2.1);
-    scene.add(hemisphere);
-    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambient);
-    const sun = new THREE.DirectionalLight(0xffffff, 3.1);
-    sun.position.set(-7, 14, 9);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    scene.add(sun);
-    const fill = new THREE.DirectionalLight(0x9ebcff, 0.8);
-    fill.position.set(9, 8, -5);
-    scene.add(fill);
+    // Cancel camera lerp when user manually drags
+    const onControlStart = () => {
+      cameraGoalRef.current = null;
+    };
+    controls.addEventListener('start', onControlStart);
 
-    const mats = createMaterials();
-    const door = makeRoom(scene, mats);
-    const tableMeshes: THREE.Object3D[] = [];
-    for (const placement of TABLE_LAYOUT) buildTable(scene, placement, tableMeshes, mats);
+    // Lighting (daylight crisp white vs warm afternoon)
+    const hemiLight = new THREE.HemisphereLight('#FFFFFF', '#E2E8F0', 1.15);
+    scene.add(hemiLight);
 
-    const floor = scene.children.find((child) => child instanceof THREE.Mesh) as THREE.Mesh | undefined;
-    if (floor) floor.receiveShadow = true;
+    const dirLight = new THREE.DirectionalLight('#FFFFFF', 1.15);
+    dirLight.position.set(8, 16, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 40;
+    dirLight.shadow.camera.left = -12;
+    dirLight.shadow.camera.right = 12;
+    dirLight.shadow.camera.top = 12;
+    dirLight.shadow.camera.bottom = -12;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const targetPosition = AREA_VIEWS.all.position.clone();
-    const targetLookAt = AREA_VIEWS.all.target.clone();
-    const cameraTarget = AREA_VIEWS.all.position.clone();
-    let doorDestination = 0;
-    let doorProgress = 0;
-    let guest = false;
-    let yaw = Math.PI * 0.25;
-    let pitch = -0.18;
-    let dragging = false;
-    let previousX = 0;
-    let previousY = 0;
-    let frame = 0;
-    let disposed = false;
+    const fillLight = new THREE.DirectionalLight('#DBEAFE', 0.45);
+    fillLight.position.set(-10, 10, -8);
+    scene.add(fillLight);
 
-    const labels = new Map<string, HTMLButtonElement>();
-    const labelHandlers = new Map<HTMLButtonElement, () => void>();
-    for (const placement of TABLE_LAYOUT) {
-      const label = document.createElement('button');
-      label.type = 'button';
-      label.className = 'pointer-events-auto absolute z-10 rounded-full border-2 px-2 py-1 text-[10px] font-bold leading-none text-white shadow-lg transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-blue-400';
-      label.setAttribute('aria-label', `Pilih ${placement.area} ${placement.id.split('-')[1]}`);
-      const onLabelClick = () => propsRef.current.onSelectTable(placement.id);
-      label.addEventListener('click', onLabelClick);
-      labelHandlers.set(label, onLabelClick);
-      label.dataset.tableId = placement.id;
-      host.appendChild(label);
-      labels.set(placement.id, label);
+    // Track geometries & materials for clean disposal
+    const geometries: THREE.BufferGeometry[] = [];
+    const materials: THREE.Material[] = [];
+
+    const makeBox = (
+      w: number,
+      h: number,
+      d: number,
+      color: string,
+      opts?: { roughness?: number; metalness?: number; opacity?: number; transparent?: boolean },
+    ) => {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts?.roughness ?? 0.72,
+        metalness: opts?.metalness ?? 0.05,
+        opacity: opts?.opacity ?? 1,
+        transparent: opts?.transparent ?? false,
+      });
+      geometries.push(geo);
+      materials.push(mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = !(opts?.transparent);
+      mesh.receiveShadow = true;
+      return mesh;
+    };
+
+    const makeCyl = (rt: number, rb: number, h: number, color: string) => {
+      const geo = new THREE.CylinderGeometry(rt, rb, h, 14);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05 });
+      geometries.push(geo);
+      materials.push(mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    };
+
+    const roomGroup = new THREE.Group();
+    scene.add(roomGroup);
+
+    // 1. FLOORS (matching exact Digidreams zones)
+    // Indoor + Semi-Outdoor tile floor
+    const indoorFloor = makeBox(16.0, 0.14, 10.8, '#E5E7EB', { roughness: 0.85 });
+    indoorFloor.position.set(0, -0.07, -1.6);
+    roomGroup.add(indoorFloor);
+
+    // Subtle tile grid on indoor floor
+    const tileGrid = new THREE.GridHelper(16, 16, '#CBD5E1', '#D1D5DB');
+    tileGrid.position.set(0, 0.005, -1.6);
+    tileGrid.scale.set(1, 1, 10.8 / 16);
+    roomGroup.add(tileGrid);
+
+    // Raised Area Lesehan platform (back-right indoor)
+    const lesehanDeck = makeBox(6.2, 0.18, 3.6, '#F1F5F9', { roughness: 0.78 });
+    lesehanDeck.position.set(4.7, 0.09, -5.0);
+    roomGroup.add(lesehanDeck);
+
+    // Wooden deck divider strip between Semi-Outdoor and Outdoor Depan
+    const woodStrip = makeBox(16.0, 0.15, 0.45, '#C4A484', { roughness: 0.8 });
+    woodStrip.position.set(0, -0.06, 4.02);
+    roomGroup.add(woodStrip);
+
+    // Outdoor Depan concrete terrace
+    const frontFloor = makeBox(16.0, 0.14, 1.9, '#D6D3D1', { roughness: 0.9 });
+    frontFloor.position.set(0, -0.07, 5.15);
+    roomGroup.add(frontFloor);
+
+    // Trotoar paving floor
+    const sidewalkFloor = makeBox(16.4, 0.14, 2.2, '#CBD5E1', { roughness: 0.92 });
+    sidewalkFloor.position.set(0, -0.07, 7.15);
+    roomGroup.add(sidewalkFloor);
+
+    // Black & white striped street curb along front edge
+    for (let i = 0; i < 16; i += 1) {
+      const curb = makeBox(1.0, 0.18, 0.18, i % 2 === 0 ? '#1E293B' : '#F8FAFC', { roughness: 0.8 });
+      curb.position.set(-7.5 + i * 1.0, -0.05, 8.28);
+      roomGroup.add(curb);
     }
 
-    const resize = () => {
-      const width = Math.max(host.clientWidth, 1);
-      const height = Math.max(host.clientHeight, 1);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-    };
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(host);
-    resize();
+    // 2. DARK NAVY CUTAWAY WALLS (#0A0F1E)
+    const wallHeight = 3.1;
+    const backWall = makeBox(16.2, wallHeight, 0.22, '#0A0F1E', { roughness: 0.65 });
+    backWall.position.set(0, wallHeight / 2, -7.0);
+    roomGroup.add(backWall);
 
-    const onClick = (event: PointerEvent) => {
-      if (guest || event.button !== 0) return;
+    const leftWall = makeBox(0.22, wallHeight, 10.9, '#0A0F1E', { roughness: 0.65 });
+    leftWall.position.set(-8.0, wallHeight / 2, -1.6);
+    roomGroup.add(leftWall);
+
+    const rightWall = makeBox(0.22, wallHeight, 8.3, '#0A0F1E', { roughness: 0.65 });
+    rightWall.position.set(8.0, wallHeight / 2, -2.9);
+    roomGroup.add(rightWall);
+
+    // 3 white framed art posters on back-right wall above Lesehan
+    [2.1, 3.8, 5.5].forEach((px, idx) => {
+      const frame = makeBox(1.05, 1.25, 0.06, '#F8FAFC', { roughness: 0.4 });
+      frame.position.set(px, 2.05, -6.86);
+      roomGroup.add(frame);
+      const art = makeBox(0.84, 1.02, 0.07, idx === 1 ? '#FCA5A5' : '#CBD5E1', { roughness: 0.5 });
+      art.position.set(px, 2.05, -6.84);
+      roomGroup.add(art);
+    });
+
+    // Central structural dark column
+    const centerPillar = makeBox(0.75, 3.0, 0.75, '#0F172A', { roughness: 0.6 });
+    centerPillar.position.set(0.15, 1.5, -2.5);
+    roomGroup.add(centerPillar);
+
+    // 3. ELECTRIC BLUE SOFA L (Right Indoor)
+    const sofaBack = makeBox(0.75, 0.85, 3.6, '#1664FE', { roughness: 0.55 });
+    sofaBack.position.set(7.45, 0.425, -0.75);
+    roomGroup.add(sofaBack);
+
+    const sofaSeatRight = makeBox(0.95, 0.42, 3.6, '#2563EB', { roughness: 0.55 });
+    sofaSeatRight.position.set(6.95, 0.21, -0.75);
+    roomGroup.add(sofaSeatRight);
+
+    const sofaTopReturn = makeBox(5.2, 0.82, 0.68, '#1664FE', { roughness: 0.55 });
+    sofaTopReturn.position.set(4.85, 0.41, -2.45);
+    roomGroup.add(sofaTopReturn);
+
+    const sofaSeatTop = makeBox(5.0, 0.42, 0.82, '#2563EB', { roughness: 0.55 });
+    sofaSeatTop.position.set(4.85, 0.21, -2.02);
+    roomGroup.add(sofaSeatTop);
+
+    // 4. BLACK-FRAMED GLASS PARTITION + ANIMATED SLIDING DOOR
+    const addGlassSegment = (x: number, z: number, w: number, rotY = 0) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      grp.rotation.y = rotY;
+      const glass = makeBox(w, 2.35, 0.05, '#BAE6FD', { opacity: 0.26, transparent: true, roughness: 0.15 });
+      glass.position.set(0, 1.2, 0);
+      grp.add(glass);
+
+      const topBar = makeBox(w + 0.06, 0.08, 0.09, '#111827');
+      topBar.position.set(0, 2.38, 0);
+      grp.add(topBar);
+
+      const midBar = makeBox(w + 0.04, 0.05, 0.08, '#111827');
+      midBar.position.set(0, 1.05, 0);
+      grp.add(midBar);
+
+      const botBar = makeBox(w + 0.06, 0.08, 0.09, '#111827');
+      botBar.position.set(0, 0.04, 0);
+      grp.add(botBar);
+
+      [-w / 2, w / 2].forEach((px) => {
+        const post = makeBox(0.08, 2.4, 0.09, '#111827');
+        post.position.set(px, 1.2, 0);
+        grp.add(post);
+      });
+      roomGroup.add(grp);
+      return grp;
+    };
+
+    // Left fixed glass wall
+    addGlassSegment(-4.8, 1.25, 6.2);
+    // Right fixed glass wall + corner glass enclosure
+    addGlassSegment(2.3, 1.25, 2.8);
+    addGlassSegment(3.7, 2.45, 2.4, Math.PI / 2);
+    addGlassSegment(5.85, 3.65, 4.3);
+    addGlassSegment(8.0, 2.45, 2.4, Math.PI / 2);
+
+    // Animated sliding glass door in center (X: -1.7 to +0.9)
+    const slidingDoor = addGlassSegment(-0.4, 1.32, 2.5);
+    const doorClosedX = -0.4;
+    const doorOpenX = 1.65;
+
+    // 5. POTTED GREEN PLANTS IN SEMI-OUTDOOR
+    [
+      [-7.2, 2.0],
+      [-7.2, 3.4],
+      [2.8, 2.1],
+      [2.8, 3.4],
+    ].forEach(([px, pz]) => {
+      const pot = makeCyl(0.24, 0.18, 0.42, '#475569');
+      pot.position.set(px, 0.21, pz);
+      roomGroup.add(pot);
+      const foliage = new THREE.Mesh(
+        (() => {
+          const g = new THREE.SphereGeometry(0.42, 12, 10);
+          geometries.push(g);
+          return g;
+        })(),
+        (() => {
+          const m = new THREE.MeshStandardMaterial({ color: '#22C55E', roughness: 0.75 });
+          materials.push(m);
+          return m;
+        })(),
+      );
+      foliage.position.set(px, 0.72, pz);
+      foliage.castShadow = true;
+      roomGroup.add(foliage);
+    });
+
+    // 6. BUILD ALL 17 INTERACTIVE TABLES
+    const clickableMeshes: THREE.Object3D[] = [];
+    const tableRingMap = new Map<string, THREE.Mesh>();
+    const tableAnchorMap = new Map<string, THREE.Vector3>();
+
+    const addChair = (parent: THREE.Group, x: number, y: number, z: number, color = '#1E293B') => {
+      const seat = makeBox(0.44, 0.08, 0.44, color);
+      seat.position.set(x, y + 0.42, z);
+      parent.add(seat);
+      const leg = makeCyl(0.05, 0.05, 0.4, '#334155');
+      leg.position.set(x, y + 0.2, z);
+      parent.add(leg);
+      const back = makeBox(0.42, 0.42, 0.07, color);
+      back.position.set(x, y + 0.64, z + (z >= 0 ? 0.19 : -0.19));
+      parent.add(back);
+    };
+
+    for (const spec of TABLE_LAYOUT) {
+      const grp = new THREE.Group();
+      const baseY = spec.kind === 'lesehan' ? 0.18 : 0;
+      grp.position.set(spec.x, baseY, spec.z);
+
+      let topW = 2.0;
+      let topD = 0.95;
+      let topH = 0.74;
+      let topColor = '#F8FAFC';
+
+      if (spec.kind === 'lesehan') {
+        topW = 1.45;
+        topD = 0.9;
+        topH = 0.36;
+        topColor = '#E2E8F0';
+      } else if (spec.kind === 'sofa') {
+        topW = 1.35;
+        topD = 0.85;
+        topH = 0.68;
+        topColor = '#F8FAFC';
+      } else if (spec.kind === 'semi') {
+        topW = 1.85;
+        topD = 0.95;
+        topH = 0.74;
+        topColor = '#D6B28D';
+      } else if (spec.kind === 'front' || spec.kind === 'sidewalk') {
+        topW = 1.7;
+        topD = 0.9;
+        topH = 0.74;
+        topColor = '#1E293B';
+      }
+
+      const top = makeBox(topW, 0.08, topD, topColor, { roughness: 0.45 });
+      top.position.set(0, topH, 0);
+      top.userData.tableId = spec.id;
+      grp.add(top);
+      clickableMeshes.push(top);
+
+      // Table legs
+      [
+        [-topW / 2 + 0.14, -topD / 2 + 0.12],
+        [topW / 2 - 0.14, -topD / 2 + 0.12],
+        [-topW / 2 + 0.14, topD / 2 - 0.12],
+        [topW / 2 - 0.14, topD / 2 - 0.12],
+      ].forEach(([lx, lz]) => {
+        const leg = makeBox(0.07, topH, 0.07, '#334155');
+        leg.position.set(lx, topH / 2, lz);
+        grp.add(leg);
+      });
+
+      // Chairs or floor cushions
+      if (spec.kind === 'lesehan') {
+        [
+          [-0.4, -0.72],
+          [0.4, -0.72],
+          [-0.4, 0.72],
+          [0.4, 0.72],
+        ].forEach(([cx, cz]) => {
+          const cushion = makeBox(0.46, 0.1, 0.46, '#93C5FD', { roughness: 0.85 });
+          cushion.position.set(cx, 0.05, cz);
+          grp.add(cushion);
+        });
+      } else {
+        const chairOffsetZ = topD / 2 + 0.34;
+        addChair(grp, -0.46, 0, -chairOffsetZ);
+        addChair(grp, 0.46, 0, -chairOffsetZ);
+        addChair(grp, -0.46, 0, chairOffsetZ);
+        addChair(grp, 0.46, 0, chairOffsetZ);
+      }
+
+      // Highlight floor ring under table
+      const ringGeo = new THREE.RingGeometry(Math.max(topW, topD) * 0.56, Math.max(topW, topD) * 0.66, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: '#1664FE',
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+      });
+      geometries.push(ringGeo);
+      materials.push(ringMat);
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, 0.02, 0);
+      grp.add(ring);
+      tableRingMap.set(spec.id, ring);
+
+      roomGroup.add(grp);
+      tableAnchorMap.set(spec.id, new THREE.Vector3(spec.x, baseY + topH + 0.52, spec.z));
+    }
+
+    // Raycaster for clicking 3D tables
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
-      pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(tableMeshes, false)[0];
-      if (hit?.object.userData.tableId) onSelectTable(hit.object.userData.tableId as string);
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (!guest) return;
-      dragging = true;
-      previousX = event.clientX;
-      previousY = event.clientY;
-      renderer.domElement.setPointerCapture(event.pointerId);
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (!guest || !dragging) return;
-      yaw -= (event.clientX - previousX) * 0.004;
-      pitch = THREE.MathUtils.clamp(pitch - (event.clientY - previousY) * 0.003, -0.9, 0.45);
-      previousX = event.clientX;
-      previousY = event.clientY;
-    };
-    const onPointerUp = () => { dragging = false; };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (guest && event.key.toLowerCase() === 'e') doorDestination = doorDestination > 0.5 ? 0 : 1;
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'].includes(event.key.toLowerCase())) {
-        if (guest) event.preventDefault();
-        guestKeys.add(event.key.toLowerCase());
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const hitId = hits[0].object.userData.tableId as string | undefined;
+        if (hitId) onSelectRef.current(hitId);
       }
     };
-    const onKeyUp = (event: KeyboardEvent) => guestKeys.delete(event.key.toLowerCase());
-    renderer.domElement.addEventListener('click', onClick);
+
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
-    renderer.domElement.addEventListener('pointercancel', onPointerUp);
+
+    // Keyboard controls for Mode Tamu (WASD + Space + Shift) & E for Sliding Door
+    const pressedKeys = new Set<string>();
+    let velocityY = 0;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const targetTag = (e.target as HTMLElement | null)?.tagName;
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA') return;
+
+      const code = e.code;
+      if (code === 'KeyE') {
+        setDoorOpen((prev) => !prev);
+        return;
+      }
+      if (guestModeRef.current && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight'].includes(code)) {
+        if (code === 'Space') {
+          e.preventDefault();
+          if (camera.position.y <= 1.85) velocityY = 0.14;
+        }
+        pressedKeys.add(code);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      pressedKeys.delete(e.code);
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
-    apiRef.current = {
-      setNight: (isNight) => {
-        ambient.intensity = isNight ? 0.35 : 0.65;
-        hemisphere.intensity = isNight ? 0.48 : 2.1;
-        sun.intensity = isNight ? 0.65 : 3.1;
-        fill.intensity = isNight ? 1.2 : 0.8;
-        scene.fog?.color.set(isNight ? '#d7deed' : '#ffffff');
-      },
-      setDoor: (isOpen) => { doorDestination = isOpen ? 1 : 0; },
-      setView: (view) => {
-        targetPosition.copy(view.position);
-        targetLookAt.copy(view.target);
-        cameraTarget.copy(view.position);
-      },
-      setGuest: (enabled) => {
-        guest = enabled;
-        controls.enabled = !enabled;
-        guestKeys.clear();
-        if (enabled) {
-          camera.position.set(8.8, 1.7, 10.5);
-          yaw = Math.atan2(-(targetLookAt.x - camera.position.x), -(targetLookAt.z - camera.position.z));
-          pitch = -0.18;
-        }
-      },
-      entrance: () => {
-        guest = false;
-        controls.enabled = true;
-        targetPosition.set(8.8, 2.15, 10.5);
-        targetLookAt.set(0.8, 1, 0.4);
-        cameraTarget.copy(targetPosition);
-      },
-      reset: () => {
-        guest = false;
-        controls.enabled = true;
-        doorDestination = 0;
-        targetPosition.copy(AREA_VIEWS.all.position);
-        targetLookAt.copy(AREA_VIEWS.all.target);
-        cameraTarget.copy(targetPosition);
-      },
-      zoom: (factor) => {
-        const direction = camera.position.clone().sub(controls.target).multiplyScalar(factor);
-        cameraTarget.copy(controls.target).add(direction);
-        targetPosition.copy(cameraTarget);
-      },
-    };
+    // Responsive resize observer
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (width < 10 || height < 10) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
+    resizeObserver.observe(container);
 
-    const updateLabels = () => {
-      const occupiedLabelRects: Array<{ left: number; top: number; right: number; bottom: number }> = [];
-      const latest = propsRef.current;
-      const placements = [...TABLE_LAYOUT].sort((a, b) => Number(b.id === latest.selectedId) - Number(a.id === latest.selectedId));
-      for (const placement of placements) {
-        const label = labels.get(placement.id);
-        if (!label) continue;
-        const table = latest.tables.find((item) => item.id === placement.id);
-        const status = placement.id === latest.selectedId ? 'selected' : table?.status ?? 'available';
-        const marker = placement.position.clone().add(new THREE.Vector3(0, placement.area === 'lesehan' ? 1.45 : 1.75, 0));
-        marker.project(camera);
-        const visible = marker.z > -1 && marker.z < 1 && (latest.activeArea === 'all' || placement.area === latest.activeArea);
-        label.style.display = visible ? 'block' : 'none';
-        if (visible) {
-          const labelWidth = Math.max(label.offsetWidth, 68);
-          const labelHeight = Math.max(label.offsetHeight, 23);
-          const left = THREE.MathUtils.clamp((marker.x * 0.5 + 0.5) * host.clientWidth, labelWidth / 2 + 8, host.clientWidth - labelWidth / 2 - 8);
-          let top = THREE.MathUtils.clamp((-marker.y * 0.5 + 0.5) * host.clientHeight, labelHeight / 2 + 30, host.clientHeight - labelHeight / 2 - 48);
-          let rect = { left: left - labelWidth / 2, right: left + labelWidth / 2, top: top - labelHeight / 2, bottom: top + labelHeight / 2 };
-          let attempts = 0;
-          while (occupiedLabelRects.some((other) => rect.left < other.right + 4 && rect.right > other.left - 4 && rect.top < other.bottom + 4 && rect.bottom > other.top - 4) && attempts < 8) {
-            top = THREE.MathUtils.clamp(top + (attempts % 2 === 0 ? 1 : -2) * (labelHeight + 4), labelHeight / 2 + 30, host.clientHeight - labelHeight / 2 - 48);
-            rect = { left: left - labelWidth / 2, right: left + labelWidth / 2, top: top - labelHeight / 2, bottom: top + labelHeight / 2 };
-            attempts += 1;
-          }
-          occupiedLabelRects.push(rect);
-          label.style.left = `${left}px`;
-          label.style.top = `${top}px`;
-          label.style.transform = `translate(-50%, -50%) scale(${placement.id === latest.selectedId ? 1.08 : 1})`;
-          label.style.backgroundColor = STATUS_COLORS[status];
-          label.style.borderColor = placement.id === latest.selectedId ? '#bfdbfe' : STATUS_COLORS[status];
-          const statusText = status === 'selected' || status === 'available' ? 'Kosong' : status === 'occupied' ? 'Terisi' : 'Booked';
-          label.innerHTML = `<span style="display:block">${TABLE_LABELS[placement.id] ?? placement.id}</span><span style="display:block;font-size:8px;opacity:.9">${statusText}</span>`;
-          label.disabled = !table;
-        }
-      }
-    };
+    // Animation loop
+    let animId = 0;
+    let frameCount = 0;
+    const tempVec = new THREE.Vector3();
+    const forward = new THREE.Vector3();
+    const right = new THREE.Vector3();
 
     const animate = () => {
-      if (disposed) return;
-      frame = window.requestAnimationFrame(animate);
-      try {
-        doorProgress = THREE.MathUtils.damp(doorProgress, doorDestination, 4.5, 1 / 60);
-        door.position.x = THREE.MathUtils.lerp(0, 2.4, doorProgress);
-        if (guest) {
-          const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-          const right = new THREE.Vector3(-forward.z, 0, forward.x);
-          const movement = new THREE.Vector3();
-          if (guestKeys.has('w') || guestKeys.has('arrowup')) movement.add(forward);
-          if (guestKeys.has('s') || guestKeys.has('arrowdown')) movement.sub(forward);
-          if (guestKeys.has('d') || guestKeys.has('arrowright')) movement.add(right);
-          if (guestKeys.has('a') || guestKeys.has('arrowleft')) movement.sub(right);
-          if (movement.lengthSq()) camera.position.add(movement.normalize().multiplyScalar(guestKeys.has('shift') ? 0.13 : 0.075));
-          camera.position.y = 1.7 + (guestKeys.has(' ') ? 0.45 : 0);
-          camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw) * 8, Math.sin(pitch) * 8, -Math.cos(yaw) * 8)));
-        } else {
-          camera.position.lerp(cameraTarget, 0.045);
-          controls.target.lerp(targetLookAt, 0.055);
-          controls.update();
+      animId = window.requestAnimationFrame(animate);
+      frameCount += 1;
+
+      // Update lighting theme smoothly
+      const isBright = brightModeRef.current;
+      scene.background = new THREE.Color(isBright ? '#FFFFFF' : '#F1F5F9');
+      hemiLight.intensity = isBright ? 1.15 : 0.72;
+      dirLight.intensity = isBright ? 1.15 : 0.9;
+      dirLight.color.set(isBright ? '#FFFFFF' : '#FDE68A');
+
+      // Animate sliding glass door
+      const targetDoorX = doorOpenRef.current ? doorOpenX : doorClosedX;
+      slidingDoor.position.x += (targetDoorX - slidingDoor.position.x) * 0.12;
+
+      // Smooth camera transition to preset
+      if (cameraGoalRef.current) {
+        camera.position.lerp(cameraGoalRef.current.pos, 0.08);
+        controls.target.lerp(cameraGoalRef.current.target, 0.08);
+        if (
+          camera.position.distanceTo(cameraGoalRef.current.pos) < 0.08 &&
+          controls.target.distanceTo(cameraGoalRef.current.target) < 0.08
+        ) {
+          cameraGoalRef.current = null;
         }
-        updateLabels();
-        renderer.render(scene, camera);
-      } catch {
-        disposed = true;
-        window.cancelAnimationFrame(frame);
-        setRendererError('Denah 3D mengalami kendala saat dirender.');
+      }
+
+      // Guest Mode WASD walking
+      if (guestModeRef.current) {
+        const speed = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight') ? 0.16 : 0.09;
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        forward.normalize();
+        right.crossVectors(forward, camera.up).normalize();
+
+        const move = new THREE.Vector3();
+        if (pressedKeys.has('KeyW')) move.addScaledVector(forward, speed);
+        if (pressedKeys.has('KeyS')) move.addScaledVector(forward, -speed);
+        if (pressedKeys.has('KeyD')) move.addScaledVector(right, speed);
+        if (pressedKeys.has('KeyA')) move.addScaledVector(right, -speed);
+
+        if (move.lengthSq() > 0) {
+          camera.position.add(move);
+          controls.target.add(move);
+          camera.position.x = Math.max(-7.5, Math.min(7.5, camera.position.x));
+          camera.position.z = Math.max(-6.4, Math.min(11.5, camera.position.z));
+        }
+
+        if (velocityY !== 0 || camera.position.y > 1.75) {
+          camera.position.y += velocityY;
+          velocityY -= 0.012;
+          if (camera.position.y <= 1.75) {
+            camera.position.y = 1.75;
+            velocityY = 0;
+          }
+        }
+      }
+
+      // Highlight selected table ring
+      const currentSelected = selectedIdRef.current;
+      tableRingMap.forEach((ring, id) => {
+        const mat = ring.material as THREE.MeshBasicMaterial;
+        mat.opacity = id === currentSelected ? 0.85 : 0;
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Project 3D table labels to 2D overlay every 2 frames for crisp performance
+      if (frameCount % 2 === 0) {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const statusById = new Map<string, TableStatus>();
+        for (const t of tablesRef.current) statusById.set(t.id, t.status);
+
+        const nextPins: ProjectedPin[] = TABLE_LAYOUT.map((spec) => {
+          const anchor = tableAnchorMap.get(spec.id)!;
+          tempVec.copy(anchor).project(camera);
+          const x = (tempVec.x * 0.5 + 0.5) * w;
+          const y = (-tempVec.y * 0.5 + 0.5) * h;
+          const visible = tempVec.z < 1 && x > 24 && x < w - 24 && y > 44 && y < h - 48;
+          return {
+            id: spec.id,
+            shortLabel: spec.shortLabel,
+            status: statusById.get(spec.id) ?? 'available',
+            x,
+            y,
+            visible,
+          };
+        });
+        setPins(nextPins);
       }
     };
+
     animate();
 
     return () => {
-      disposed = true;
-      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(animId);
       resizeObserver.disconnect();
-      renderer.domElement.removeEventListener('click', onClick);
+      controls.removeEventListener('start', onControlStart);
+      controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      controls.dispose();
-      labels.forEach((label) => {
-        const handler = labelHandlers.get(label);
-        if (handler) label.removeEventListener('click', handler);
-        label.remove();
-      });
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points) {
-          object.geometry.dispose();
-          const material = object.material;
-          for (const item of Array.isArray(material) ? material : [material]) item.dispose();
-        }
-      });
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
       renderer.dispose();
-      renderer.domElement.remove();
-      apiRef.current = null;
-      guestKeys.clear();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
     };
-    // Three scene is created once; changing props updates camera and labels below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rendererError]);
+  }, []);
 
-  useEffect(() => {
-    apiRef.current?.setView(AREA_VIEWS[activeArea]);
-  }, [activeArea]);
-
-  useEffect(() => { apiRef.current?.setNight(night); }, [night]);
-  useEffect(() => { apiRef.current?.setDoor(doorOpen); }, [doorOpen]);
-
-  if (rendererError) {
+  if (webglError) {
     return (
-      <div className="flex h-[460px] w-full items-center justify-center bg-slate-50 px-4 text-center sm:h-[520px]">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand"><span className="text-xl font-bold">3D</span></span>
-          <h3 className="font-display mt-4 text-2xl font-extrabold uppercase text-slate-900">Denah 3D belum tersedia</h3>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{rendererError} Kamu bisa tetap memilih meja melalui Grid 2D atau membuka Live POS.</p>
-          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-            <button type="button" onClick={onSwitchToGrid} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Pindah ke Grid 2D</button>
-            <a href="https://digidreams.id/live-tables" target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand">Buka Live POS</a>
-          </div>
+      <div className="flex min-h-[460px] flex-col items-center justify-center bg-slate-50 px-6 py-12 text-center sm:min-h-[520px]">
+        <p className="font-display text-2xl font-extrabold uppercase text-slate-900">Denah 3D Belum Tersedia</p>
+        <p className="mt-2 max-w-md text-sm text-slate-600">
+          {webglError} Kamu bisa tetap memilih 17 meja melalui Grid 2D atau membuka halaman Live POS.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={onFallbackToGrid}
+            className="rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand"
+          >
+            Pindah ke Grid 2D
+          </button>
+          <a
+            href={SITE_CONFIG.links.liveTables}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand"
+          >
+            <span>Buka Live POS</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     );
   }
 
-  const toggleGuestMode = () => {
-    const next = !guestMode;
-    setGuestMode(next);
-    apiRef.current?.setGuest(next);
-  };
-
   return (
-    <div className="relative h-[460px] w-full overflow-hidden bg-white sm:h-[520px]" ref={hostRef}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap justify-end gap-1.5 p-2 sm:gap-2 sm:p-3">
-        <button type="button" onClick={toggleGuestMode} className={`pointer-events-auto rounded-full px-2.5 py-2 text-[10px] font-bold shadow-md sm:px-3 sm:text-xs ${guestMode ? 'bg-brand text-white' : 'bg-brand text-white'}`}>{guestMode ? 'Keluar Mode Tamu' : 'Mode Tamu'}</button>
-        <button type="button" onClick={() => { setGuestMode(false); apiRef.current?.entrance(); }} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">Pintu Masuk</button>
-        <button type="button" onClick={() => setNight((value) => !value)} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">{night ? 'Siang Terang' : 'Sore'}</button>
-        <button type="button" onClick={() => { setGuestMode(false); setDoorOpen(false); setNight(false); apiRef.current?.reset(); }} className="pointer-events-auto rounded-lg bg-slate-900 px-2.5 py-2 text-[10px] font-bold text-white shadow-md sm:px-3 sm:text-xs">Reset 3D</button>
+    <div className="relative h-[470px] w-full select-none overflow-hidden bg-white sm:h-[540px]">
+      <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+
+      {/* Projected HTML Table Pins */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {pins.map((pin) => {
+          if (!pin.visible) return null;
+          const isSelected = pin.id === selectedId;
+          const dotColor =
+            pin.status === 'occupied'
+              ? 'bg-rose-500'
+              : pin.status === 'reserved'
+                ? 'bg-amber-400'
+                : 'bg-emerald-400';
+          return (
+            <button
+              key={pin.id}
+              type="button"
+              onClick={() => onSelectTable(pin.id)}
+              style={{
+                transform: `translate(-50%, -50%) translate(${pin.x}px, ${pin.y}px)`,
+              }}
+              className={`pointer-events-auto absolute left-0 top-0 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-bold shadow-sm transition-colors ${
+                isSelected
+                  ? 'z-20 bg-brand text-white ring-2 ring-white'
+                  : 'z-10 bg-obsidian/85 text-white hover:bg-brand'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+              <span>{pin.shortLabel}</span>
+            </button>
+          );
+        })}
       </div>
-      <div className="pointer-events-none absolute bottom-2 right-2 z-20 flex flex-col gap-1.5 sm:bottom-3 sm:right-3">
-        <button type="button" aria-label="Perbesar denah" onClick={() => apiRef.current?.zoom(0.88)} className="pointer-events-auto h-9 w-9 rounded-full bg-white text-lg font-bold text-slate-800 shadow-md">+</button>
-        <button type="button" aria-label="Perkecil denah" onClick={() => apiRef.current?.zoom(1.12)} className="pointer-events-auto h-9 w-9 rounded-full bg-white text-lg font-bold text-slate-800 shadow-md">−</button>
+
+      {/* Top-Left Live POS Status Badge */}
+      <div className="pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+        <span>LIVE POS · {statusCounts.available} Kosong</span>
       </div>
-      <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 sm:bottom-3">
-        <button type="button" onClick={() => setDoorOpen((open) => !open)} className="pointer-events-auto whitespace-nowrap rounded-full border border-emerald-400/40 bg-slate-900/90 px-4 py-2 text-[10px] font-bold text-white shadow-lg sm:text-xs"><span className="mr-2 text-emerald-300">[E]</span>Pintu Geser Semi-Outdoor Digidreams <span className="ml-2 text-emerald-300">[Aksi]</span></button>
+
+      {/* Top-Right 3D Controls (matching Digidreams live-tables) */}
+      <div className="absolute right-3 top-3 z-20 flex flex-wrap justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            const next = !guestMode;
+            setGuestMode(next);
+            if (next) {
+              cameraGoalRef.current = {
+                pos: new THREE.Vector3(-0.4, 1.75, 6.2),
+                target: new THREE.Vector3(-0.4, 1.35, -1.5),
+              };
+            } else {
+              moveToPreset('all');
+            }
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold shadow-sm transition-colors ${
+            guestMode
+              ? 'bg-brand text-white'
+              : 'border border-slate-200 bg-white/95 text-slate-700 hover:border-brand hover:text-brand'
+          }`}
+        >
+          <Footprints className="h-3.5 w-3.5" />
+          <span>Mode Tamu</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => moveToPreset('entrance')}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand"
+        >
+          <DoorOpen className="h-3.5 w-3.5" />
+          <span>Pintu Masuk</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setBrightMode((v) => !v)}
+          className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand sm:inline-flex"
+        >
+          {brightMode ? <Sun className="h-3.5 w-3.5 text-amber-500" /> : <Sunset className="h-3.5 w-3.5 text-orange-500" />}
+          <span>{brightMode ? 'Siang Terang' : 'Sore Hangat'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => moveToPreset('all')}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Reset 3D</span>
+        </button>
       </div>
-      <div className="pointer-events-none absolute bottom-2 left-2 z-20 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[10px] shadow-md sm:bottom-3 sm:left-3 sm:text-xs">
-        <p className="text-slate-700">{guestMode ? 'W A S D Jalan · SPACE Lompat · SHIFT Lari · E Aksi / Duduk' : 'Drag untuk memutar · klik meja untuk memilih'}</p>
+
+      {/* Bottom-Center Sliding Door Action Pill */}
+      <div className="absolute bottom-11 left-1/2 z-20 -translate-x-1/2 sm:bottom-3">
+        <button
+          type="button"
+          onClick={() => setDoorOpen((v) => !v)}
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-400/70 bg-obsidian/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-[1.02]"
+        >
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-300">
+            E
+          </span>
+          <span>Pintu Geser Semi-Outdoor</span>
+          <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-obsidian">
+            {doorOpen ? 'Tutup' : 'Buka'}
+          </span>
+        </button>
       </div>
-      <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold text-slate-600 shadow sm:text-xs">DIGIDREAMS CAFE &amp; SPACE</div>
+
+      {/* Bottom-Left Status Legend / WASD Hint */}
+      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 rounded-full bg-obsidian/85 px-3 py-1.5 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+        {guestMode ? (
+          <span>WASD Jalan · SPACE Lompat · SHIFT Lari · E Pintu</span>
+        ) : (
+          <>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              {statusCounts.available} Kosong
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+              {statusCounts.occupied} Terisi
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              {statusCounts.reserved} Booked
+            </span>
+          </>
+        )}
+      </div>
+
+      {/* Bottom-Right Zoom Controls */}
+      <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
+        <button
+          type="button"
+          aria-label="Perbesar tampilan 3D"
+          onClick={() => handleZoom(0.84)}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:border-brand hover:text-brand"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Perkecil tampilan 3D"
+          onClick={() => handleZoom(1.18)}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:border-brand hover:text-brand"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }

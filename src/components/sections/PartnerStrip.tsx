@@ -23,11 +23,11 @@ export function PartnerStrip() {
         <p className="text-center text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
           Dipercaya {SITE_CONFIG.operational.digizensCount} Digizens, Mahasiswa, Freelancer &amp; Komunitas Solo Raya
         </p>
-        <ul className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+        <ul className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
           {PARTNERS.map(([image, name]) => (
             <li
               key={image}
-              className="flex h-12 w-[calc((100%-2rem)/3)] items-center justify-center rounded-xl border border-slate-200/70 bg-white px-3 py-2 sm:w-[calc((100%-6rem)/5)] lg:w-[calc((100%-12rem)/7)]"
+              className="flex h-12 w-[124px] items-center justify-center rounded-xl border border-slate-200/70 bg-white px-3 py-2 sm:w-[144px]"
             >
               <img
                 src={`/images/partners/${image}`}

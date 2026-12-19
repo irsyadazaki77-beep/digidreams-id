@@ -26,7 +26,7 @@ const PHOTOS = [
 ] as const;
 
 const FACILITIES = [
-  { icon: Wifi, label: `WiFi Fiber ${SITE_CONFIG.operational.wifiSpeed}` },
+  { icon: Wifi, label: 'WiFi Fiber 100+ Mbps' },
   { icon: Plug, label: 'Colokan di Setiap Meja' },
   { icon: Car, label: 'Parkir Luas & 100% Gratis' },
   { icon: Clock, label: 'Buka Setiap Hari s/d 02:00 Subuh' },
@@ -43,8 +43,8 @@ const WHY_DIGIDREAMS = [
     icon: BookOpen,
     title: 'Nugas & Skripsi',
     description:
-      `Paket pelajar mulai Rp 8.000, WiFi fiber ${SITE_CONFIG.operational.wifiSpeed} stabil, dan aman buat maraton deadline sampai 02:00 subuh.`,
-    highlights: ['Mulai Rp 8.000', `WiFi ${SITE_CONFIG.operational.wifiSpeed}`, 'Buka s/d 02:00'],
+      'Paket pelajar mulai Rp 8.000, WiFi fiber 100+ Mbps stabil, dan aman buat maraton deadline sampai 02:00 subuh.',
+    highlights: ['Mulai Rp 8.000', 'WiFi 100+ Mbps', 'Buka s/d 02:00'],
   },
   {
     code: '02 / KERJA',
