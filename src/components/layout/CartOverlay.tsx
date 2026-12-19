@@ -195,12 +195,7 @@ export function CartOverlay() {
                   key={variant}
                   type="button"
                   onClick={() => {
-                    addItem({
-                      id: variantPrompt.id,
-                      name: variantPrompt.name,
-                      price: variantPrompt.price,
-                      variant,
-                    });
+                    addItem(variantPrompt.id, variantPrompt.name, variantPrompt.price, variant);
                     closeVariantPrompt();
                   }}
                   className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-colors hover:border-brand hover:bg-brand-light/40"

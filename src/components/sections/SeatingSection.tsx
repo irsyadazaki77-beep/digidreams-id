@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ErrorInfo, type ReactNode, useMemo, useState } from 'react';
+import { Component, lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
 import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi, Wind } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
@@ -87,10 +87,6 @@ class Live3DErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
 
   static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
-  }
-
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Ditangkap oleh Error Boundary agar halaman utama tidak pernah WSOD
   }
 
   render() {
