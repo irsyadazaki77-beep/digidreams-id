@@ -9,6 +9,8 @@ export function CartOverlay() {
     isCartOpen,
     variantPrompt,
     toastMessage,
+    orderNote,
+    setOrderNote,
     waCheckoutUrl,
     addItem,
     increment,
@@ -32,7 +34,7 @@ export function CartOverlay() {
                 {totalQty}
               </span>
               <div>
-                <p className="text-xs text-slate-400">Estimasi Pesanan</p>
+                <p className="text-xs text-slate-400">Total Pesanan</p>
                 <p className="tabular-nums text-sm font-bold text-white">{formatRp(totalAmount)}</p>
               </div>
             </button>
@@ -124,11 +126,26 @@ export function CartOverlay() {
 
             <div className="mt-5 border-t border-slate-200 pt-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-slate-600">Total Estimasi</span>
+                <span className="font-medium text-slate-600">Total Pesanan</span>
                 <span className="tabular-nums text-lg font-extrabold text-slate-900">{formatRp(totalAmount)}</span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-4 text-slate-500">
-                Pesanan dibuka lewat WhatsApp untuk dikonfirmasi staf kasir. Pembayaran langsung di kasir (QRIS, VA, Debit, atau Cash).
+              {!isEmpty && (
+                <div className="mt-3">
+                  <label htmlFor="cart-order-note" className="block text-[11px] font-semibold text-slate-700">
+                    Catatan Pesanan (Opsional)
+                  </label>
+                  <input
+                    id="cart-order-note"
+                    type="text"
+                    value={orderNote}
+                    onChange={(e) => setOrderNote(e.target.value)}
+                    placeholder="Contoh: Iced / Hot, less sugar, es sedikit, atau jam datang"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-brand focus:outline-none"
+                  />
+                </div>
+              )}
+              <p className="mt-2 text-[11px] leading-4 text-slate-500">
+                Khusus dine-in &amp; takeaway. Pesanan dikirim ke WhatsApp untuk konfirmasi staf, lalu bayar langsung di kasir (QRIS · VA · Debit · Cash).
               </p>
               <div className="mt-4 flex gap-2.5">
                 <button

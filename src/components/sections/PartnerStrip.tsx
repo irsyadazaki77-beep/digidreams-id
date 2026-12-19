@@ -27,7 +27,7 @@ export function PartnerStrip() {
           {PARTNERS.map(([image, name]) => (
             <li
               key={image}
-              className="flex h-12 w-[124px] items-center justify-center rounded-xl border border-slate-200/70 bg-white px-3 py-2 sm:w-[144px]"
+              className="flex h-12 w-[118px] items-center justify-center rounded-xl border border-slate-200/70 bg-white px-3 py-2 sm:w-[136px]"
             >
               <img
                 src={`/images/partners/${image}`}

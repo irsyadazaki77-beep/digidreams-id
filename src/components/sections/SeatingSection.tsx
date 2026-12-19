@@ -54,7 +54,7 @@ const DEFAULT_TABLES: TableItem[] = [
     number: i + 1,
     area: 'lesehan' as const,
     areaName: 'Area Lesehan',
-    env: 'Indoor Santai',
+    env: 'Indoor AC · Santai',
     status: 'available' as TableStatus,
   })),
   ...Array.from({ length: 7 }, (_, i) => ({
@@ -68,7 +68,7 @@ const DEFAULT_TABLES: TableItem[] = [
 ];
 
 const STATUS_BADGE: Record<TableStatus, { label: string; className: string }> = {
-  available: { label: 'Siap Dicek', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  available: { label: 'Bisa Dipesan', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   occupied: { label: 'Terisi', className: 'bg-slate-200 text-slate-600 border-slate-300' },
   reserved: { label: 'Direservasi', className: 'bg-amber-50 text-amber-700 border-amber-200' },
 };
@@ -95,7 +95,7 @@ class Live3DErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
         <div className="flex min-h-[460px] flex-col items-center justify-center bg-slate-50 px-6 py-12 text-center sm:min-h-[520px]">
           <p className="font-display text-2xl font-extrabold uppercase text-slate-900">Denah 3D Belum Tersedia</p>
           <p className="mt-2 max-w-md text-sm text-slate-600">
-            WebGL tidak didukung atau terjadi kendala saat memuat tampilan 3D di browser ini. Kamu bisa tetap memilih meja melalui Grid 2D atau membuka Live POS.
+            Tampilan denah 3D belum bisa dimuat di perangkat atau browser ini. Kamu tetap bisa memilih meja lewat Grid 2D atau buka Peta Meja langsung.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <button
@@ -114,7 +114,7 @@ class Live3DErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand"
             >
-              <span>Buka Live POS</span>
+              <span>Buka Peta Meja</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -170,7 +170,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
   const isOccupied = selected.status === 'occupied';
   const waText = isOccupied
     ? `Halo Digidreams! Saya lihat ${selected.areaName} ${selected.number} sedang terisi. Boleh info meja lain yang masih kosong di area ${selected.areaName}? Terima kasih.`
-    : `Halo Digidreams! Saya ingin menanyakan reservasi ${selected.areaName} ${selected.number}. Mohon konfirmasi ketersediaannya. Terima kasih.`;
+    : `Halo Digidreams! Saya mau reservasi ${selected.areaName} ${selected.number}.\nJam datang: ...\nJumlah orang: ...\nMohon konfirmasi ketersediaannya ya, terima kasih.`;
 
   const reserveUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(waText)}`;
 
@@ -193,7 +193,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
               className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-white px-4 py-2 text-xs font-semibold text-brand shadow-xs transition-colors hover:bg-brand hover:text-white"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Cek Live Meja (POS)</span>
+              <span>Cek Ketersediaan Meja</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -382,7 +382,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
                   <Users className="h-4 w-4 text-brand" />
-                  <span>Total 72 Kursi</span>
+                  <span>{selected.area === 'sofa' ? 'Cocok 2–5 Orang' : selected.area === 'lesehan' ? 'Cocok 2–4 Orang' : 'Cocok 1–4 Orang'}</span>
                 </div>
               </div>
 
@@ -404,7 +404,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand hover:text-brand"
                 >
-                  <span>Buka Layar Penuh Live POS</span>
+                  <span>Buka Peta Meja Layar Penuh</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -413,11 +413,10 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
         </div>
 
         <p className="mt-6 text-xs leading-5 text-slate-500">
-          Kapasitas keseluruhan kafe 72 kursi; panduan ini siap menerima status langsung (kosong / terisi / direservasi) saat terhubung ke API POS. Cek status real-time kasir saat ini di{' '}
+          Total kapasitas kafe 72 kursi. Reservasi meja gratis tanpa DP—cukup konfirmasi ke staf via WhatsApp dan meja ditahan ±15 menit dari jam kedatangan. Cek ketersediaan langsung di{' '}
           <a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noreferrer" className="font-medium text-slate-700 underline underline-offset-2 hover:text-brand">
-            Live POS
-          </a>
-          ; reservasi perlu dikonfirmasi staf dan ditahan sekitar 15 menit dari waktu kedatangan.
+            Peta Meja Live
+          </a>.
         </p>
       </div>
     </section>

@@ -24,6 +24,8 @@ interface CartContextValue {
   isCartOpen: boolean;
   variantPrompt: VariantPromptItem | null;
   toastMessage: string | null;
+  orderNote: string;
+  setOrderNote: (note: string) => void;
   badgePopKey: number;
   waCheckoutUrl: string;
   addItem: (id: string, name: string, price: number, variant?: string) => void;
@@ -47,6 +49,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [variantPrompt, setVariantPrompt] = useState<VariantPromptItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [orderNote, setOrderNote] = useState('');
   const [badgePopKey, setBadgePopKey] = useState(0);
   const toastTimer = useRef<number | null>(null);
 
@@ -83,6 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setOrderNote('');
     showToast('Keranjang dikosongkan');
   }, [showToast]);
 
@@ -96,7 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
     const msg = `Halo Digidreams! Saya mau pesan menu:\n${lines.join('\n')}\n\nTotal estimasi: ${formatRp(totalAmount)}\nTerima kasih!`;
     return `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(msg)}`;
-  }, [items, totalAmount]);
+  }, [items, totalAmount, orderNote]);
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -106,6 +110,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isCartOpen,
       variantPrompt,
       toastMessage,
+      orderNote,
+      setOrderNote,
       badgePopKey,
       waCheckoutUrl,
       addItem,
@@ -124,6 +130,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isCartOpen,
       variantPrompt,
       toastMessage,
+      orderNote,
+      setOrderNote,
       badgePopKey,
       waCheckoutUrl,
       addItem,

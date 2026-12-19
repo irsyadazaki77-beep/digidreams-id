@@ -56,7 +56,7 @@ export function HeroSection() {
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
               <span className="h-2 w-2 rounded-full bg-volt" />
-              Sukoharjo · {SITE_CONFIG.operational.hours} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
+              Sukoharjo · Buka Setiap Hari {SITE_CONFIG.operational.hours} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
             </p>
 
             <h1 className="font-display mt-3.5 text-[54px] font-extrabold uppercase leading-[0.9] text-white sm:text-[66px] lg:text-[74px]">
@@ -84,7 +84,7 @@ export function HeroSection() {
                 className="inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <Armchair className="h-4 w-4" />
-                <span>Pilih 17 Meja</span>
+                <span>Cek 17 Meja</span>
               </a>
             </div>
           </div>

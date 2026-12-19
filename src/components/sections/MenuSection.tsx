@@ -88,7 +88,7 @@ export function MenuSection() {
                 <span className="text-slate-400">|</span>
                 <span className="text-slate-600">WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
                 <span className="hidden text-slate-400 sm:inline">|</span>
-                <span className="hidden text-slate-600 sm:inline">Bisa QRIS &amp; Cash</span>
+                <span className="hidden text-slate-600 sm:inline">QRIS · VA · Debit · Cash</span>
               </div>
               <a
                 href={SITE_CONFIG.links.liveTables}
@@ -186,7 +186,14 @@ export function MenuSection() {
                     )}
                   </div>
                   <div className="p-3.5 sm:p-4">
-                    <h3 className="text-sm font-bold leading-snug text-slate-900">{item.name}</h3>
+                    <div className="flex items-start justify-between gap-1.5">
+                      <h3 className="text-sm font-bold leading-snug text-slate-900">{item.name}</h3>
+                      {item.variants && item.variants.length > 0 && (
+                        <span className="shrink-0 rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-semibold text-brand">
+                          {item.variants.length} varian
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{item.description}</p>
                   </div>
                 </div>
@@ -256,7 +263,11 @@ export function MenuSection() {
 
         {/* Coworking Packages Grid */}
         {mode === 'coworking' && (
-          <div className="mt-7 grid gap-5 md:grid-cols-3">
+          <div className="mt-7 space-y-5">
+            <div className="rounded-2xl border border-brand/20 bg-brand-light/40 px-4 py-3 text-xs leading-5 text-slate-700">
+              <strong className="font-semibold text-slate-900">Bedanya dengan beli kopi biasa:</strong> Beli kopi/makanan saja sudah bisa duduk &amp; pakai WiFi/colokan. Paket Meja Kerja cocok kalau kamu ingin duduk lebih lama tanpa wajib pesan menu tambahan (Paket Pelajar berlaku untuk pelajar &amp; mahasiswa).
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
             {coworkingPackages.map((pkg) => (
               <article
                 key={pkg.id}
@@ -292,6 +303,7 @@ export function MenuSection() {
                 </div>
               </article>
             ))}
+            </div>
           </div>
         )}
       </div>

@@ -92,7 +92,7 @@ export function EcosystemSection() {
                 LulusKerja.id — CPNS 2026 &amp; Cek CV
               </h3>
               <p className="mt-3 text-sm leading-7 text-slate-300">
-                Latihan soal CAT SKD/SKB dengan tutor otomatis 24 jam, persiapan formasi CPNS 2026, serta pembuat &amp; cek CV otomatis format Harvard. Gratis 55 Diamond, mulai Rp 9rb.
+                Latihan soal CAT SKD/SKB dengan tutor otomatis 24 jam, persiapan formasi CPNS 2026, serta pembuat &amp; cek CV otomatis format Harvard. Bonus 55 Diamond untuk cek CV ATS, paket latihan mulai Rp 9rb.
               </p>
             </div>
             <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
@@ -129,7 +129,7 @@ export function EcosystemSection() {
             rel="noreferrer"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-volt hover:underline"
           >
-            <span>Chat Tim di Lokasi</span>
+            <span>Konsultasi via WA</span>
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>
@@ -196,7 +196,7 @@ export function EcosystemSection() {
               <div className="relative z-10 flex items-center justify-between">
                 <img src="/images/logo-dark.png" alt="Digidreams" className="h-7 w-auto brightness-0 invert" />
                 <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
-                  PRO TIER
+                  MEMBER GRATIS
                 </span>
               </div>
               <p className="relative z-10 mt-10 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">

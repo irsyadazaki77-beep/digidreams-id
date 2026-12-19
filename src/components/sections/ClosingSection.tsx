@@ -64,7 +64,7 @@ export function ClosingSection() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 bg-obsidian px-5 py-3.5 text-xs text-white">
                 <span className="font-semibold text-volt">Depan Menara Wijaya Sukoharjo</span>
-                <span className="text-slate-300">Parkir 100% Gratis · QRIS / VA / Cash</span>
+                <span className="text-slate-300">Parkir 100% Gratis · QRIS · VA · Debit · Cash</span>
               </div>
             </div>
           </div>
