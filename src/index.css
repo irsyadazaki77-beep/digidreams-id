@@ -5,9 +5,10 @@
   --font-display: "Barlow Condensed", "Inter", sans-serif;
   --color-brand: #1664FE;
   --color-brand-dark: #0E4ED1;
-  --color-brand-light: #EEF4FF;
+  --color-brand-light: #EAF1FF;
   --color-obsidian: #0A0F1E;
-  --color-cream: #FAF7F0;
+  --color-cream: #F4EFE6;
+  --color-sand: #EAE2D3;
   --color-volt: #FACC15;
 }
 
@@ -15,7 +16,7 @@
   color-scheme: light;
   font-family: var(--font-sans);
   color: #0F172A;
-  background-color: #FFFFFF;
+  background-color: #F4EFE6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -28,7 +29,7 @@ body {
   min-width: 320px;
   margin: 0;
   overflow-x: hidden;
-  background-color: #FFFFFF;
+  background-color: #F4EFE6;
 }
 
 button, a {
@@ -52,11 +53,52 @@ button {
 .hero-blue-grid {
   background-color: #1664FE;
   background-image:
-    radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 12% 85%, rgba(10, 15, 30, 0.18) 0%, transparent 48%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+    radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.13) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(10, 15, 30, 0.2) 0%, transparent 48%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+}
+
+/* Subtle architectural blueprint grid on Warm Café Cream (Floorplan / Seating section) */
+.blueprint-cream {
+  background-color: #F4EFE6;
+  background-image:
+    linear-gradient(to right, rgba(10, 15, 30, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 15, 30, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Dark Obsidian blueprint grid with subtle Electric Blue ambient highlight */
+.obsidian-grid {
+  background-color: #0A0F1E;
+  background-image:
+    radial-gradient(circle at 88% 14%, rgba(22, 100, 254, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 10% 90%, rgba(250, 204, 21, 0.07) 0%, transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Tactile editorial card (subtle ink border + crisp hard offset hover shadow matching Hero Stickman card) */
+.card-tactile {
+  border: 1.5px solid rgba(10, 15, 30, 0.14);
+  box-shadow: 0 2px 0 rgba(10, 15, 30, 0.06);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease;
+}
+
+.card-tactile:hover {
+  border-color: #0A0F1E;
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #0A0F1E;
+}
+
+/* Featured anchored editorial frame (used on Sticky Table Card, FAQ Shell, Maps Embed) */
+.editorial-frame {
+  border: 2px solid #0A0F1E;
+  box-shadow: 6px 6px 0 #0A0F1E;
 }
 
 /* Unclipped diagonal dark marquee ribbon */
@@ -67,7 +109,7 @@ button {
   overflow-y: visible;
   padding: 1.4rem 0;
   margin-top: -2.9rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0;
 }
 
 .ticker-wrap {

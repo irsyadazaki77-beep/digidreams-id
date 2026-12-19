@@ -16,6 +16,12 @@ const FAQ_CHIP_LABELS: Record<string, string> = {
   'Q.10': 'Cara daftar member?',
 };
 
+const AVATAR_TONES = [
+  'bg-brand text-white',
+  'bg-obsidian text-volt',
+  'bg-volt text-obsidian border border-obsidian/20',
+] as const;
+
 export function ReviewsAndFaqSection() {
   const [group, setGroup] = useState<TestimonialGroup>('Semua');
   const [showAllReviews, setShowAllReviews] = useState(false);
@@ -36,8 +42,10 @@ export function ReviewsAndFaqSection() {
         <div className="mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">05 — Kata Mereka</p>
-              <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-slate-900 sm:text-5xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-obsidian/20 bg-brand-light px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand">
+                05 — Kata Mereka
+              </span>
+              <h2 className="font-display mt-3 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
                 {SITE_CONFIG.operational.rating}/5 Dari {SITE_CONFIG.operational.reviewCount} Ulasan Google Maps
               </h2>
             </div>
@@ -51,10 +59,10 @@ export function ReviewsAndFaqSection() {
                     setGroup(g);
                     setShowAllReviews(false);
                   }}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all ${
                     group === g
-                      ? 'border-obsidian bg-obsidian text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
+                      ? 'border-obsidian bg-obsidian text-white shadow-[2px_2px_0_#1664FE]'
+                      : 'border-obsidian/15 bg-cream text-slate-700 hover:border-obsidian hover:text-obsidian'
                   }`}
                 >
                   {g}
@@ -64,26 +72,35 @@ export function ReviewsAndFaqSection() {
           </div>
 
           <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {visibleReviews.map((review) => (
+            {visibleReviews.map((review, index) => (
               <article
                 key={review.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-6"
+                className="card-tactile relative flex flex-col justify-between rounded-2xl bg-cream p-6"
               >
                 <div>
-                  <div className="flex items-center gap-0.5 text-amber-500" aria-label="Rating 5 dari 5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                    ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-0.5 text-amber-500" aria-label="Rating 5 dari 5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                      ))}
+                    </div>
+                    <span className="rounded-full border border-obsidian/10 bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                      {review.group}
+                    </span>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-700">“{review.quote}”</p>
+                  <p className="mt-4 text-sm leading-6 text-slate-800">“{review.quote}”</p>
                 </div>
-                <div className="mt-5 flex items-center gap-3 border-t border-slate-200/80 pt-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+                <div className="mt-5 flex items-center gap-3 border-t border-obsidian/10 pt-4">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                      AVATAR_TONES[index % AVATAR_TONES.length]
+                    }`}
+                  >
                     {review.initials}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-900">{review.name}</p>
-                    <p className="truncate text-[11px] text-slate-500">{review.affiliation}</p>
+                    <p className="truncate text-xs font-bold text-obsidian">{review.name}</p>
+                    <p className="truncate text-[11px] text-slate-600">{review.affiliation}</p>
                   </div>
                 </div>
               </article>
@@ -95,7 +112,7 @@ export function ReviewsAndFaqSection() {
               <button
                 type="button"
                 onClick={() => setShowAllReviews((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-full border border-obsidian/20 bg-cream px-5 py-2.5 text-xs font-bold text-obsidian transition-colors hover:border-obsidian hover:bg-obsidian hover:text-white"
               >
                 {showAllReviews ? 'Tampilkan Lebih Ringkas' : `Lihat Semua ${filteredReviews.length} Ulasan`}
               </button>
@@ -104,7 +121,7 @@ export function ReviewsAndFaqSection() {
               href={SITE_CONFIG.contact.mapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline"
             >
               <span>Baca Ulasan di Google Maps</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -113,13 +130,15 @@ export function ReviewsAndFaqSection() {
         </div>
       </section>
 
-      {/* 06 — Compact Quick-Chip "Tanya Stickman" FAQ (Title outside card, equal-height balanced columns) */}
-      <section id="faq" className="border-t border-slate-200/80 bg-cream py-16 sm:py-24">
+      {/* 06 — Compact Quick-Chip "Tanya Stickman" FAQ */}
+      <section id="faq" className="border-t border-obsidian/12 bg-cream py-16 sm:py-24">
         <div className="mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">06 — Tanya Stickman</p>
-              <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-slate-900 sm:text-5xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-obsidian/20 bg-volt px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-obsidian">
+                06 — Tanya Stickman
+              </span>
+              <h2 className="font-display mt-3 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
                 Punya Pertanyaan? Pilih Topiknya
               </h2>
             </div>
@@ -127,19 +146,19 @@ export function ReviewsAndFaqSection() {
               href={SITE_CONFIG.links.waGeneral}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Tanya Langsung via WhatsApp</span>
             </a>
           </div>
 
-          <div className="mt-8 rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="editorial-frame mt-8 rounded-[28px] bg-white p-6 sm:p-8">
             <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
               {/* Left 6 cols: Balanced 2x5 grid of all 10 FAQ topics */}
               <div className="flex flex-col justify-between lg:col-span-6">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
                     Pilih 1 dari {FAQS.length} Topik Populer:
                   </p>
                   <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -150,10 +169,10 @@ export function ReviewsAndFaqSection() {
                           key={faq.code}
                           type="button"
                           onClick={() => setActiveFaqIndex(idx)}
-                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-all ${
+                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all ${
                             active
-                              ? 'border-brand bg-brand text-white shadow-sm'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand/60 hover:bg-white'
+                              ? 'border-obsidian bg-brand text-white shadow-[3px_3px_0_#0A0F1E]'
+                              : 'border-obsidian/12 bg-cream/70 text-slate-800 hover:border-obsidian hover:bg-cream'
                           }`}
                         >
                           {FAQ_CHIP_LABELS[faq.code] || faq.code}
@@ -166,10 +185,10 @@ export function ReviewsAndFaqSection() {
 
               {/* Right 6 cols: Equal-height Stickman Answer Panel */}
               <div className="flex lg:col-span-6">
-                <div className="flex w-full flex-col justify-between rounded-2xl border border-brand/20 bg-brand-light/60 p-5 sm:p-6">
+                <div className="flex w-full flex-col justify-between rounded-2xl border border-obsidian/15 bg-brand-light/70 p-5 sm:p-6">
                   <div>
                     <div className="flex items-center gap-3.5">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-cream">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-obsidian/20 bg-volt">
                         <svg viewBox="0 0 80 80" className="h-10 w-10" aria-hidden="true">
                           <circle cx="40" cy="46" r="18" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
                           <path d="M22 42 C22 28 31 21 40 22 C49 23 57 29 58 40 C46 37 33 38 22 42 Z" fill="#1664FE" stroke="#0F172A" strokeWidth="2.6" />
@@ -180,25 +199,25 @@ export function ReviewsAndFaqSection() {
                         </svg>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-brand">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-brand">
                           Jawaban Stickman · {currentFaq.code}
                         </span>
-                        <h3 className="mt-0.5 text-sm font-bold leading-snug text-slate-900 sm:text-base">
+                        <h3 className="mt-0.5 text-sm font-bold leading-snug text-obsidian sm:text-base">
                           {currentFaq.question}
                         </h3>
                       </div>
                     </div>
 
-                    <p className="mt-4 text-sm leading-7 text-slate-700">{currentFaq.answer}</p>
+                    <p className="mt-4 text-sm leading-7 text-slate-800">{currentFaq.answer}</p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-brand/15 pt-4 text-xs text-slate-600">
+                  <div className="mt-5 flex items-center justify-between border-t border-obsidian/10 pt-4 text-xs font-medium text-slate-700">
                     <span>Masih butuh info detail lainnya?</span>
                     <a
                       href={SITE_CONFIG.links.waGeneral}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-brand hover:underline"
                     >
                       <span>Chat Staf WA</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />

@@ -9,16 +9,16 @@ export function ClosingSection() {
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-volt">
+            <span className="inline-flex items-center rounded-full border border-obsidian bg-volt px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-obsidian shadow-[3px_3px_0_#0A0F1E]">
               Buka Setiap Hari · {SITE_CONFIG.operational.hours}
-            </p>
-            <h2 className="font-display mt-2 text-5xl font-extrabold uppercase leading-[0.92] text-white sm:text-6xl">
+            </span>
+            <h2 className="font-display mt-4 text-5xl font-extrabold uppercase leading-[0.92] text-white sm:text-6xl">
               Gas Produktif Hari Ini di Digidreams!
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/95 sm:text-base">
               {SITE_CONFIG.contact.address} ({SITE_CONFIG.contact.landmark}).
             </p>
-            <div className="mt-4 flex flex-col gap-2 text-xs font-medium text-white/90">
+            <div className="mt-4 flex flex-col gap-2 text-xs font-medium text-white/95">
               {SITE_CONFIG.contact.travelTimes.map((time) => (
                 <span key={time} className="inline-flex items-center gap-2">
                   <Navigation className="h-3.5 w-3.5 shrink-0 text-volt" />
@@ -32,7 +32,7 @@ export function ClosingSection() {
                 href={SITE_CONFIG.contact.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-cream"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-obsidian bg-white px-6 py-3.5 text-sm font-bold text-obsidian shadow-[4px_4px_0_#0A0F1E] transition-transform hover:-translate-y-0.5 hover:bg-volt"
               >
                 <MapPin className="h-4 w-4 text-brand" />
                 <span>Buka di Google Maps</span>
@@ -41,7 +41,7 @@ export function ClosingSection() {
                 href={SITE_CONFIG.links.waGeneral}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-transform hover:-translate-y-0.5 hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-white/60 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-transform hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Chat WhatsApp</span>
@@ -51,8 +51,8 @@ export function ClosingSection() {
 
           {/* Live Google Maps Embed + Compact Landmark Strip */}
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-3xl border border-white/25 bg-white shadow-2xl">
-              <div className="relative aspect-[16/11] w-full bg-slate-100">
+            <div className="overflow-hidden rounded-3xl border-2 border-obsidian bg-white shadow-[8px_8px_0_#0A0F1E]">
+              <div className="relative aspect-[16/11] w-full bg-sand">
                 <iframe
                   title="Peta Lokasi Digidreams Cafe and Space Sukoharjo"
                   src={GMAPS_EMBED_URL}
@@ -63,7 +63,7 @@ export function ClosingSection() {
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 bg-obsidian px-5 py-3.5 text-xs text-white">
-                <span className="font-semibold text-volt">Depan Menara Wijaya Sukoharjo</span>
+                <span className="font-bold text-volt">Depan Menara Wijaya Sukoharjo</span>
                 <span className="text-slate-300">Parkir 100% Gratis · QRIS · VA · Debit · Cash</span>
               </div>
             </div>
