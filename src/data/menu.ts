@@ -64,7 +64,7 @@ export const COMBO_DEALS: ComboDeal[] = [
     id: 'kombo-begadang',
     badge: '02:00 SUBUH PASS',
     name: 'Kombo Begadang All-In',
-    itemsDescription: 'Akses Coworking 8 Jam + 1 Kopi Susu Aren atau Americano',
+    itemsDescription: 'Akses Coworking Umum 8 Jam + 1 Kopi Susu Aren atau Americano',
     originalPrice: 43000,
     promoPrice: 29000,
     savingsLabel: 'HEMAT RP 14.000',
@@ -259,7 +259,7 @@ export const MENU_ITEMS: MenuItem[] = [
     priceLabel: 'Rp 8.000',
     description: 'Akses meja coworking 8 jam + WiFi 100+ Mbps + colokan + free refill air mineral.',
     imageUrl: '/images/spot-afternoon.jpg',
-    flavorTag: 'Hemat Rp 1.000/jam • WiFi 100+ Mbps',
+    flavorTag: 'Cuma Rp 1.000/jam • WiFi 100+ Mbps',
     note: 'Khusus Pelajar',
   },
   {
@@ -331,7 +331,7 @@ export const BREW_ADDONS: BrewAddOn[] = [
   },
   {
     id: 'foam',
-    label: 'Sea Salt Cream Foam',
+    label: 'Ekstra Sea Salt Cream Foam',
     shortLabel: '+Sea Salt Foam',
     price: 4000,
     tag: 'Lapisan krim gurih di atas',

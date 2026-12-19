@@ -275,7 +275,7 @@ export function MenuSection() {
                         alt={`${combo.name} - item 1`}
                         loading="eager"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                        className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${combo.id === 'kombo-begadang' ? 'object-right' : 'object-center'}`}
                       />
                       <img
                         src={imgB}

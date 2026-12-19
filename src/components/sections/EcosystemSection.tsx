@@ -135,7 +135,7 @@ export function EcosystemSection() {
                   Jasa Bikin Website &amp; Aplikasi
                 </h3>
                 <p className="mt-2 text-xs leading-6 text-slate-300">
-                  Pembuatan website bisnis, aplikasi kasir/web dengan Next.js &amp; React, halaman promosi, hingga bimbingan skripsi IT bareng tim developer kami.
+                  Pembuatan website bisnis, aplikasi kasir/web yang cepat, rapi, dan ramah di HP, halaman promosi, hingga bimbingan skripsi IT bareng tim developer kami.
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4">

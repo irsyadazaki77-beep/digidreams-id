@@ -64,15 +64,15 @@ export const SITE_CONFIG = {
     officialLinks: 'https://digidreams.id/links',
     privacyPolicy: 'https://digidreams.id/privacy-policy',
     waGeneral:
-      'https://api.whatsapp.com/send?phone=6287879841058&text=Hi%20kak,%20mau%20tanya%20tentang%20digidreams%20dong',
+      'https://api.whatsapp.com/send?phone=6287879841058&text=Hi%20kak,%20mau%20tanya%20tentang%20Digidreams%20dong',
     waReserveTable:
       'https://api.whatsapp.com/send?phone=6287879841058&text=Halo%20Digidreams!%20Saya%20mau%20reservasi%20%2F%20tanya%20ketersediaan%20meja%20di%20area%20Main%20Coworking%20untuk%20nugas%20malam%20ini.',
     waWebConsult:
-      'https://wa.me/6287879841058?text=Halo%20DigiDreams,%20saya%20tertarik%20konsultasi%20jasa%20pembuatan%20website%20/%20aplikasi.',
+      'https://wa.me/6287879841058?text=Halo%20Digidreams,%20saya%20tertarik%20konsultasi%20jasa%20pembuatan%20website%20/%20aplikasi.',
     waWebEstimate:
-      'https://wa.me/6287879841058?text=Halo%20DigiDreams,%20mau%20tanya%20estimasi%20biaya%20pembuatan%20website%20/%20aplikasi%20dong.',
+      'https://wa.me/6287879841058?text=Halo%20Digidreams,%20mau%20tanya%20estimasi%20biaya%20pembuatan%20website%20/%20aplikasi%20dong.',
     waOfflineConsult:
-      'https://wa.me/6287879841058?text=Halo%20kak,%20saya%20lagi%20nugas%20di%20DigiDreams%20Cafe%20mau%20konsultasi%20layanan%20digital/skripsi/CV%20dong.',
+      'https://wa.me/6287879841058?text=Halo%20kak,%20saya%20lagi%20nugas%20di%20Digidreams%20Cafe%20mau%20konsultasi%20layanan%20digital/skripsi/CV%20dong.',
     lulusKerjaHome:
       'https://luluskerja.id/?utm_source=digidreams&utm_medium=landing_digital_services&utm_campaign=cross_sell',
     lulusKerjaCvAts:
