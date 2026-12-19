@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, MessageCircle, Plug, Snowflake, Users, Wifi } from 'lucide-react';
+import { type ReactNode, useMemo, useState } from 'react';
+import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const AREAS = [
@@ -11,6 +11,7 @@ const AREAS = [
 ] as const;
 
 type AreaId = (typeof AREAS)[number]['id'];
+type ViewMode = 'grid' | '3d';
 
 /**
  * Siap disambungkan ke API Live POS (digidreams.id/live-tables).
@@ -73,9 +74,15 @@ const STATUS_BADGE: Record<TableStatus, { label: string; className: string }> = 
 interface SeatingSectionProps {
   /** Opsional: kirim status live per table ID (mis. { 'main-1': 'occupied' }) saat API Live POS sudah tersambung */
   liveStatusMap?: Partial<Record<string, TableStatus>>;
+  /** Opsional: slot komponen 3D native (Three.js / R3F) dari tim SE untuk menggantikan iframe Live POS saat mode 3D aktif */
+  render3DView?: (ctx: {
+    selectedTable: TableItem;
+    onSelectTable: (id: string) => void;
+    activeArea: AreaId;
+  }) => ReactNode;
 }
 
-export function SeatingSection({ liveStatusMap }: SeatingSectionProps = {}) {
+export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionProps = {}) {
   const tablesWithStatus = useMemo(
     () =>
       DEFAULT_TABLES.map((t) => ({
@@ -87,6 +94,8 @@ export function SeatingSection({ liveStatusMap }: SeatingSectionProps = {}) {
 
   const [area, setArea] = useState<AreaId>('all');
   const [selectedId, setSelectedId] = useState<string>(DEFAULT_TABLES[0].id);
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   const tables = useMemo(
     () => (area === 'all' ? tablesWithStatus : tablesWithStatus.filter((t) => t.area === area)),
@@ -121,85 +130,186 @@ export function SeatingSection({ liveStatusMap }: SeatingSectionProps = {}) {
               Pilih Spot Duduk Sebelum Berangkat
             </h2>
           </div>
-          <p className="text-sm text-slate-600">Meja Utama (4) · Sofa L (3) · Area Lesehan (3) · Outdoor (7)</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-slate-600">Meja Utama (4) · Sofa L (3) · Lesehan (3) · Outdoor (7)</p>
+            <a
+              href={SITE_CONFIG.links.liveTables}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-white px-4 py-2 text-xs font-semibold text-brand shadow-xs transition-colors hover:bg-brand hover:text-white"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span>Cek Live Meja (POS)</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
 
-        <div className="mt-7 flex flex-wrap gap-2" aria-label="Filter area meja">
-          {AREAS.map((item) => (
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2" aria-label="Filter area meja">
+            {AREAS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={area === item.id}
+                onClick={() => handleAreaChange(item.id)}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  area === item.id
+                    ? 'border-obsidian bg-obsidian text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-brand'
+                }`}
+              >
+                {item.label} ({item.count})
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs"
+            role="group"
+            aria-label="Mode tampilan denah meja"
+          >
             <button
-              key={item.id}
               type="button"
-              aria-pressed={area === item.id}
-              onClick={() => handleAreaChange(item.id)}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
-                area === item.id
-                  ? 'border-obsidian bg-obsidian text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand'
+              aria-pressed={viewMode === '3d'}
+              onClick={() => setViewMode('3d')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === '3d' ? 'bg-brand text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {item.label} ({item.count})
+              <Box className="h-3.5 w-3.5" />
+              <span>3D Live</span>
             </button>
-          ))}
+            <button
+              type="button"
+              aria-pressed={viewMode === 'grid'}
+              onClick={() => setViewMode('grid')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === 'grid' ? 'bg-obsidian text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span>Grid 2D</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
-          {/* content-start + fixed min-h-[84px] ensures identical card sizing across all filter tabs */}
-          <div className="grid content-start grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
-            {tables.map((table) => {
-              const active = selected.id === table.id;
-              const occupied = table.status === 'occupied';
-              const reserved = table.status === 'reserved';
-
-              let cardClasses = 'border-slate-200 bg-white text-slate-900 hover:border-brand/60';
-              if (active) {
-                cardClasses = occupied
-                  ? 'border-slate-500 bg-slate-700 text-white shadow-md'
-                  : 'border-brand bg-brand text-white shadow-md';
-              } else if (occupied) {
-                cardClasses = 'border-slate-200 bg-slate-100/90 text-slate-400 hover:border-slate-300';
-              } else if (reserved) {
-                cardClasses = 'border-amber-200 bg-amber-50/70 text-slate-800 hover:border-amber-400';
-              }
-
-              return (
-                <button
-                  key={table.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedId(table.id)}
-                  className={`flex min-h-[84px] flex-col justify-between rounded-2xl border p-4 text-left transition-all ${cardClasses}`}
+          {viewMode === '3d' ? (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  <span>LIVE POS · Denah 3D Interaktif</span>
+                </div>
+                <a
+                  href={SITE_CONFIG.links.liveTables}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold leading-tight">
-                      {table.areaName} {table.number}
-                    </span>
-                    {occupied ? (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        Terisi
-                      </span>
-                    ) : reserved ? (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          active ? 'bg-white/20 text-white' : 'bg-amber-200/80 text-amber-800'
-                        }`}
-                      >
-                        Booked
-                      </span>
-                    ) : (
-                      <Plug className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-volt' : 'text-slate-400'}`} />
-                    )}
-                  </div>
-                  <p className={`mt-2 text-xs ${active ? 'text-white/85' : occupied ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {table.env}
-                  </p>
+                  <span>Buka Layar Penuh</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+
+              {render3DView ? (
+                <div className="min-h-[460px] w-full bg-white sm:min-h-[520px]">
+                  {render3DView({
+                    selectedTable: selected,
+                    onSelectTable: setSelectedId,
+                    activeArea: area,
+                  })}
+                </div>
+              ) : (
+                <div className="relative h-[460px] w-full bg-white sm:h-[520px]">
+                  {!iframeLoaded && (
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 text-center">
+                      <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+                      <p className="text-xs font-medium text-slate-600">Memuat Denah Live Meja 3D Digidreams...</p>
+                    </div>
+                  )}
+                  <iframe
+                    src={SITE_CONFIG.links.liveTables}
+                    title="Live Denah Meja 3D Digidreams Cafe & Space"
+                    loading="lazy"
+                    allowFullScreen
+                    onLoad={() => setIframeLoaded(true)}
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
+                <span>Mode 3D dimuat lazy-load agar halaman utama tetap ringan di perangkat mobile.</span>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className="font-semibold text-slate-700 underline underline-offset-2 hover:text-brand"
+                >
+                  Pindah ke Grid 2D
                 </button>
-              );
-            })}
-          </div>
+              </div>
+            </div>
+          ) : (
+            /* content-start + fixed min-h-[84px] ensures identical card sizing across all filter tabs */
+            <div className="grid content-start grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
+              {tables.map((table) => {
+                const active = selected.id === table.id;
+                const occupied = table.status === 'occupied';
+                const reserved = table.status === 'reserved';
+
+                let cardClasses = 'border-slate-200 bg-white text-slate-900 hover:border-brand/60';
+                if (active) {
+                  cardClasses = occupied
+                    ? 'border-slate-500 bg-slate-700 text-white shadow-md'
+                    : 'border-brand bg-brand text-white shadow-md';
+                } else if (occupied) {
+                  cardClasses = 'border-slate-200 bg-slate-100/90 text-slate-400 hover:border-slate-300';
+                } else if (reserved) {
+                  cardClasses = 'border-amber-200 bg-amber-50/70 text-slate-800 hover:border-amber-400';
+                }
+
+                return (
+                  <button
+                    key={table.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedId(table.id)}
+                    className={`flex min-h-[84px] flex-col justify-between rounded-2xl border p-4 text-left transition-all ${cardClasses}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold leading-tight">
+                        {table.areaName} {table.number}
+                      </span>
+                      {occupied ? (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          Terisi
+                        </span>
+                      ) : reserved ? (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            active ? 'bg-white/20 text-white' : 'bg-amber-200/80 text-amber-800'
+                          }`}
+                        >
+                          Booked
+                        </span>
+                      ) : (
+                        <Plug className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-volt' : 'text-slate-400'}`} />
+                      )}
+                    </div>
+                    <p className={`mt-2 text-xs ${active ? 'text-white/85' : occupied ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {table.env}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <aside className="lg:col-span-4">
             <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -262,7 +372,7 @@ export function SeatingSection({ liveStatusMap }: SeatingSectionProps = {}) {
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand hover:text-brand"
                 >
-                  <span>Cek Status Live Kasir POS</span>
+                  <span>Buka Layar Penuh Live POS</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>

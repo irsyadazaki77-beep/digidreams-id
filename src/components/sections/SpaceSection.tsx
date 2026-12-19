@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   Car,
   Clock,
+  Coffee,
   Droplets,
   Gamepad2,
+  Laptop,
   Plug,
   Snowflake,
   Sparkles,
@@ -34,31 +37,31 @@ const FACILITIES = [
   { icon: Sparkles, label: 'Musholla & Toilet Bersih' },
 ] as const;
 
-const COMPARISON = [
-  [
-    'Fokus & Suasana',
-    'Gampang ketiduran & banyak distraksi',
-    'Ramai, kurang nyaman buat duduk lama',
-    'Indoor tenang Full AC & outdoor luas — auto masuk mode fokus',
-  ],
-  [
-    'Internet & Colokan',
-    'WiFi sering lemot atau rebutan',
-    'Colokan terbatas, WiFi putus-nyambung',
-    'WiFi Fiber 100+ Mbps stabil & colokan pribadi di setiap meja',
-  ],
-  [
-    'Jam Operasional',
-    'Bebas tapi rawan mager',
-    'Rata-rata tutup jam 21:00–22:00',
-    'Buka tiap hari 09:00 – 02:00 subuh — aman buat kebut deadline',
-  ],
-  [
-    'Parkir & Biaya',
-    'Gratis tapi cepat bosan sendirian',
-    'Menu mahal + bayar parkir terus',
-    'Parkir 100% gratis, paket mulai Rp 8.000 & free refill air mineral',
-  ],
+const WHY_DIGIDREAMS = [
+  {
+    code: '01 / BELAJAR',
+    icon: BookOpen,
+    title: 'Nugas & Skripsi',
+    description:
+      'Paket pelajar mulai Rp 8.000, WiFi fiber 100 Mbps stabil, dan aman buat maraton deadline sampai 02:00 subuh.',
+    highlights: ['Mulai Rp 8.000', 'WiFi 100 Mbps', 'Buka s/d 02:00'],
+  },
+  {
+    code: '02 / KERJA',
+    icon: Laptop,
+    title: 'Kerja Remote & Meeting',
+    description:
+      'Ruangan indoor Full AC tenang, kursi ergonomis, serta stopkontak pribadi di tiap meja biar kerja makin fokus.',
+    highlights: ['Indoor Full AC', 'Kursi Ergonomis', 'Colokan Pribadi'],
+  },
+  {
+    code: '03 / KOMUNITAS',
+    icon: Coffee,
+    title: 'Nongkrong & Komunitas',
+    description:
+      'Pilihan area lesehan, sofa L, sampai outdoor smoking luas—lengkap dengan board game gratis dan kopi enak.',
+    highlights: ['Area Lesehan', 'Outdoor Luas', 'Board Game Gratis'],
+  },
 ] as const;
 
 export function SpaceSection() {
@@ -145,47 +148,48 @@ export function SpaceSection() {
           </div>
         </div>
 
-        {/* Comparison Table (Desktop) + Stacked Cards (Mobile) */}
+        {/* Opsi A: Kenapa Harus Pilih Digidreams? — 3 Activity Cards */}
         <div className="mt-16">
-          <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">Kenapa Digidreams?</p>
+          <div className="text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">
+              Kenapa Harus Pilih Digidreams?
+            </p>
             <h3 className="font-display mt-2 text-3xl font-extrabold uppercase text-slate-900 sm:text-4xl">
-              Bandingkan Sendiri Sebelum Berangkat
+              Satu Tempat Untuk Semua Aktivitasmu
             </h3>
           </div>
 
-          <div className="mt-7 hidden overflow-hidden rounded-2xl border border-slate-200 md:block">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
-                  <th scope="col" className="w-[20%] px-5 py-4">Aspek</th>
-                  <th scope="col" className="w-[22%] px-5 py-4">Kamar Kos</th>
-                  <th scope="col" className="w-[22%] px-5 py-4">Kafe Biasa</th>
-                  <th scope="col" className="w-[36%] bg-brand px-5 py-4 text-white">Digidreams Cafe &amp; Space</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {COMPARISON.map(([aspect, home, cafe, digi]) => (
-                  <tr key={aspect}>
-                    <th scope="row" className="px-5 py-4 font-semibold text-slate-900">{aspect}</th>
-                    <td className="px-5 py-4 text-slate-600">{home}</td>
-                    <td className="px-5 py-4 text-slate-600">{cafe}</td>
-                    <td className="bg-brand-light/55 px-5 py-4 font-semibold text-slate-900">{digi}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {WHY_DIGIDREAMS.map(({ code, icon: Icon, title, description, highlights }) => (
+              <article
+                key={code}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-brand/50 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-light text-brand">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-[11px] font-bold tracking-[0.08em] text-slate-400">{code}</span>
+                  </div>
 
-          <div className="mt-6 grid gap-3 md:hidden">
-            {COMPARISON.map(([aspect, home, cafe, digi]) => (
-              <div key={aspect} className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{aspect}</p>
-                <p className="mt-2 text-sm font-semibold text-brand">Digidreams: {digi}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Kamar Kos: {home} · Kafe Biasa: {cafe}
-                </p>
-              </div>
+                  <h4 className="font-display mt-5 text-2xl font-extrabold uppercase tracking-tight text-slate-900">
+                    {title}
+                  </h4>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4">
+                  {highlights.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
         </div>
