@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
 import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
@@ -12,6 +12,7 @@ const AREAS = [
 
 type AreaId = (typeof AREAS)[number]['id'];
 type ViewMode = 'grid' | '3d';
+const LiveTable3D = lazy(() => import('./LiveTable3D'));
 
 /**
  * Siap disambungkan ke API Live POS (digidreams.id/live-tables).
@@ -95,7 +96,6 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
   const [area, setArea] = useState<AreaId>('all');
   const [selectedId, setSelectedId] = useState<string>(DEFAULT_TABLES[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   const tables = useMemo(
     () => (area === 'all' ? tablesWithStatus : tablesWithStatus.filter((t) => t.area === area)),
@@ -222,22 +222,9 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   })}
                 </div>
               ) : (
-                <div className="relative h-[460px] w-full bg-white sm:h-[520px]">
-                  {!iframeLoaded && (
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 text-center">
-                      <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-                      <p className="text-xs font-medium text-slate-600">Memuat Denah Live Meja 3D Digidreams...</p>
-                    </div>
-                  )}
-                  <iframe
-                    src={SITE_CONFIG.links.liveTables}
-                    title="Live Denah Meja 3D Digidreams Cafe & Space"
-                    loading="lazy"
-                    allowFullScreen
-                    onLoad={() => setIframeLoaded(true)}
-                    className="h-full w-full border-0"
-                  />
-                </div>
+                <Suspense fallback={<div className="flex h-[460px] w-full items-center justify-center bg-white text-sm text-slate-500 sm:h-[520px]">Memuat denah 3D...</div>}>
+                  <LiveTable3D tables={tablesWithStatus} selectedId={selectedId} onSelectTable={setSelectedId} activeArea={area} />
+                </Suspense>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
