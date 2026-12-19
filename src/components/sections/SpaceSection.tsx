@@ -35,10 +35,30 @@ const FACILITIES = [
 ] as const;
 
 const COMPARISON = [
-  ['Fokus & Suasana', 'Ruang personal', 'Bervariasi', 'Indoor tenang & area outdoor'],
-  ['Internet & Colokan', 'Bergantung fasilitas', 'Tidak selalu tersedia', 'WiFi fiber 100 Mbps · colokan tiap meja'],
-  ['Jam Operasional', 'Fleksibel di rumah', 'Beragam', 'Setiap hari · 09:00–02:00 WIB'],
-  ['Parkir & Biaya', 'Di rumah', 'Kebijakan beragam', 'Parkir gratis · paket meja kerja tersedia'],
+  [
+    'Fokus & Suasana',
+    'Gampang ketiduran & banyak distraksi',
+    'Ramai, kurang nyaman buat duduk lama',
+    'Indoor tenang Full AC & outdoor luas — auto masuk mode fokus',
+  ],
+  [
+    'Internet & Colokan',
+    'WiFi sering lemot atau rebutan',
+    'Colokan terbatas, WiFi putus-nyambung',
+    'WiFi Fiber 100+ Mbps stabil & colokan pribadi di setiap meja',
+  ],
+  [
+    'Jam Operasional',
+    'Bebas tapi rawan mager',
+    'Rata-rata tutup jam 21:00–22:00',
+    'Buka tiap hari 09:00 – 02:00 subuh — aman buat kebut deadline',
+  ],
+  [
+    'Parkir & Biaya',
+    'Gratis tapi cepat bosan sendirian',
+    'Menu mahal + bayar parkir terus',
+    'Parkir 100% gratis, paket mulai Rp 8.000 & free refill air mineral',
+  ],
 ] as const;
 
 export function SpaceSection() {
@@ -75,7 +95,7 @@ export function SpaceSection() {
           </div>
         </div>
 
-        {/* Portrait 4:5 Photo Grid (Prevents cropping portrait 405x720 photos) */}
+        {/* Portrait 4:5 Photo Grid */}
         <div className="mt-9 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {visiblePhotos.map((photo) => (
             <figure key={photo.src} className="group">
@@ -138,10 +158,10 @@ export function SpaceSection() {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
-                  <th scope="col" className="w-[22%] px-5 py-4">Aspek</th>
+                  <th scope="col" className="w-[20%] px-5 py-4">Aspek</th>
                   <th scope="col" className="w-[22%] px-5 py-4">Kamar Kos</th>
                   <th scope="col" className="w-[22%] px-5 py-4">Kafe Biasa</th>
-                  <th scope="col" className="w-[34%] bg-brand px-5 py-4 text-white">Digidreams Cafe &amp; Space</th>
+                  <th scope="col" className="w-[36%] bg-brand px-5 py-4 text-white">Digidreams Cafe &amp; Space</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">

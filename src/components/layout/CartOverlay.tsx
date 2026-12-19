@@ -23,8 +23,8 @@ export function CartOverlay() {
     <>
       {/* Floating Bottom WhatsApp Cart Bar */}
       {totalQty > 0 && (
-        <div className="fixed bottom-4 left-0 right-0 z-40 px-4">
-          <div className="mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-full border border-white/15 bg-obsidian px-5 py-3 text-white shadow-2xl">
+        <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-40 px-4">
+          <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-full border border-white/15 bg-obsidian px-5 py-3 text-white shadow-2xl">
             <button type="button" onClick={openCart} className="flex items-center gap-3 text-left">
               <span className="tabular-nums flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
                 {totalQty}
@@ -34,11 +34,11 @@ export function CartOverlay() {
                 <p className="tabular-nums text-sm font-bold text-white">{formatRp(totalAmount)}</p>
               </div>
             </button>
-            <div className="flex items-center gap-2">
+            <div className="relative z-10 flex items-center gap-2">
               <button
                 type="button"
                 onClick={openCart}
-                className="hidden rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 sm:inline-flex"
+                className="hidden rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 sm:inline-flex"
               >
                 Rincian
               </button>
@@ -199,10 +199,10 @@ export function CartOverlay() {
         </div>
       )}
 
-      {/* Non-blocking Toast */}
+      {/* Non-blocking Toast lifted clear of the bottom bar */}
       <div
         aria-live="polite"
-        className={`pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-white shadow-xl transition-all duration-300 ${
+        className={`pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-full bg-obsidian px-5 py-2.5 text-xs font-semibold text-white shadow-xl transition-all duration-300 ${
           toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >

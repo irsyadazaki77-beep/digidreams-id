@@ -12,39 +12,104 @@ const AREAS = [
 
 type AreaId = (typeof AREAS)[number]['id'];
 
-interface TableItem {
+/**
+ * Siap disambungkan ke API Live POS (digidreams.id/live-tables).
+ * - 'available': siap dipilih / panduan zona normal
+ * - 'occupied': tampilan redup + badge Terisi + CTA berubah ke antre / tanya meja lain
+ * - 'reserved': badge Direservasi
+ */
+export type TableStatus = 'available' | 'occupied' | 'reserved';
+
+export interface TableItem {
   id: string;
   number: number;
   area: Exclude<AreaId, 'all'>;
   areaName: string;
   env: string;
+  status: TableStatus;
 }
 
-const TABLES: TableItem[] = [
-  ...Array.from({ length: 4 }, (_, i) => ({ id: `main-${i + 1}`, number: i + 1, area: 'main' as const, areaName: 'Meja Utama', env: 'Indoor Full AC' })),
-  ...Array.from({ length: 3 }, (_, i) => ({ id: `sofa-${i + 1}`, number: i + 1, area: 'sofa' as const, areaName: 'Sofa L', env: 'Indoor Full AC' })),
-  ...Array.from({ length: 3 }, (_, i) => ({ id: `lesehan-${i + 1}`, number: i + 1, area: 'lesehan' as const, areaName: 'Area Lesehan', env: 'Indoor Santai' })),
-  ...Array.from({ length: 7 }, (_, i) => ({ id: `outdoor-${i + 1}`, number: i + 1, area: 'outdoor' as const, areaName: 'Outdoor', env: 'Outdoor Smoking' })),
+const DEFAULT_TABLES: TableItem[] = [
+  ...Array.from({ length: 4 }, (_, i) => ({
+    id: `main-${i + 1}`,
+    number: i + 1,
+    area: 'main' as const,
+    areaName: 'Meja Utama',
+    env: 'Indoor Full AC',
+    status: 'available' as TableStatus,
+  })),
+  ...Array.from({ length: 3 }, (_, i) => ({
+    id: `sofa-${i + 1}`,
+    number: i + 1,
+    area: 'sofa' as const,
+    areaName: 'Sofa L',
+    env: 'Indoor Full AC',
+    status: 'available' as TableStatus,
+  })),
+  ...Array.from({ length: 3 }, (_, i) => ({
+    id: `lesehan-${i + 1}`,
+    number: i + 1,
+    area: 'lesehan' as const,
+    areaName: 'Area Lesehan',
+    env: 'Indoor Santai',
+    status: 'available' as TableStatus,
+  })),
+  ...Array.from({ length: 7 }, (_, i) => ({
+    id: `outdoor-${i + 1}`,
+    number: i + 1,
+    area: 'outdoor' as const,
+    areaName: 'Outdoor',
+    env: 'Outdoor Smoking',
+    status: 'available' as TableStatus,
+  })),
 ];
 
-export function SeatingSection() {
+const STATUS_BADGE: Record<TableStatus, { label: string; className: string }> = {
+  available: { label: 'Siap Dicek', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  occupied: { label: 'Terisi', className: 'bg-slate-200 text-slate-600 border-slate-300' },
+  reserved: { label: 'Direservasi', className: 'bg-amber-50 text-amber-700 border-amber-200' },
+};
+
+interface SeatingSectionProps {
+  /** Opsional: kirim status live per table ID (mis. { 'main-1': 'occupied' }) saat API Live POS sudah tersambung */
+  liveStatusMap?: Partial<Record<string, TableStatus>>;
+}
+
+export function SeatingSection({ liveStatusMap }: SeatingSectionProps = {}) {
+  const tablesWithStatus = useMemo(
+    () =>
+      DEFAULT_TABLES.map((t) => ({
+        ...t,
+        status: liveStatusMap?.[t.id] ?? t.status,
+      })),
+    [liveStatusMap],
+  );
+
   const [area, setArea] = useState<AreaId>('all');
-  const [selected, setSelected] = useState<TableItem>(TABLES[0]);
+  const [selectedId, setSelectedId] = useState<string>(DEFAULT_TABLES[0].id);
 
   const tables = useMemo(
-    () => (area === 'all' ? TABLES : TABLES.filter((t) => t.area === area)),
-    [area],
+    () => (area === 'all' ? tablesWithStatus : tablesWithStatus.filter((t) => t.area === area)),
+    [area, tablesWithStatus],
+  );
+
+  const selected = useMemo(
+    () => tablesWithStatus.find((t) => t.id === selectedId) ?? tables[0] ?? tablesWithStatus[0],
+    [selectedId, tables, tablesWithStatus],
   );
 
   const handleAreaChange = (nextArea: AreaId) => {
     setArea(nextArea);
-    const list = nextArea === 'all' ? TABLES : TABLES.filter((t) => t.area === nextArea);
-    if (list.length > 0) setSelected(list[0]);
+    const list = nextArea === 'all' ? tablesWithStatus : tablesWithStatus.filter((t) => t.area === nextArea);
+    if (list.length > 0) setSelectedId(list[0].id);
   };
 
-  const reserveUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
-    `Halo Digidreams! Saya ingin menanyakan reservasi ${selected.areaName} ${selected.number}. Mohon konfirmasi ketersediaannya. Terima kasih.`,
-  )}`;
+  const isOccupied = selected.status === 'occupied';
+  const waText = isOccupied
+    ? `Halo Digidreams! Saya lihat ${selected.areaName} ${selected.number} sedang terisi. Boleh info meja lain yang masih kosong di area ${selected.areaName}? Terima kasih.`
+    : `Halo Digidreams! Saya ingin menanyakan reservasi ${selected.areaName} ${selected.number}. Mohon konfirmasi ketersediaannya. Terima kasih.`;
+
+  const reserveUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(waText)}`;
 
   return (
     <section id="meja" className="border-t border-slate-200/80 bg-cream py-16 sm:py-24">
@@ -77,29 +142,60 @@ export function SeatingSection() {
           ))}
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
+          {/* content-start + fixed min-h-[84px] ensures identical card sizing across all filter tabs */}
+          <div className="grid content-start grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
             {tables.map((table) => {
               const active = selected.id === table.id;
+              const occupied = table.status === 'occupied';
+              const reserved = table.status === 'reserved';
+
+              let cardClasses = 'border-slate-200 bg-white text-slate-900 hover:border-brand/60';
+              if (active) {
+                cardClasses = occupied
+                  ? 'border-slate-500 bg-slate-700 text-white shadow-md'
+                  : 'border-brand bg-brand text-white shadow-md';
+              } else if (occupied) {
+                cardClasses = 'border-slate-200 bg-slate-100/90 text-slate-400 hover:border-slate-300';
+              } else if (reserved) {
+                cardClasses = 'border-amber-200 bg-amber-50/70 text-slate-800 hover:border-amber-400';
+              }
+
               return (
                 <button
                   key={table.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelected(table)}
-                  className={`rounded-2xl border p-4 text-left transition-all ${
-                    active
-                      ? 'border-brand bg-brand text-white shadow-md'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-brand/60'
-                  }`}
+                  onClick={() => setSelectedId(table.id)}
+                  className={`flex min-h-[84px] flex-col justify-between rounded-2xl border p-4 text-left transition-all ${cardClasses}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold">
+                    <span className="text-sm font-bold leading-tight">
                       {table.areaName} {table.number}
                     </span>
-                    <Plug className={`h-3.5 w-3.5 ${active ? 'text-volt' : 'text-slate-400'}`} />
+                    {occupied ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        Terisi
+                      </span>
+                    ) : reserved ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          active ? 'bg-white/20 text-white' : 'bg-amber-200/80 text-amber-800'
+                        }`}
+                      >
+                        Booked
+                      </span>
+                    ) : (
+                      <Plug className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-volt' : 'text-slate-400'}`} />
+                    )}
                   </div>
-                  <p className={`mt-2 text-xs ${active ? 'text-white/85' : 'text-slate-500'}`}>{table.env}</p>
+                  <p className={`mt-2 text-xs ${active ? 'text-white/85' : occupied ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {table.env}
+                  </p>
                 </button>
               );
             })}
@@ -107,17 +203,26 @@ export function SeatingSection() {
 
           <aside className="lg:col-span-4">
             <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand">
                   {selected.areaName}
                 </span>
-                <span className="text-xs font-medium text-slate-500">Total 72 Kursi</span>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    STATUS_BADGE[selected.status].className
+                  }`}
+                >
+                  {STATUS_BADGE[selected.status].label}
+                </span>
               </div>
+
               <h3 className="font-display mt-4 text-3xl font-extrabold uppercase text-slate-900">
                 {selected.areaName} {selected.number}
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Setiap meja dilengkapi stopkontak pribadi. Klik tombol di bawah untuk tanya ketersediaan atau reservasi meja ini ke staf kami via WhatsApp.
+                {isOccupied
+                  ? 'Meja ini sedang terisi. Kamu bisa cek meja lain yang kosong di Live POS atau langsung tanya staf kami via WhatsApp.'
+                  : 'Setiap meja dilengkapi stopkontak pribadi. Klik tombol di bawah untuk tanya ketersediaan atau reservasi meja ini ke staf kami via WhatsApp.'}
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs text-slate-700">
@@ -135,7 +240,7 @@ export function SeatingSection() {
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
                   <Users className="h-4 w-4 text-brand" />
-                  <span>Kapasitas: tanya staf</span>
+                  <span>Total 72 Kursi</span>
                 </div>
               </div>
 
@@ -144,10 +249,12 @@ export function SeatingSection() {
                   href={reserveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition-colors ${
+                    isOccupied ? 'bg-obsidian hover:bg-slate-800' : 'bg-brand hover:bg-brand-dark'
+                  }`}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Reservasi Meja Ini via WA</span>
+                  <span>{isOccupied ? 'Tanya Meja Lain via WA' : 'Reservasi Meja Ini via WA'}</span>
                 </a>
                 <a
                   href={SITE_CONFIG.links.liveTables}
@@ -164,7 +271,7 @@ export function SeatingSection() {
         </div>
 
         <p className="mt-6 text-xs leading-5 text-slate-500">
-          Kapasitas keseluruhan kafe 72 kursi; ini adalah panduan zona area, bukan status kosong/terisi secara langsung. Status real-time tersedia di{' '}
+          Kapasitas keseluruhan kafe 72 kursi; panduan ini siap menerima status langsung (kosong / terisi / direservasi) saat terhubung ke API POS. Cek status real-time kasir saat ini di{' '}
           <a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noreferrer" className="font-medium text-slate-700 underline underline-offset-2 hover:text-brand">
             Live POS
           </a>

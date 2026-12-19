@@ -219,7 +219,7 @@ export function MenuSection() {
                     <img
                       src={COMBO_IMAGES[combo.id] || '/images/menu/butterscotch-legit.webp'}
                       alt={combo.name}
-                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      loading="eager" decoding="async" className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-obsidian px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-volt">
                       {combo.savingsLabel}
@@ -267,7 +267,7 @@ export function MenuSection() {
                     <img
                       src={pkg.imageUrl}
                       alt={pkg.name}
-                      className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
+                      loading="eager" decoding="async" className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-obsidian px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                       {pkg.note || 'Paket Meja Kerja'}

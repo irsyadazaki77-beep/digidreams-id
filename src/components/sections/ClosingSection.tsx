@@ -1,12 +1,14 @@
 import { MapPin, MessageCircle, Navigation } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
+const GMAPS_EMBED_URL = `https://maps.google.com/maps?q=Digidreams+Cafe+and+Space+Sukoharjo&ll=${SITE_CONFIG.contact.coordinates.lat},${SITE_CONFIG.contact.coordinates.lng}&z=16&output=embed`;
+
 export function ClosingSection() {
   return (
     <section id="lokasi" className="hero-blue-grid py-16 text-white sm:py-24">
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-volt">
               Buka Setiap Hari · {SITE_CONFIG.operational.hours}
             </p>
@@ -16,11 +18,11 @@ export function ClosingSection() {
             <p className="mt-4 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
               {SITE_CONFIG.contact.address} ({SITE_CONFIG.contact.landmark}).
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-white/85">
+            <div className="mt-4 flex flex-col gap-2 text-xs font-medium text-white/90">
               {SITE_CONFIG.contact.travelTimes.map((time) => (
-                <span key={time} className="inline-flex items-center gap-1.5">
-                  <Navigation className="h-3.5 w-3.5 text-volt" />
-                  {time}
+                <span key={time} className="inline-flex items-center gap-2">
+                  <Navigation className="h-3.5 w-3.5 shrink-0 text-volt" />
+                  <span>{time}</span>
                 </span>
               ))}
             </div>
@@ -47,35 +49,23 @@ export function ClosingSection() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/25 bg-white/10 p-6 backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-volt">Patokan Utama</p>
-                  <p className="mt-1 text-base font-bold text-white">Depan Menara Wijaya Sukoharjo</p>
-                </div>
-                <span className="rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] text-white">
-                  -7.6817, 110.8351
-                </span>
+          {/* Live Google Maps Embed + Compact Landmark Strip */}
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-white/25 bg-white shadow-2xl">
+              <div className="relative aspect-[16/11] w-full bg-slate-100">
+                <iframe
+                  title="Peta Lokasi Digidreams Cafe and Space Sukoharjo"
+                  src={GMAPS_EMBED_URL}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
               </div>
-              <dl className="mt-4 space-y-3 text-sm text-white/90">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-white/75">Jam Buka</dt>
-                  <dd className="font-semibold">{SITE_CONFIG.operational.hours}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-white/75">WhatsApp</dt>
-                  <dd className="font-semibold">{SITE_CONFIG.contact.whatsappDisplay}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-white/75">Pembayaran</dt>
-                  <dd className="font-semibold">QRIS · VA · Debit · Cash</dd>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-white/75">Parkir</dt>
-                  <dd className="font-semibold text-volt">100% Gratis (Motor &amp; Mobil)</dd>
-                </div>
-              </dl>
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-obsidian px-5 py-3.5 text-xs text-white">
+                <span className="font-semibold text-volt">Depan Menara Wijaya Sukoharjo</span>
+                <span className="text-slate-300">Parkir 100% Gratis · QRIS / VA / Cash</span>
+              </div>
             </div>
           </div>
         </div>
