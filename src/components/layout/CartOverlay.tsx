@@ -18,6 +18,7 @@ export function CartOverlay() {
     closeCart,
     closeVariantPrompt,
   } = useCart();
+  const cartIsEmpty = items.length === 0;
 
   return (
     <>
@@ -132,7 +133,8 @@ export function CartOverlay() {
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="rounded-full border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600"
+                  disabled={cartIsEmpty}
+                  className={`rounded-full border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 ${cartIsEmpty ? 'pointer-events-none cursor-not-allowed opacity-45' : ''}`}
                 >
                   Kosongkan
                 </button>
@@ -140,7 +142,9 @@ export function CartOverlay() {
                   href={waCheckoutUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-dark"
+                  aria-disabled={cartIsEmpty}
+                  tabIndex={cartIsEmpty ? -1 : undefined}
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-dark ${cartIsEmpty ? 'pointer-events-none cursor-not-allowed opacity-45' : ''}`}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Kirim Pesanan via WhatsApp</span>

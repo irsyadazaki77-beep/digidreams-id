@@ -19,6 +19,7 @@ export interface LiveTable3DProps {
   selectedId: string;
   onSelectTable: (id: string) => void;
   activeArea: 'all' | LiveTableArea;
+  onSwitchToGrid?: () => void;
 }
 
 type TablePlacement = { id: string; area: LiveTableArea; position: THREE.Vector3 };
@@ -83,7 +84,8 @@ function buildTable(
   group.userData.tableId = placement.id;
   scene.add(group);
 
-  const tabletop = box(group, new THREE.BoxGeometry(1.5, 0.12, 0.95), materials.table, [0, 0.82, 0]);
+  const tabletopSize = placement.area === 'sofa' ? [1.12, 0.1, 0.82] as const : [1.5, 0.12, 0.95] as const;
+  const tabletop = box(group, new THREE.BoxGeometry(...tabletopSize), materials.wood, [0, placement.area === 'lesehan' ? 0.45 : 0.82, 0]);
   tabletop.userData.tableId = placement.id;
   selectableMeshes.push(tabletop);
   for (const x of [-0.58, 0.58]) {
@@ -91,22 +93,26 @@ function buildTable(
   }
 
   if (placement.area === 'main') {
+    // Slim laptop and desk lamp details keep the work tables recognizable at the overview scale.
+    box(group, new THREE.BoxGeometry(0.42, 0.035, 0.28), materials.laptop, [0.18, 0.91, 0]);
+    box(group, new THREE.BoxGeometry(0.09, 0.22, 0.09), materials.handle, [-0.5, 0.98, -0.28]);
+    box(group, new THREE.BoxGeometry(0.28, 0.035, 0.2), materials.art, [-0.5, 1.1, -0.28]);
     for (const z of [-0.78, 0.78]) {
       box(group, new THREE.BoxGeometry(0.48, 0.08, 0.48), materials.blue, [0, 0.53, z]);
       box(group, new THREE.BoxGeometry(0.46, 0.58, 0.08), materials.chair, [0, 0.24, z + (z < 0 ? -0.2 : 0.2)]);
     }
   } else if (placement.area === 'lesehan') {
     tabletop.scale.set(0.88, 0.8, 0.88);
-    tabletop.position.y = 0.62;
+    tabletop.position.y = 0.45;
     for (const x of [-0.62, 0.62]) {
-      const cushion = box(group, new THREE.BoxGeometry(0.55, 0.2, 0.58), materials.cushion, [x, 0.25, 0]);
+      const cushion = box(group, new THREE.BoxGeometry(0.55, 0.2, 0.58), materials.cushion, [x, 0.1, 0]);
       cushion.userData.tableId = placement.id;
       selectableMeshes.push(cushion);
     }
   } else if (placement.area === 'sofa') {
     for (const z of [-0.78, 0.78]) {
-      box(group, new THREE.BoxGeometry(0.55, 0.12, 0.45), materials.blue, [0, 0.52, z]);
-      box(group, new THREE.BoxGeometry(0.52, 0.55, 0.1), materials.blue, [0, 0.28, z + (z < 0 ? -0.2 : 0.2)]);
+      box(group, new THREE.BoxGeometry(0.44, 0.07, 0.44), materials.chair, [0, 0.5, z]);
+      box(group, new THREE.BoxGeometry(0.42, 0.48, 0.07), materials.chair, [0, 0.25, z + (z < 0 ? -0.17 : 0.17)]);
     }
   } else {
     for (const z of [-0.78, 0.78]) {
@@ -119,7 +125,7 @@ function buildTable(
 function makeRoom(scene: THREE.Scene, mats: Record<string, THREE.Material>) {
   box(scene, new THREE.BoxGeometry(11.2, 0.22, 12.2), mats.floor, [-1.5, -0.12, 0]);
   box(scene, new THREE.BoxGeometry(11.2, 3.5, 0.22), mats.navy, [-1.5, 1.62, -6]);
-  box(scene, new THREE.BoxGeometry(0.22, 3.5, 12.2), mats.navy, [4.1, 1.62, 0]);
+  box(scene, new THREE.BoxGeometry(0.22, 3.5, 12.2), mats.navy, [-7.1, 1.62, 0]);
   box(scene, new THREE.BoxGeometry(11.2, 0.06, 0.12), mats.trim, [-1.5, 0.04, -5.86]);
 
   // Raised lesehan platform, its low tables and cushions sit on this plinth.
@@ -174,13 +180,13 @@ function makeRoom(scene: THREE.Scene, mats: Record<string, THREE.Material>) {
 
 function createMaterials() {
   return {
-    floor: new THREE.MeshStandardMaterial({ color: 0xeceff4, roughness: 0.83 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.83 }),
     navy: new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.76 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x222b3c, roughness: 0.65 }),
     stage: new THREE.MeshStandardMaterial({ color: 0xd6dce7, roughness: 0.82 }),
     paving: new THREE.MeshStandardMaterial({ color: 0xcfd4dc, roughness: 0.9 }),
     wood: new THREE.MeshStandardMaterial({ color: 0x9b6840, roughness: 0.66 }),
-    table: new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.35 }),
+    laptop: new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.25, roughness: 0.32 }),
     chair: new THREE.MeshStandardMaterial({ color: 0x242c3b, roughness: 0.6 }),
     blue: new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.45 }),
     cushion: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 }),
@@ -193,7 +199,7 @@ function createMaterials() {
   };
 }
 
-export default function LiveTable3D({ tables, selectedId, onSelectTable, activeArea }: LiveTable3DProps) {
+export default function LiveTable3D({ tables, selectedId, onSelectTable, activeArea, onSwitchToGrid }: LiveTable3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({ tables, selectedId, onSelectTable, activeArea });
   propsRef.current = { tables, selectedId, onSelectTable, activeArea };
@@ -209,19 +215,42 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
   const [night, setNight] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
   const [guestMode, setGuestMode] = useState(false);
+  const [rendererError, setRendererError] = useState<string | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host || rendererError) return;
+
+    let webglSupported = false;
+    try {
+      const probe = document.createElement('canvas');
+      const context = probe.getContext('webgl2') ?? probe.getContext('webgl') ?? probe.getContext('experimental-webgl');
+      webglSupported = Boolean(context);
+      if (context && 'getExtension' in context) {
+        (context as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    } catch {
+      webglSupported = false;
+    }
+    if (!webglSupported) {
+      setRendererError('WebGL tidak didukung atau dinonaktifkan di browser ini.');
+      return;
+    }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ffffff');
-    scene.fog = new THREE.Fog('#ffffff', 28, 58);
+    scene.background = new THREE.Color('#f8fafc');
+    scene.fog = new THREE.Fog('#f8fafc', 30, 62);
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.copy(AREA_VIEWS.all.position);
     camera.lookAt(AREA_VIEWS.all.target);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch {
+      setRendererError('WebGL gagal diinisialisasi pada perangkat ini.');
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -237,7 +266,7 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     controls.dampingFactor = 0.075;
     controls.minDistance = 8;
     controls.maxDistance = 35;
-    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.maxPolarAngle = Math.PI / 2.15;
     controls.target.copy(AREA_VIEWS.all.target);
 
     const hemisphere = new THREE.HemisphereLight(0xffffff, 0x738096, 2.1);
@@ -280,7 +309,7 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     for (const placement of TABLE_LAYOUT) {
       const label = document.createElement('button');
       label.type = 'button';
-      label.className = 'absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 px-2 py-1 text-[10px] font-bold leading-none text-white shadow-lg transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-blue-400';
+      label.className = 'pointer-events-auto absolute z-10 rounded-full border-2 px-2 py-1 text-[10px] font-bold leading-none text-white shadow-lg transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-blue-400';
       label.setAttribute('aria-label', `Pilih ${placement.area} ${placement.id.split('-')[1]}`);
       const onLabelClick = () => propsRef.current.onSelectTable(placement.id);
       label.addEventListener('click', onLabelClick);
@@ -344,7 +373,7 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
         hemisphere.intensity = isNight ? 0.48 : 2.1;
         sun.intensity = isNight ? 0.65 : 3.1;
         fill.intensity = isNight ? 1.2 : 0.8;
-        scene.fog?.color.set(isNight ? '#d7deed' : '#ffffff');
+        scene.fog?.color.set(isNight ? '#d7deed' : '#f8fafc');
       },
       setDoor: (isOpen) => { doorDestination = isOpen ? 1 : 0; },
       setView: (view) => {
@@ -385,21 +414,36 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     };
 
     const updateLabels = () => {
-      for (const placement of TABLE_LAYOUT) {
+      const occupiedLabelRects: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+      const latest = propsRef.current;
+      const placements = [...TABLE_LAYOUT].sort((a, b) => Number(b.id === latest.selectedId) - Number(a.id === latest.selectedId));
+      for (const placement of placements) {
         const label = labels.get(placement.id);
         if (!label) continue;
-        const latest = propsRef.current;
         const table = latest.tables.find((item) => item.id === placement.id);
         const status = placement.id === latest.selectedId ? 'selected' : table?.status ?? 'available';
-        const marker = placement.position.clone().add(new THREE.Vector3(0, placement.area === 'lesehan' ? 1.7 : 1.95, 0));
+        const marker = placement.position.clone().add(new THREE.Vector3(0, placement.area === 'lesehan' ? 1.45 : 1.75, 0));
         marker.project(camera);
         const visible = marker.z > -1 && marker.z < 1 && (latest.activeArea === 'all' || placement.area === latest.activeArea);
         label.style.display = visible ? 'block' : 'none';
         if (visible) {
-          label.style.left = `${(marker.x * 0.5 + 0.5) * host.clientWidth}px`;
-          label.style.top = `${(-marker.y * 0.5 + 0.5) * host.clientHeight}px`;
+          const labelWidth = Math.max(label.offsetWidth, 68);
+          const labelHeight = Math.max(label.offsetHeight, 23);
+          const left = THREE.MathUtils.clamp((marker.x * 0.5 + 0.5) * host.clientWidth, labelWidth / 2 + 8, host.clientWidth - labelWidth / 2 - 8);
+          let top = THREE.MathUtils.clamp((-marker.y * 0.5 + 0.5) * host.clientHeight, labelHeight / 2 + 30, host.clientHeight - labelHeight / 2 - 48);
+          let rect = { left: left - labelWidth / 2, right: left + labelWidth / 2, top: top - labelHeight / 2, bottom: top + labelHeight / 2 };
+          let attempts = 0;
+          while (occupiedLabelRects.some((other) => rect.left < other.right + 4 && rect.right > other.left - 4 && rect.top < other.bottom + 4 && rect.bottom > other.top - 4) && attempts < 8) {
+            top = THREE.MathUtils.clamp(top + (attempts % 2 === 0 ? 1 : -2) * (labelHeight + 4), labelHeight / 2 + 30, host.clientHeight - labelHeight / 2 - 48);
+            rect = { left: left - labelWidth / 2, right: left + labelWidth / 2, top: top - labelHeight / 2, bottom: top + labelHeight / 2 };
+            attempts += 1;
+          }
+          occupiedLabelRects.push(rect);
+          label.style.left = `${left}px`;
+          label.style.top = `${top}px`;
+          label.style.transform = `translate(-50%, -50%) scale(${placement.id === latest.selectedId ? 1.08 : 1})`;
           label.style.backgroundColor = STATUS_COLORS[status];
-          label.style.borderColor = placement.id === selectedId ? '#bfdbfe' : STATUS_COLORS[status];
+          label.style.borderColor = placement.id === latest.selectedId ? '#bfdbfe' : STATUS_COLORS[status];
           label.textContent = placement.id.replace('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
           label.disabled = !table;
         }
@@ -409,25 +453,31 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     const animate = () => {
       if (disposed) return;
       frame = window.requestAnimationFrame(animate);
-      doorProgress = THREE.MathUtils.damp(doorProgress, doorDestination, 4.5, 1 / 60);
-      door.position.z = THREE.MathUtils.lerp(3.75, 1.55, doorProgress);
-      if (guest) {
-        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-        const right = new THREE.Vector3(-forward.z, 0, forward.x);
-        const movement = new THREE.Vector3();
-        if (guestKeys.has('w') || guestKeys.has('arrowup')) movement.add(forward);
-        if (guestKeys.has('s') || guestKeys.has('arrowdown')) movement.sub(forward);
-        if (guestKeys.has('d') || guestKeys.has('arrowright')) movement.add(right);
-        if (guestKeys.has('a') || guestKeys.has('arrowleft')) movement.sub(right);
-        if (movement.lengthSq()) camera.position.add(movement.normalize().multiplyScalar(0.075));
-        camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw) * 8, Math.sin(pitch) * 8, -Math.cos(yaw) * 8)));
-      } else {
-        camera.position.lerp(cameraTarget, 0.045);
-        controls.target.lerp(targetLookAt, 0.055);
-        controls.update();
+      try {
+        doorProgress = THREE.MathUtils.damp(doorProgress, doorDestination, 4.5, 1 / 60);
+        door.position.z = THREE.MathUtils.lerp(3.75, 6.1, doorProgress);
+        if (guest) {
+          const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const right = new THREE.Vector3(-forward.z, 0, forward.x);
+          const movement = new THREE.Vector3();
+          if (guestKeys.has('w') || guestKeys.has('arrowup')) movement.add(forward);
+          if (guestKeys.has('s') || guestKeys.has('arrowdown')) movement.sub(forward);
+          if (guestKeys.has('d') || guestKeys.has('arrowright')) movement.add(right);
+          if (guestKeys.has('a') || guestKeys.has('arrowleft')) movement.sub(right);
+          if (movement.lengthSq()) camera.position.add(movement.normalize().multiplyScalar(0.075));
+          camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw) * 8, Math.sin(pitch) * 8, -Math.cos(yaw) * 8)));
+        } else {
+          camera.position.lerp(cameraTarget, 0.045);
+          controls.target.lerp(targetLookAt, 0.055);
+          controls.update();
+        }
+        updateLabels();
+        renderer.render(scene, camera);
+      } catch {
+        disposed = true;
+        window.cancelAnimationFrame(frame);
+        setRendererError('Denah 3D mengalami kendala saat dirender.');
       }
-      updateLabels();
-      renderer.render(scene, camera);
     };
     animate();
 
@@ -462,7 +512,7 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     };
     // Three scene is created once; changing props updates camera and labels below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [rendererError]);
 
   useEffect(() => {
     apiRef.current?.setView(AREA_VIEWS[activeArea]);
@@ -470,6 +520,22 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
 
   useEffect(() => { apiRef.current?.setNight(night); }, [night]);
   useEffect(() => { apiRef.current?.setDoor(doorOpen); }, [doorOpen]);
+
+  if (rendererError) {
+    return (
+      <div className="flex h-[460px] w-full items-center justify-center bg-slate-50 px-4 text-center sm:h-[520px]">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand"><span className="text-xl font-bold">3D</span></span>
+          <h3 className="font-display mt-4 text-2xl font-extrabold uppercase text-slate-900">Denah 3D belum tersedia</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600">{rendererError} Kamu bisa tetap memilih meja melalui Grid 2D atau membuka Live POS.</p>
+          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+            <button type="button" onClick={onSwitchToGrid} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Pindah ke Grid 2D</button>
+            <a href="https://digidreams.id/live-tables" target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand">Buka Live POS</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const toggleGuestMode = () => {
     const next = !guestMode;

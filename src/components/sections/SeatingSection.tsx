@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
-import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi } from 'lucide-react';
+import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi, Wind } from 'lucide-react';
+import { Component, type ErrorInfo } from 'react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const AREAS = [
@@ -13,6 +14,46 @@ const AREAS = [
 type AreaId = (typeof AREAS)[number]['id'];
 type ViewMode = 'grid' | '3d';
 const LiveTable3D = lazy(() => import('./LiveTable3D'));
+
+interface Live3DErrorBoundaryProps {
+  children: ReactNode;
+  onSwitchToGrid: () => void;
+}
+
+interface Live3DErrorBoundaryState {
+  hasError: boolean;
+}
+
+class Live3DErrorBoundary extends Component<Live3DErrorBoundaryProps, Live3DErrorBoundaryState> {
+  state: Live3DErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): Live3DErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('LiveTable3D gagal ditampilkan:', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-[460px] flex-col items-center justify-center bg-slate-50 px-6 py-10 text-center sm:min-h-[520px]">
+          <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand"><Box className="h-6 w-6" /></span>
+            <h3 className="font-display mt-4 text-2xl font-extrabold uppercase text-slate-900">Denah 3D belum tersedia</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Perangkat atau browser ini tidak dapat menampilkan denah 3D. Kamu tetap bisa memilih meja dari Grid 2D atau membuka Live POS.</p>
+            <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+              <button type="button" onClick={this.props.onSwitchToGrid} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Pindah ke Grid 2D</button>
+              <a href="https://digidreams.id/live-tables" target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand">Buka Live POS</a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 /**
  * Siap disambungkan ke API Live POS (digidreams.id/live-tables).
@@ -222,9 +263,11 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   })}
                 </div>
               ) : (
-                <Suspense fallback={<div className="flex h-[460px] w-full items-center justify-center bg-white text-sm text-slate-500 sm:h-[520px]">Memuat denah 3D...</div>}>
-                  <LiveTable3D tables={tablesWithStatus} selectedId={selectedId} onSelectTable={setSelectedId} activeArea={area} />
-                </Suspense>
+                <Live3DErrorBoundary onSwitchToGrid={() => setViewMode('grid')}>
+                  <Suspense fallback={<div className="flex h-[460px] w-full items-center justify-center bg-white text-sm text-slate-500 sm:h-[520px]">Memuat denah 3D...</div>}>
+                    <LiveTable3D tables={tablesWithStatus} selectedId={selectedId} onSelectTable={setSelectedId} activeArea={area} onSwitchToGrid={() => setViewMode('grid')} />
+                  </Suspense>
+                </Live3DErrorBoundary>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
@@ -332,7 +375,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   <span>WiFi 100 Mbps</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
-                  <Snowflake className="h-4 w-4 text-brand" />
+                  {selected.area === 'outdoor' ? <Wind className="h-4 w-4 text-brand" /> : <Snowflake className="h-4 w-4 text-brand" />}
                   <span>{selected.env}</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
