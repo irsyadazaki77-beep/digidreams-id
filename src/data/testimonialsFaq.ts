@@ -165,7 +165,7 @@ export const FAQS: FaqItem[] = [
     code: 'Q.07',
     question: 'Apakah Digidreams cocok untuk tempat nugas (WFC) mahasiswa & pekerja remote di Solo Raya?',
     answer:
-      'Sangat cocok! Digidreams dirancang sebagai hybrid coffee shop & coworking space modern bagi mahasiswa (Univet, UMS, UNS) dan profesional remote dari Sukoharjo maupun Solo. Setiap meja dilengkapi stopkontak mandiri, WiFi 100 Mbps, kursi ergonomis, dan suasana tenang kondusif.',
+      'Sangat cocok! Digidreams dirancang sebagai hybrid coffee shop & coworking space modern bagi mahasiswa (Univet, UMS, UNS) dan profesional remote dari Sukoharjo maupun Solo. Setiap meja dilengkapi stopkontak mandiri, WiFi 100+ Mbps, kursi ergonomis, dan suasana tenang kondusif.',
   },
   {
     code: 'Q.08',

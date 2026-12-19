@@ -16,14 +16,14 @@ export const SITE_CONFIG = {
   operational: {
     hours: '09:00 – 02:00 WIB',
     hoursDetail: 'Buka Setiap Hari 09:00 – 02:00 WIB (Dini Hari)',
-    rating: '4.8',
-    reviewCount: '65+',
+    rating: '4.7',
+    reviewCount: '85+',
     digizensCount: '494+',
     wifiSpeed: '100+ Mbps',
     banner: {
       mode: 'open' as 'open' | 'renovation',
       openText:
-        'BUKA SETIAP HARI 09:00 – 02:00 WIB • JL. JEND. SUDIRMAN NO. 199 SUKOHARJO (DEPAN MENARA WIJAYA) • WIFI 100 MBPS',
+        'BUKA SETIAP HARI 09:00 – 02:00 WIB • JL. JEND. SUDIRMAN NO. 199 SUKOHARJO (DEPAN MENARA WIJAYA) • WIFI 100+ MBPS',
       renovationText:
         'INFO RENOVASI: Tutup sementara untuk renovasi • Estimasi buka kembali Senin, 21 Desember 2026',
       renovationWaUrl:

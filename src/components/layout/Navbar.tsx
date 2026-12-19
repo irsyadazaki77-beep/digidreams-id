@@ -42,7 +42,7 @@ export function Navbar() {
           className="pointer-events-auto mx-auto flex max-w-[1160px] items-center justify-between gap-3 rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 shadow-[0_12px_32px_-12px_rgba(10,15,30,0.2)] backdrop-blur-md sm:px-6"
         >
           <a href="#top" className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Digidreams">
-            <img src="/images/logo-dark.png" alt="Digidreams Cafe & Space" className="h-7 w-auto sm:h-8" />
+            <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-7 w-auto sm:h-8" />
           </a>
 
           <div className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">

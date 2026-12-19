@@ -372,7 +372,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
                   <Wifi className="h-4 w-4 text-brand" />
-                  <span>WiFi 100 Mbps</span>
+                  <span>WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
                   {selected.area === 'outdoor' ? <Wind className="h-4 w-4 text-brand" /> : <Snowflake className="h-4 w-4 text-brand" />}

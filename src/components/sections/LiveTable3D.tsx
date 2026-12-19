@@ -28,11 +28,11 @@ type CameraView = { target: THREE.Vector3; position: THREE.Vector3 };
 const BLUE = 0x1664fe;
 const NAVY = 0x0a0f1e;
 const AREA_VIEWS: Record<LiveTable3DProps['activeArea'], CameraView> = {
-  all: { target: new THREE.Vector3(0, 0, 0), position: new THREE.Vector3(15, 14, 19) },
-  main: { target: new THREE.Vector3(-4.2, 0, -0.7), position: new THREE.Vector3(-0.5, 8.3, 9.5) },
-  lesehan: { target: new THREE.Vector3(1.2, 0.35, -3.6), position: new THREE.Vector3(8.5, 7.5, 4.3) },
-  sofa: { target: new THREE.Vector3(1.15, 0, 1.3), position: new THREE.Vector3(9.5, 7, 8.7) },
-  outdoor: { target: new THREE.Vector3(7.5, 0, 0), position: new THREE.Vector3(13.7, 9, 12.2) },
+  all: { target: new THREE.Vector3(0, 0, 2), position: new THREE.Vector3(0, 18, 29) },
+  main: { target: new THREE.Vector3(-4, 0, -2), position: new THREE.Vector3(-1, 10, 13) },
+  lesehan: { target: new THREE.Vector3(4, 0.3, -4), position: new THREE.Vector3(6, 9, 8) },
+  sofa: { target: new THREE.Vector3(4, 0, 0), position: new THREE.Vector3(8, 9, 11) },
+  outdoor: { target: new THREE.Vector3(0, 0, 8), position: new THREE.Vector3(0, 12, 23) },
 };
 
 const STATUS_COLORS: Record<LiveTableStatus | 'selected', string> = {
@@ -41,25 +41,32 @@ const STATUS_COLORS: Record<LiveTableStatus | 'selected', string> = {
   reserved: '#eab308',
   selected: '#1664fe',
 };
+const TABLE_LABELS: Record<string, string> = {
+  ...Object.fromEntries(Array.from({ length: 4 }, (_, i) => [`main-${i + 1}`, `Meja 0${i + 1}`])),
+  ...Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`sofa-${i + 1}`, `Sofa L-${i + 1}`])),
+  ...Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`lesehan-${i + 1}`, `Lesehan ${i + 1}`])),
+  'outdoor-1': 'Semi 01', 'outdoor-2': 'Semi 02', 'outdoor-3': 'Depan 01', 'outdoor-4': 'Depan 02',
+  'outdoor-5': 'Trotoar 01', 'outdoor-6': 'Trotoar 02', 'outdoor-7': 'Trotoar 03',
+};
 
 const TABLE_LAYOUT: TablePlacement[] = [
-  ...[-4.2, -2.1, 0, 2.1].map((z, i) => ({ id: `main-${i + 1}`, area: 'main' as const, position: new THREE.Vector3(-4.7, 0, z) })),
-  ...[-4.4, -2.3, -0.2].map((z, i) => ({ id: `lesehan-${i + 1}`, area: 'lesehan' as const, position: new THREE.Vector3(1.35, 0.38, z) })),
-  ...[0, 2.1, 4.2].map((z, i) => ({ id: `sofa-${i + 1}`, area: 'sofa' as const, position: new THREE.Vector3(1.25, 0, z) })),
-  { id: 'outdoor-1', area: 'outdoor', position: new THREE.Vector3(5.45, 0, -3.55) },
-  { id: 'outdoor-2', area: 'outdoor', position: new THREE.Vector3(5.45, 0, -1.25) },
-  { id: 'outdoor-3', area: 'outdoor', position: new THREE.Vector3(6.9, 0, 1.6) },
-  { id: 'outdoor-4', area: 'outdoor', position: new THREE.Vector3(8.8, 0, 1.6) },
-  { id: 'outdoor-5', area: 'outdoor', position: new THREE.Vector3(9.7, 0, -2.7) },
-  { id: 'outdoor-6', area: 'outdoor', position: new THREE.Vector3(9.7, 0, -0.4) },
-  { id: 'outdoor-7', area: 'outdoor', position: new THREE.Vector3(9.7, 0, 2) },
+  ...[-5.2, -2.9, -0.6, 1.5].map((z, i) => ({ id: `main-${i + 1}`, area: 'main' as const, position: new THREE.Vector3(-4.4, 0, z) })),
+  ...[-5, -2.8, -0.6].map((z, i) => ({ id: `lesehan-${i + 1}`, area: 'lesehan' as const, position: new THREE.Vector3(4, 0.25, z) })),
+  ...[-0.2, 1.7, 3.6].map((z, i) => ({ id: `sofa-${i + 1}`, area: 'sofa' as const, position: new THREE.Vector3(3.3, 0, z) })),
+  { id: 'outdoor-1', area: 'outdoor', position: new THREE.Vector3(-2.6, 0, 4.9) },
+  { id: 'outdoor-2', area: 'outdoor', position: new THREE.Vector3(2.6, 0, 4.9) },
+  { id: 'outdoor-3', area: 'outdoor', position: new THREE.Vector3(-2.6, 0, 7.7) },
+  { id: 'outdoor-4', area: 'outdoor', position: new THREE.Vector3(2.6, 0, 7.7) },
+  { id: 'outdoor-5', area: 'outdoor', position: new THREE.Vector3(-4.7, 0, 11.3) },
+  { id: 'outdoor-6', area: 'outdoor', position: new THREE.Vector3(0, 0, 11.3) },
+  { id: 'outdoor-7', area: 'outdoor', position: new THREE.Vector3(4.7, 0, 11.3) },
 ];
 
 const guestKeys = new Set<string>();
 
 function box(
   parent: THREE.Object3D,
-  geometry: THREE.BoxGeometry,
+  geometry: THREE.BufferGeometry,
   material: THREE.Material,
   position: THREE.Vector3 | [number, number, number],
   scale?: [number, number, number],
@@ -85,7 +92,8 @@ function buildTable(
   scene.add(group);
 
   const tabletopSize = placement.area === 'sofa' ? [1.12, 0.1, 0.82] as const : [1.5, 0.12, 0.95] as const;
-  const tabletop = box(group, new THREE.BoxGeometry(...tabletopSize), materials.wood, [0, placement.area === 'lesehan' ? 0.45 : 0.82, 0]);
+  const finish = placement.area === 'main' || placement.area === 'sofa' ? materials.table : placement.area === 'outdoor' && Number(placement.id.split('-')[1]) >= 3 ? materials.darkTable : materials.wood;
+  const tabletop = box(group, new THREE.BoxGeometry(...tabletopSize), finish, [0, placement.area === 'lesehan' ? 0.45 : 0.82, 0]);
   tabletop.userData.tableId = placement.id;
   selectableMeshes.push(tabletop);
   for (const x of [-0.58, 0.58]) {
@@ -110,66 +118,76 @@ function buildTable(
       selectableMeshes.push(cushion);
     }
   } else if (placement.area === 'sofa') {
-    for (const z of [-0.78, 0.78]) {
-      box(group, new THREE.BoxGeometry(0.44, 0.07, 0.44), materials.chair, [0, 0.5, z]);
-      box(group, new THREE.BoxGeometry(0.42, 0.48, 0.07), materials.chair, [0, 0.25, z + (z < 0 ? -0.17 : 0.17)]);
+    for (const [x, z] of [[0, -0.78], [0, 0.78]]) {
+      box(group, new THREE.BoxGeometry(0.42, 0.07, 0.42), materials.chair, [x, 0.5, z]);
+      box(group, new THREE.BoxGeometry(0.4, 0.48, 0.07), materials.chair, [x, 0.25, z + (z < 0 ? -0.17 : 0.17)]);
     }
   } else {
-    for (const z of [-0.78, 0.78]) {
-      box(group, new THREE.BoxGeometry(0.44, 0.07, 0.44), materials.chair, [0, 0.5, z]);
-      box(group, new THREE.BoxGeometry(0.42, 0.48, 0.07), materials.chair, [0, 0.25, z + (z < 0 ? -0.17 : 0.17)]);
+    for (const [x, z] of [[-0.82, 0], [0.82, 0], [0, -0.72], [0, 0.72]]) {
+      box(group, new THREE.BoxGeometry(0.42, 0.07, 0.42), materials.chair, [x, 0.5, z]);
+      box(group, new THREE.BoxGeometry(0.4, 0.48, 0.07), materials.chair, [x + (x < 0 ? -0.17 : x > 0 ? 0.17 : 0), 0.25, z + (z < 0 ? -0.17 : z > 0 ? 0.17 : 0)]);
     }
   }
 }
 
 function makeRoom(scene: THREE.Scene, mats: Record<string, THREE.Material>) {
-  box(scene, new THREE.BoxGeometry(11.2, 0.22, 12.2), mats.floor, [-1.5, -0.12, 0]);
-  box(scene, new THREE.BoxGeometry(11.2, 3.5, 0.22), mats.navy, [-1.5, 1.62, -6]);
-  box(scene, new THREE.BoxGeometry(0.22, 3.5, 12.2), mats.navy, [-7.1, 1.62, 0]);
-  box(scene, new THREE.BoxGeometry(11.2, 0.06, 0.12), mats.trim, [-1.5, 0.04, -5.86]);
+  box(scene, new THREE.BoxGeometry(15, 0.22, 10.8), mats.floor, [0, -0.12, -3.2]);
+  // Open-front U-shaped cutaway room with a dark rear wall and narrow side walls.
+  box(scene, new THREE.BoxGeometry(15, 3.8, 0.2), mats.navy, [0, 1.78, -8.6]);
+  box(scene, new THREE.BoxGeometry(0.2, 3.8, 10.8), mats.navy, [-7.5, 1.78, -3.2]);
+  box(scene, new THREE.BoxGeometry(0.2, 3.8, 10.8), mats.navy, [7.5, 1.78, -3.2]);
+  box(scene, new THREE.BoxGeometry(0.72, 3.8, 0.72), mats.navy, [0, 1.78, -1.15]);
+  box(scene, new THREE.BoxGeometry(15, 0.06, 0.12), mats.trim, [0, 0.02, -8.45]);
 
-  // Raised lesehan platform, its low tables and cushions sit on this plinth.
-  box(scene, new THREE.BoxGeometry(3.2, 0.5, 6.5), mats.stage, [1.05, 0.12, -2.65]);
-  // Outdoor paving and wooden patio.
-  box(scene, new THREE.BoxGeometry(6.7, 0.18, 5), mats.paving, [7.35, -0.2, 0]);
-  box(scene, new THREE.BoxGeometry(3.5, 0.12, 3.4), mats.wood, [7.15, -0.04, 1.8]);
+  // Raised timber lesehan platform at the rear-right.
+  box(scene, new THREE.BoxGeometry(6.2, 0.3, 5.8), mats.stage, [4, 0.03, -4.1]);
+  box(scene, new THREE.BoxGeometry(6, 0.06, 5.6), mats.wood, [4, 0.21, -4.1]);
 
-  // Black framed sliding glass wall, with one animated door panel.
-  const frameX = 4.58;
-  for (const z of [-5.7, -3.6, -1.5, 0.6, 2.7, 4.9]) box(scene, new THREE.BoxGeometry(0.1, 2.9, 0.1), mats.frame, [frameX, 1.45, z]);
-  for (const y of [0.08, 2.82]) box(scene, new THREE.BoxGeometry(0.12, 0.1, 10.7), mats.frame, [frameX, y, -0.4]);
+  // Bright semi-outdoor tile, a thin timber threshold, and the front sidewalk.
+  box(scene, new THREE.BoxGeometry(15, 0.16, 4.1), mats.floor, [0, -0.18, 4.9]);
+  box(scene, new THREE.BoxGeometry(15, 0.16, 1.05), mats.wood, [0, -0.06, 7.45]);
+  box(scene, new THREE.BoxGeometry(16.5, 0.22, 5.6), mats.paving, [0, -0.12, 10.8]);
+  for (let x = -7.7; x <= 7.7; x += 1.4) box(scene, new THREE.BoxGeometry(1.05, 0.22, 0.42), Math.round((x + 8) / 1.4) % 2 ? mats.navy : mats.white, [x, -0.06, 13.55]);
+
+  // Glass wall spans the room opening; side return creates the glazed front-right corner.
+  const frameZ = 2.7;
+  for (const x of [-7.2, -4.8, -2.4, 4.8, 7.2]) box(scene, new THREE.BoxGeometry(0.08, 2.8, 0.08), mats.frame, [x, 1.35, frameZ]);
+  for (const y of [0.04, 2.68]) box(scene, new THREE.BoxGeometry(14.5, 0.08, 0.1), mats.frame, [0, y, frameZ]);
   const glassMaterial = mats.glass as THREE.MeshPhysicalMaterial;
-  for (const z of [-4.65, -2.55, -0.45, 1.65]) {
-    const panel = box(scene, new THREE.BoxGeometry(0.035, 2.6, 1.95), glassMaterial, [frameX, 1.45, z]);
+  for (const x of [-6, -3.6, -1.2, 4.8, 6]) {
+    const panel = box(scene, new THREE.BoxGeometry(2.28, 2.5, 0.035), glassMaterial, [x, 1.35, frameZ]);
     panel.castShadow = false;
   }
   const door = new THREE.Group();
-  door.position.set(frameX, 0, 3.75);
+  door.position.set(0, 0, frameZ);
   scene.add(door);
-  box(door, new THREE.BoxGeometry(0.1, 2.7, 1.85), mats.frame, [0, 1.4, 0]);
-  box(door, new THREE.BoxGeometry(0.035, 2.45, 1.58), glassMaterial, [0, 1.4, 0]);
-  box(door, new THREE.BoxGeometry(0.04, 0.28, 0.06), mats.handle, [-0.06, 1.35, -0.65]);
+  box(door, new THREE.BoxGeometry(2.25, 2.65, 0.09), mats.frame, [0, 1.35, 0]);
+  box(door, new THREE.BoxGeometry(2.05, 2.42, 0.035), glassMaterial, [0, 1.35, 0]);
+  box(door, new THREE.BoxGeometry(0.06, 0.3, 0.06), mats.handle, [0.88, 1.35, -0.06]);
+  box(scene, new THREE.BoxGeometry(0.08, 2.8, 0.08), mats.frame, [7.2, 1.35, 5.1]);
+  box(scene, new THREE.BoxGeometry(0.08, 2.8, 4.8), glassMaterial, [7.2, 1.35, 4.9]);
 
   // Three framed pictures on the rear wall.
-  for (const x of [-0.2, 1.25, 2.7]) {
-    box(scene, new THREE.BoxGeometry(1.05, 0.72, 0.08), mats.frame, [x, 2.2, -5.84]);
-    box(scene, new THREE.BoxGeometry(0.88, 0.55, 0.045), mats.art, [x, 2.2, -5.77]);
+  for (const x of [2.5, 4, 5.5]) {
+    box(scene, new THREE.BoxGeometry(0.95, 1.25, 0.08), mats.frame, [x, 2.45, -8.43]);
+    box(scene, new THREE.BoxGeometry(0.78, 1.08, 0.045), mats.white, [x, 2.45, -8.37]);
+    box(scene, new THREE.SphereGeometry(0.12, 10, 8), mats.art, [x, 2.55, -8.32]);
   }
 
-  // Electric-blue L sofa against the indoor right wall.
-  box(scene, new THREE.BoxGeometry(0.64, 0.48, 6.5), mats.blue, [3.35, 0.3, 1.35]);
-  box(scene, new THREE.BoxGeometry(1.9, 0.48, 0.65), mats.blue, [2.75, 0.3, 4.55]);
-  box(scene, new THREE.BoxGeometry(0.16, 0.85, 6.5), mats.blue, [3.55, 0.55, 1.35]);
-  box(scene, new THREE.BoxGeometry(1.8, 0.85, 0.16), mats.blue, [2.75, 0.55, 4.78]);
+  // Electric-blue L sofa along the indoor right side and forward edge.
+  box(scene, new THREE.BoxGeometry(0.8, 0.55, 6.2), mats.blue, [6.45, 0.32, 0.1]);
+  box(scene, new THREE.BoxGeometry(2.5, 0.55, 0.8), mats.blue, [5.6, 0.32, 3.15]);
+  box(scene, new THREE.BoxGeometry(0.18, 0.95, 6.2), mats.blue, [6.83, 0.66, 0.1]);
+  box(scene, new THREE.BoxGeometry(2.4, 0.95, 0.18), mats.blue, [5.6, 0.66, 3.52]);
 
   // Potted foliage in the semi-outdoor strip.
-  for (const [x, z] of [[5.6, -5.2], [5.7, 0.6], [8.4, -4.6], [10.5, 3.8]] as const) {
+  for (const [x, z] of [[-0.2, 4.6], [5.2, 4.6], [-6.6, 5.8], [6.6, 5.8]] as const) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), mats.pot);
-    pot.position.set(x, 0.2, z);
+    pot.position.set(x, 0.18, z);
     pot.castShadow = true;
     scene.add(pot);
     const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), mats.leaves);
-    leaves.position.set(x, 0.85, z);
+    leaves.position.set(x, 0.76, z);
     leaves.scale.set(0.9, 1.2, 0.9);
     leaves.castShadow = true;
     scene.add(leaves);
@@ -181,11 +199,14 @@ function makeRoom(scene: THREE.Scene, mats: Record<string, THREE.Material>) {
 function createMaterials() {
   return {
     floor: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.83 }),
+    white: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38 }),
     navy: new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.76 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x222b3c, roughness: 0.65 }),
     stage: new THREE.MeshStandardMaterial({ color: 0xd6dce7, roughness: 0.82 }),
     paving: new THREE.MeshStandardMaterial({ color: 0xcfd4dc, roughness: 0.9 }),
     wood: new THREE.MeshStandardMaterial({ color: 0x9b6840, roughness: 0.66 }),
+    table: new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.45 }),
+    darkTable: new THREE.MeshStandardMaterial({ color: 0x273449, roughness: 0.5 }),
     laptop: new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.25, roughness: 0.32 }),
     chair: new THREE.MeshStandardMaterial({ color: 0x242c3b, roughness: 0.6 }),
     blue: new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.45 }),
@@ -238,8 +259,8 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f8fafc');
-    scene.fog = new THREE.Fog('#f8fafc', 30, 62);
+    scene.background = new THREE.Color('#ffffff');
+    scene.fog = new THREE.Fog('#ffffff', 34, 70);
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.copy(AREA_VIEWS.all.position);
     camera.lookAt(AREA_VIEWS.all.target);
@@ -271,6 +292,8 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
 
     const hemisphere = new THREE.HemisphereLight(0xffffff, 0x738096, 2.1);
     scene.add(hemisphere);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambient);
     const sun = new THREE.DirectionalLight(0xffffff, 3.1);
     sun.position.set(-7, 14, 9);
     sun.castShadow = true;
@@ -354,7 +377,8 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
     };
     const onPointerUp = () => { dragging = false; };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(event.key.toLowerCase())) {
+      if (guest && event.key.toLowerCase() === 'e') doorDestination = doorDestination > 0.5 ? 0 : 1;
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift'].includes(event.key.toLowerCase())) {
         if (guest) event.preventDefault();
         guestKeys.add(event.key.toLowerCase());
       }
@@ -370,10 +394,11 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
 
     apiRef.current = {
       setNight: (isNight) => {
+        ambient.intensity = isNight ? 0.35 : 0.65;
         hemisphere.intensity = isNight ? 0.48 : 2.1;
         sun.intensity = isNight ? 0.65 : 3.1;
         fill.intensity = isNight ? 1.2 : 0.8;
-        scene.fog?.color.set(isNight ? '#d7deed' : '#f8fafc');
+        scene.fog?.color.set(isNight ? '#d7deed' : '#ffffff');
       },
       setDoor: (isOpen) => { doorDestination = isOpen ? 1 : 0; },
       setView: (view) => {
@@ -444,7 +469,8 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
           label.style.transform = `translate(-50%, -50%) scale(${placement.id === latest.selectedId ? 1.08 : 1})`;
           label.style.backgroundColor = STATUS_COLORS[status];
           label.style.borderColor = placement.id === latest.selectedId ? '#bfdbfe' : STATUS_COLORS[status];
-          label.textContent = placement.id.replace('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+          const statusText = status === 'selected' || status === 'available' ? 'Kosong' : status === 'occupied' ? 'Terisi' : 'Booked';
+          label.innerHTML = `<span style="display:block">${TABLE_LABELS[placement.id] ?? placement.id}</span><span style="display:block;font-size:8px;opacity:.9">${statusText}</span>`;
           label.disabled = !table;
         }
       }
@@ -455,7 +481,7 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
       frame = window.requestAnimationFrame(animate);
       try {
         doorProgress = THREE.MathUtils.damp(doorProgress, doorDestination, 4.5, 1 / 60);
-        door.position.z = THREE.MathUtils.lerp(3.75, 6.1, doorProgress);
+        door.position.x = THREE.MathUtils.lerp(0, 2.4, doorProgress);
         if (guest) {
           const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
           const right = new THREE.Vector3(-forward.z, 0, forward.x);
@@ -464,7 +490,8 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
           if (guestKeys.has('s') || guestKeys.has('arrowdown')) movement.sub(forward);
           if (guestKeys.has('d') || guestKeys.has('arrowright')) movement.add(right);
           if (guestKeys.has('a') || guestKeys.has('arrowleft')) movement.sub(right);
-          if (movement.lengthSq()) camera.position.add(movement.normalize().multiplyScalar(0.075));
+          if (movement.lengthSq()) camera.position.add(movement.normalize().multiplyScalar(guestKeys.has('shift') ? 0.13 : 0.075));
+          camera.position.y = 1.7 + (guestKeys.has(' ') ? 0.45 : 0);
           camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw) * 8, Math.sin(pitch) * 8, -Math.cos(yaw) * 8)));
         } else {
           camera.position.lerp(cameraTarget, 0.045);
@@ -546,19 +573,20 @@ export default function LiveTable3D({ tables, selectedId, onSelectTable, activeA
   return (
     <div className="relative h-[460px] w-full overflow-hidden bg-white sm:h-[520px]" ref={hostRef}>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap justify-end gap-1.5 p-2 sm:gap-2 sm:p-3">
-        <button type="button" onClick={toggleGuestMode} className={`pointer-events-auto rounded-lg px-2.5 py-2 text-[10px] font-bold shadow-md sm:px-3 sm:text-xs ${guestMode ? 'bg-brand text-white' : 'bg-white text-slate-800'}`}>{guestMode ? 'Keluar Mode Tamu' : 'Mode Tamu'}</button>
+        <button type="button" onClick={toggleGuestMode} className={`pointer-events-auto rounded-full px-2.5 py-2 text-[10px] font-bold shadow-md sm:px-3 sm:text-xs ${guestMode ? 'bg-brand text-white' : 'bg-brand text-white'}`}>{guestMode ? 'Keluar Mode Tamu' : 'Mode Tamu'}</button>
         <button type="button" onClick={() => { setGuestMode(false); apiRef.current?.entrance(); }} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">Pintu Masuk</button>
-        <button type="button" onClick={() => setDoorOpen((open) => !open)} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">{doorOpen ? 'Tutup Pintu' : 'Pintu Geser'}</button>
-        <button type="button" onClick={() => setNight((value) => !value)} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">{night ? 'Siang Terang' : 'Malam'}</button>
+        <button type="button" onClick={() => setNight((value) => !value)} className="pointer-events-auto rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold text-slate-800 shadow-md sm:px-3 sm:text-xs">{night ? 'Siang Terang' : 'Sore'}</button>
         <button type="button" onClick={() => { setGuestMode(false); setDoorOpen(false); setNight(false); apiRef.current?.reset(); }} className="pointer-events-auto rounded-lg bg-slate-900 px-2.5 py-2 text-[10px] font-bold text-white shadow-md sm:px-3 sm:text-xs">Reset 3D</button>
       </div>
       <div className="pointer-events-none absolute bottom-2 right-2 z-20 flex flex-col gap-1.5 sm:bottom-3 sm:right-3">
-        <button type="button" aria-label="Perbesar denah" onClick={() => apiRef.current?.zoom(0.88)} className="pointer-events-auto h-9 w-9 rounded-lg bg-white text-lg font-bold text-slate-800 shadow-md">+</button>
-        <button type="button" aria-label="Perkecil denah" onClick={() => apiRef.current?.zoom(1.12)} className="pointer-events-auto h-9 w-9 rounded-lg bg-white text-lg font-bold text-slate-800 shadow-md">−</button>
+        <button type="button" aria-label="Perbesar denah" onClick={() => apiRef.current?.zoom(0.88)} className="pointer-events-auto h-9 w-9 rounded-full bg-white text-lg font-bold text-slate-800 shadow-md">+</button>
+        <button type="button" aria-label="Perkecil denah" onClick={() => apiRef.current?.zoom(1.12)} className="pointer-events-auto h-9 w-9 rounded-full bg-white text-lg font-bold text-slate-800 shadow-md">−</button>
+      </div>
+      <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 sm:bottom-3">
+        <button type="button" onClick={() => setDoorOpen((open) => !open)} className="pointer-events-auto whitespace-nowrap rounded-full border border-emerald-400/40 bg-slate-900/90 px-4 py-2 text-[10px] font-bold text-white shadow-lg sm:text-xs"><span className="mr-2 text-emerald-300">[E]</span>Pintu Geser Semi-Outdoor Digidreams <span className="ml-2 text-emerald-300">[Aksi]</span></button>
       </div>
       <div className="pointer-events-none absolute bottom-2 left-2 z-20 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[10px] shadow-md sm:bottom-3 sm:left-3 sm:text-xs">
-        <div className="flex gap-3 font-semibold text-slate-700"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-green-600" />Kosong</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-red-600" />Terisi</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-yellow-500" />Booked</span></div>
-        <p className="mt-1 text-slate-500">{guestMode ? 'WASD jalan · drag untuk melihat' : 'Drag untuk memutar · klik pin untuk memilih'}</p>
+        <p className="text-slate-700">{guestMode ? 'W A S D Jalan · SPACE Lompat · SHIFT Lari · E Aksi / Duduk' : 'Drag untuk memutar · klik meja untuk memilih'}</p>
       </div>
       <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold text-slate-600 shadow sm:text-xs">DIGIDREAMS CAFE &amp; SPACE</div>
     </div>

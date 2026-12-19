@@ -257,9 +257,9 @@ export const MENU_ITEMS: MenuItem[] = [
     isHot: true,
     price: 8000,
     priceLabel: 'Rp 8.000',
-    description: 'Akses meja coworking 8 jam + WiFi 100 Mbps + colokan + free refill air mineral.',
+    description: 'Akses meja coworking 8 jam + WiFi 100+ Mbps + colokan + free refill air mineral.',
     imageUrl: '/images/spot-afternoon.jpg',
-    flavorTag: 'Hemat Rp 1.000/jam • WiFi 100 Mbps',
+    flavorTag: 'Hemat Rp 1.000/jam • WiFi 100+ Mbps',
     note: 'Khusus Pelajar',
   },
   {
@@ -348,7 +348,7 @@ export const BREW_ADDONS: BrewAddOn[] = [
     label: 'Bundle Coworking 8 Jam (Pelajar)',
     shortLabel: '+8J Pass',
     price: 8000,
-    tag: 'Termasuk akses WiFi 100 Mbps',
+    tag: 'Termasuk akses WiFi 100+ Mbps',
   },
 ];
 
