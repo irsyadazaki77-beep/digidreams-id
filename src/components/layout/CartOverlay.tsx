@@ -1,4 +1,13 @@
-import { ArrowUpRight, MessageCircle, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Check, MessageCircle, X } from 'lucide-react';
+import {
+  BREW_ADDONS,
+  BREW_ICE_LEVELS,
+  BREW_SIZES,
+  BREW_SUGAR_LEVELS,
+  BREW_TEMPS,
+  type BrewAddOn,
+} from '../../data/menu';
 import { formatRp, useCart } from '../../context/CartContext';
 
 export function CartOverlay() {
@@ -8,6 +17,7 @@ export function CartOverlay() {
     totalAmount,
     isCartOpen,
     variantPrompt,
+    drinkPrompt,
     toastMessage,
     orderNote,
     setOrderNote,
@@ -19,7 +29,68 @@ export function CartOverlay() {
     openCart,
     closeCart,
     closeVariantPrompt,
+    closeDrinkPrompt,
   } = useCart();
+
+  // Drink Customizer local state (Fore Coffee / Baymard standard)
+  const [sizeId, setSizeId] = useState<(typeof BREW_SIZES)[number]['id']>('regular');
+  const [tempId, setTempId] = useState<(typeof BREW_TEMPS)[number]['id']>('iced');
+  const [iceId, setIceId] = useState<(typeof BREW_ICE_LEVELS)[number]['id']>('normal-ice');
+  const [sugarId, setSugarId] = useState<(typeof BREW_SUGAR_LEVELS)[number]['id']>('normal-sugar');
+  const [addonIds, setAddonIds] = useState<BrewAddOn['id'][]>([]);
+
+  useEffect(() => {
+    if (drinkPrompt) {
+      setSizeId('regular');
+      setTempId('iced');
+      setIceId('normal-ice');
+      setSugarId('normal-sugar');
+      setAddonIds([]);
+    }
+  }, [drinkPrompt]);
+
+  const toggleAddon = (id: BrewAddOn['id']) => {
+    setAddonIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const availableAddons = useMemo(() => {
+    if (!drinkPrompt) return [];
+    return drinkPrompt.category === 'non-coffee'
+      ? BREW_ADDONS.filter((a) => a.id !== 'espresso')
+      : BREW_ADDONS;
+  }, [drinkPrompt]);
+
+  const customDrinkPrice = useMemo(() => {
+    if (!drinkPrompt) return 0;
+    const sizeDelta = BREW_SIZES.find((s) => s.id === sizeId)?.priceDelta ?? 0;
+    const addonsDelta = addonIds.reduce((sum, id) => {
+      const found = BREW_ADDONS.find((a) => a.id === id);
+      return sum + (found?.price ?? 0);
+    }, 0);
+    return drinkPrompt.price + sizeDelta + addonsDelta;
+  }, [drinkPrompt, sizeId, addonIds]);
+
+  const handleConfirmDrink = () => {
+    if (!drinkPrompt) return;
+    const sizeLabel = BREW_SIZES.find((s) => s.id === sizeId)?.label ?? 'Reguler';
+    const tempLabel = tempId === 'iced' ? 'Iced' : 'Hot';
+    const iceLabel = tempId === 'iced' ? BREW_ICE_LEVELS.find((i) => i.id === iceId)?.label : null;
+    const sugarLabel = BREW_SUGAR_LEVELS.find((sg) => sg.id === sugarId)?.label ?? 'Manis Normal';
+    const addonLabels = addonIds
+      .map((id) => BREW_ADDONS.find((a) => a.id === id)?.shortLabel)
+      .filter((x): x is string => Boolean(x));
+
+    const parts = [
+      sizeId === 'large' ? sizeLabel : null,
+      tempLabel,
+      iceLabel && iceId !== 'normal-ice' ? iceLabel : null,
+      sugarId !== 'normal-sugar' ? sugarLabel : null,
+      ...addonLabels,
+    ].filter((x): x is string => Boolean(x));
+
+    addItem(drinkPrompt.id, drinkPrompt.name, customDrinkPrice, parts.join(' · '));
+    closeDrinkPrompt();
+  };
 
   const isEmpty = items.length === 0;
 
@@ -86,7 +157,7 @@ export function CartOverlay() {
               </button>
             </div>
 
-            <div className="mt-4 max-h-[50vh] space-y-3 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[46vh] space-y-3 overflow-y-auto pr-1">
               {isEmpty ? (
                 <p className="py-8 text-center text-sm text-slate-500">
                   Keranjang masih kosong. Yuk pilih kopi atau paket meja dulu.
@@ -99,10 +170,10 @@ export function CartOverlay() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-slate-900">{item.name}</p>
-                      {item.variant && <p className="text-xs text-slate-500">{item.variant}</p>}
-                      <p className="tabular-nums mt-0.5 text-xs font-semibold text-brand">{formatRp(item.price)}</p>
+                      {item.variant && <p className="mt-0.5 text-xs leading-4 text-slate-500">{item.variant}</p>}
+                      <p className="tabular-nums mt-1 text-xs font-semibold text-brand">{formatRp(item.price)}</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <button
                         type="button"
                         onClick={() => decrement(item.key)}
@@ -132,14 +203,14 @@ export function CartOverlay() {
               {!isEmpty && (
                 <div className="mt-3">
                   <label htmlFor="cart-order-note" className="block text-[11px] font-semibold text-slate-700">
-                    Catatan Pesanan (Opsional)
+                    Catatan Tambahan (Opsional)
                   </label>
                   <input
                     id="cart-order-note"
                     type="text"
                     value={orderNote}
                     onChange={(e) => setOrderNote(e.target.value)}
-                    placeholder="Contoh: Iced / Hot, less sugar, es sedikit, atau jam datang"
+                    placeholder="Contoh: Atas nama Zaki, datang jam 19.00, atau catatan khusus"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-brand focus:outline-none"
                   />
                 </div>
@@ -173,6 +244,190 @@ export function CartOverlay() {
                   <span>Kirim Pesanan via WhatsApp</span>
                 </a>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Drink Customizer Modal (Fore Coffee / Blue Bottle / Baymard Standard) */}
+      {drinkPrompt && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drink-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeDrinkPrompt();
+          }}
+        >
+          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5 pb-4">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={drinkPrompt.imageUrl}
+                  alt={drinkPrompt.name}
+                  className="h-14 w-14 rounded-2xl object-cover ring-1 ring-slate-200"
+                />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand">Atur Minuman</p>
+                  <h3 id="drink-modal-title" className="font-display text-2xl font-extrabold uppercase leading-tight text-slate-900">
+                    {drinkPrompt.name}
+                  </h3>
+                  {drinkPrompt.flavorTag && (
+                    <p className="mt-0.5 text-[11px] text-slate-500">{drinkPrompt.flavorTag}</p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeDrinkPrompt}
+                aria-label="Tutup pengaturan minuman"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+              {/* Suhu */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Pilih Suhu</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {BREW_TEMPS.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTempId(t.id)}
+                      className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                        tempId === t.id
+                          ? 'border-brand bg-brand text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-brand'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Ukuran */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Ukuran Gelas</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {BREW_SIZES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSizeId(s.id)}
+                      className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                        sizeId === s.id
+                          ? 'border-obsidian bg-obsidian text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-brand'
+                      }`}
+                    >
+                      <span>{s.label}</span>
+                      <span className="tabular-nums opacity-80">
+                        {s.priceDelta > 0 ? `+${formatRp(s.priceDelta)}` : 'Standar'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Level Es (hanya jika Iced) */}
+              {tempId === 'iced' && (
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Takaran Es</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {BREW_ICE_LEVELS.map((ice) => (
+                      <button
+                        key={ice.id}
+                        type="button"
+                        onClick={() => setIceId(ice.id)}
+                        className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                          iceId === ice.id
+                            ? 'border-brand bg-brand-light text-brand'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                        }`}
+                      >
+                        {ice.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Level Gula */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Tingkat Manis</p>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {BREW_SUGAR_LEVELS.map((sg) => (
+                    <button
+                      key={sg.id}
+                      type="button"
+                      onClick={() => setSugarId(sg.id)}
+                      className={`rounded-xl border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                        sugarId === sg.id
+                          ? 'border-brand bg-brand-light text-brand'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                      }`}
+                    >
+                      {sg.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Add-ons Opsional */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Tambahan (Opsional)</p>
+                <div className="mt-2 space-y-2">
+                  {availableAddons.map((addon) => {
+                    const checked = addonIds.includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        onClick={() => toggleAddon(addon.id)}
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                          checked
+                            ? 'border-brand bg-brand-light/40'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`flex h-4 w-4 items-center justify-center rounded border ${
+                              checked ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white'
+                            }`}
+                          >
+                            {checked && <Check className="h-3 w-3" />}
+                          </span>
+                          <div>
+                            <p className="text-xs font-semibold text-slate-900">{addon.label}</p>
+                            <p className="text-[11px] text-slate-500">{addon.tag}</p>
+                          </div>
+                        </div>
+                        <span className="tabular-nums shrink-0 text-xs font-bold text-brand">
+                          +{formatRp(addon.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 bg-slate-50/70 p-4">
+              <button
+                type="button"
+                onClick={handleConfirmDrink}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-dark"
+              >
+                <span>Tambah ke Keranjang</span>
+                <span>·</span>
+                <span className="tabular-nums">{formatRp(customDrinkPrice)}</span>
+              </button>
             </div>
           </div>
         </div>

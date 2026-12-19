@@ -26,122 +26,23 @@ export function EcosystemSection() {
     <section id="layanan" className="bg-obsidian py-16 text-white sm:py-24">
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-volt">04 — Layanan Lain &amp; Member</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-volt">04 — Member &amp; Ekosistem</p>
           <h2 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] text-white sm:text-5xl">
-            Lebih Dari Sekadar Tempat Ngopi
+            Daftar Member Gratis, Diskon 10% Tiap Ngopi
           </h2>
           <p className="mt-3 text-sm leading-6 text-slate-300">
-            Butuh bikin website, persiapan tes CPNS, atau mau dapat diskon 10% tiap kali ngopi? Semua tersedia langsung di Digidreams.
+            Gabung komunitas {SITE_CONFIG.operational.digizensCount} Digizens tanpa biaya pendaftaran—nikmati diskon menu reguler, poin jam terbang, plus akses layanan mitra digital di lokasi.
           </p>
         </div>
 
-        {/* 2 Clean Hairline Service Cards */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <article className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-8">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-sky-400">
-                  <Code2 className="h-4 w-4" />
-                  Jasa Digital
-                </span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                  Mulai Rp 500rb
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white">
-                Jasa Bikin Website &amp; Aplikasi
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                Pembuatan website bisnis, aplikasi kasir/web dengan Next.js &amp; React, halaman promosi, hingga bimbingan skripsi IT bareng tim developer kami.
-              </p>
-            </div>
-            <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
-              <a
-                href={SITE_CONFIG.links.waWebConsult}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
-              >
-                <span>Konsultasi via WA</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={SITE_CONFIG.links.waWebEstimate}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
-              >
-                <span>Tanya Estimasi Biaya</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </article>
-
-          <article className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-8">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-volt">
-                  <Briefcase className="h-4 w-4" />
-                  Karier &amp; CPNS
-                </span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                  Kode: WISUDA10
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white">
-                LulusKerja.id — CPNS 2026 &amp; Cek CV
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                Latihan soal CAT SKD/SKB dengan tutor otomatis 24 jam, persiapan formasi CPNS 2026, serta pembuat &amp; cek CV otomatis format Harvard. Bonus 55 Diamond untuk cek CV ATS, paket latihan mulai Rp 9rb.
-              </p>
-            </div>
-            <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
-              <a
-                href={SITE_CONFIG.links.lulusKerjaHome}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-obsidian transition-colors hover:bg-cream"
-              >
-                <span>Coba di LulusKerja.id</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={SITE_CONFIG.links.lulusKerjaCvAts}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
-              >
-                <span>Bikin CV Otomatis</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </article>
-        </div>
-
-        {/* Offline Consult Bar */}
-        <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-slate-300">
-            Lagi nugas di kafe? Bisa ngobrol langsung secara offline bareng tim kami di lokasi.
-          </p>
-          <a
-            href={SITE_CONFIG.links.waOfflineConsult}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-volt hover:underline"
-          >
-            <span>Konsultasi via WA</span>
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-
-        {/* Member Gratis Digizens + Interactive 3D Virtual Card */}
-        <div className="mt-14 grid items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.04] p-7 sm:p-10 lg:grid-cols-12">
+        {/* PRIMARY FOCUS: Member Gratis Digizens + Interactive 3D Virtual Card (GoWork Member-First Hierarchy) */}
+        <div className="mt-10 grid items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.05] p-7 sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full bg-brand/20 px-3 py-1 text-xs font-semibold text-sky-300">
               Member Gratis · {SITE_CONFIG.operational.digizensCount} Digizens
             </span>
             <h3 className="font-display mt-4 text-3xl font-extrabold uppercase leading-tight text-white sm:text-4xl">
-              Satu Kartu Member, Diskon 10% Tiap Kunjungan
+              Satu Kartu Member, Banyak Keuntungan
             </h3>
             <ul className="mt-5 grid gap-3 text-sm text-slate-300 sm:grid-cols-2">
               {[
@@ -210,6 +111,109 @@ export function EcosystemSection() {
                 <span className="text-volt">DISKON 10%</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* SECONDARY: Compact Partner & Community Perks Strip (does not compete with core cafe/space identity) */}
+        <div className="mt-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            Layanan Mitra &amp; Komunitas Digidreams
+          </p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <article className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-sky-400">
+                    <Code2 className="h-3.5 w-3.5" />
+                    Jasa Digital
+                  </span>
+                  <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    Mulai Rp 500rb
+                  </span>
+                </div>
+                <h3 className="font-display mt-2.5 text-2xl font-extrabold uppercase leading-tight text-white">
+                  Jasa Bikin Website &amp; Aplikasi
+                </h3>
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Pembuatan website bisnis, aplikasi kasir/web dengan Next.js &amp; React, halaman promosi, hingga bimbingan skripsi IT bareng tim developer kami.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4">
+                <a
+                  href={SITE_CONFIG.links.waWebConsult}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                >
+                  <span>Konsultasi via WA</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={SITE_CONFIG.links.waWebEstimate}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+                >
+                  <span>Tanya Estimasi Biaya</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </article>
+
+            <article className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-volt">
+                    <Briefcase className="h-3.5 w-3.5" />
+                    Karier &amp; CPNS
+                  </span>
+                  <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    Kode: WISUDA10
+                  </span>
+                </div>
+                <h3 className="font-display mt-2.5 text-2xl font-extrabold uppercase leading-tight text-white">
+                  LulusKerja.id — CPNS 2026 &amp; Cek CV
+                </h3>
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Latihan soal CAT SKD/SKB dengan tutor otomatis 24 jam, persiapan CPNS 2026, serta cek CV format Harvard. Bonus 55 Diamond untuk cek CV ATS, paket mulai Rp 9rb.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4">
+                <a
+                  href={SITE_CONFIG.links.lulusKerjaHome}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-obsidian transition-colors hover:bg-cream"
+                >
+                  <span>Coba LulusKerja.id</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={SITE_CONFIG.links.lulusKerjaCvAts}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+                >
+                  <span>Bikin CV Otomatis</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-3.5 sm:flex-row sm:items-center">
+            <p className="text-xs text-slate-300 sm:text-sm">
+              Lagi nugas di kafe? Bisa ngobrol langsung secara offline bareng tim kami di lokasi.
+            </p>
+            <a
+              href={SITE_CONFIG.links.waOfflineConsult}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-volt hover:underline sm:text-sm"
+            >
+              <span>Konsultasi via WA</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
         </div>
       </div>

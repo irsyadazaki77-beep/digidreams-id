@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Car,
@@ -45,6 +46,8 @@ const WHY_DIGIDREAMS = [
     description:
       'Paket pelajar mulai Rp 8.000, WiFi fiber 100+ Mbps stabil, dan aman buat maraton deadline sampai 02:00 subuh.',
     highlights: ['Mulai Rp 8.000', 'WiFi 100+ Mbps', 'Buka s/d 02:00'],
+    ctaLabel: 'Lihat Paket Pelajar (Rp 8rb)',
+    action: { targetId: 'menu', menuTab: 'coworking' as const },
   },
   {
     code: '02 / KERJA',
@@ -53,6 +56,8 @@ const WHY_DIGIDREAMS = [
     description:
       'Ruangan indoor Full AC tenang, kursi ergonomis, serta stopkontak pribadi di tiap meja biar kerja makin fokus.',
     highlights: ['Indoor Full AC', 'Kursi Ergonomis', 'Colokan Pribadi'],
+    ctaLabel: 'Pilih Meja Indoor AC',
+    action: { targetId: 'meja', menuTab: null },
   },
   {
     code: '03 / KOMUNITAS',
@@ -61,12 +66,22 @@ const WHY_DIGIDREAMS = [
     description:
       'Pilihan area lesehan, sofa L, sampai outdoor smoking luas—lengkap dengan board game gratis dan kopi enak.',
     highlights: ['Area Lesehan', 'Outdoor Luas', 'Board Game Gratis'],
+    ctaLabel: 'Lihat Kombo Hemat',
+    action: { targetId: 'menu', menuTab: 'combos' as const },
   },
 ] as const;
 
 export function SpaceSection() {
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const visiblePhotos = showAllPhotos ? PHOTOS : PHOTOS.slice(0, 4);
+
+  const handleSegmentJump = (targetId: string, menuTab: 'combos' | 'coworking' | null) => {
+    if (menuTab) {
+      window.dispatchEvent(new CustomEvent('digidreams:switch-menu-tab', { detail: menuTab }));
+    }
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <section id="ruang" className="bg-white py-16 sm:py-24">
@@ -148,7 +163,7 @@ export function SpaceSection() {
           </div>
         </div>
 
-        {/* Opsi A: Kenapa Harus Pilih Digidreams? — 3 Activity Cards */}
+        {/* Opsi A: Kenapa Harus Pilih Digidreams? — Interactive Segment Shortcut Cards (WeWork / GoWork Standard) */}
         <div className="mt-16">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">
@@ -160,34 +175,45 @@ export function SpaceSection() {
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {WHY_DIGIDREAMS.map(({ code, icon: Icon, title, description, highlights }) => (
+            {WHY_DIGIDREAMS.map(({ code, icon: Icon, title, description, highlights, ctaLabel, action }) => (
               <article
                 key={code}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-brand/50 hover:shadow-md"
+                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-slate-50/60 p-6 transition-all hover:border-brand/40 hover:bg-white hover:shadow-md sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-light text-brand">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-light text-brand">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="text-[11px] font-bold tracking-[0.08em] text-slate-400">{code}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                      {code}
+                    </span>
                   </div>
-
-                  <h4 className="font-display mt-5 text-2xl font-extrabold uppercase tracking-tight text-slate-900">
+                  <h4 className="font-display mt-5 text-2xl font-extrabold uppercase text-slate-900">
                     {title}
                   </h4>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                  <p className="mt-2.5 text-sm leading-6 text-slate-600">{description}</p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4">
-                  {highlights.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                <div className="mt-6 space-y-4 border-t border-slate-200/80 pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {highlights.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSegmentJump(action.targetId, action.menuTab)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand transition-colors hover:text-brand-dark"
+                  >
+                    <span>{ctaLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </article>
             ))}

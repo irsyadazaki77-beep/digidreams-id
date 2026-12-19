@@ -17,12 +17,22 @@ export interface VariantPromptItem {
   variants: string[];
 }
 
+export interface DrinkPromptItem {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl: string;
+  flavorTag?: string;
+  category: 'coffee' | 'non-coffee';
+}
+
 interface CartContextValue {
   items: CartEntry[];
   totalQty: number;
   totalAmount: number;
   isCartOpen: boolean;
   variantPrompt: VariantPromptItem | null;
+  drinkPrompt: DrinkPromptItem | null;
   toastMessage: string | null;
   orderNote: string;
   setOrderNote: (note: string) => void;
@@ -36,6 +46,8 @@ interface CartContextValue {
   closeCart: () => void;
   openVariantPrompt: (item: VariantPromptItem) => void;
   closeVariantPrompt: () => void;
+  openDrinkPrompt: (item: DrinkPromptItem) => void;
+  closeDrinkPrompt: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -48,6 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartEntry[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [variantPrompt, setVariantPrompt] = useState<VariantPromptItem | null>(null);
+  const [drinkPrompt, setDrinkPrompt] = useState<DrinkPromptItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [orderNote, setOrderNote] = useState('');
   const [badgePopKey, setBadgePopKey] = useState(0);
@@ -59,18 +72,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
   }, []);
 
-  const addItem = useCallback((id: string, name: string, price: number, variant?: string) => {
-    const key = variant ? `${id}__${variant}` : id;
-    setItems((prev) => {
-      const existing = prev.find((item) => item.key === key);
-      if (existing) {
-        return prev.map((item) => (item.key === key ? { ...item, qty: item.qty + 1 } : item));
-      }
-      return [...prev, { key, id, name, variant, price, qty: 1 }];
-    });
-    setBadgePopKey((k) => k + 1);
-    showToast(`${name}${variant ? ` (${variant})` : ''} masuk keranjang`);
-  }, [showToast]);
+  const addItem = useCallback(
+    (id: string, name: string, price: number, variant?: string) => {
+      const key = variant ? `${id}__${variant}` : id;
+      setItems((prev) => {
+        const existing = prev.find((item) => item.key === key);
+        if (existing) {
+          return prev.map((item) => (item.key === key ? { ...item, qty: item.qty + 1 } : item));
+        }
+        return [...prev, { key, id, name, variant, price, qty: 1 }];
+      });
+      setBadgePopKey((k) => k + 1);
+      showToast(`${name} ditambahkan ke keranjang`);
+    },
+    [showToast],
+  );
 
   const increment = useCallback((key: string) => {
     setItems((prev) => prev.map((item) => (item.key === key ? { ...item, qty: item.qty + 1 } : item)));
@@ -94,12 +110,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalAmount = useMemo(() => items.reduce((sum, item) => sum + item.price * item.qty, 0), [items]);
 
   const waCheckoutUrl = useMemo(() => {
-    if (items.length === 0) return `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}`;
-    const lines = items.map(
-      (i) => `- ${i.name}${i.variant ? ` (${i.variant})` : ''} x${i.qty} = ${formatRp(i.price * i.qty)}`,
-    );
-    const msg = `Halo Digidreams! Saya mau pesan menu:\n${lines.join('\n')}\n\nTotal estimasi: ${formatRp(totalAmount)}\nTerima kasih!`;
-    return `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    const trimmedNote = orderNote.trim();
+    const lines = [
+      'Halo Digidreams! Saya mau pesan menu berikut (dine-in / takeaway):',
+      '',
+      ...items.map(
+        (item) => `- ${item.name}${item.variant ? ` (${item.variant})` : ''} x${item.qty} = ${formatRp(item.price * item.qty)}`,
+      ),
+      '',
+      `Total pesanan: ${formatRp(totalAmount)}`,
+      ...(trimmedNote ? [`Catatan: ${trimmedNote}`] : []),
+      'Mohon konfirmasi ya, terima kasih!',
+    ];
+    return `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   }, [items, totalAmount, orderNote]);
 
   const value = useMemo<CartContextValue>(
@@ -109,6 +132,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       totalAmount,
       isCartOpen,
       variantPrompt,
+      drinkPrompt,
       toastMessage,
       orderNote,
       setOrderNote,
@@ -122,6 +146,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeCart: () => setIsCartOpen(false),
       openVariantPrompt: (item) => setVariantPrompt(item),
       closeVariantPrompt: () => setVariantPrompt(null),
+      openDrinkPrompt: (item) => setDrinkPrompt(item),
+      closeDrinkPrompt: () => setDrinkPrompt(null),
     }),
     [
       items,
@@ -129,9 +155,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       totalAmount,
       isCartOpen,
       variantPrompt,
+      drinkPrompt,
       toastMessage,
       orderNote,
-      setOrderNote,
       badgePopKey,
       waCheckoutUrl,
       addItem,
