@@ -103,7 +103,7 @@ export function SpaceSection() {
 
   return (
     <section id="ruang" className="digidreams-canvas canvas-glow-blue-tl py-11 sm:py-14">
-      <ArchBackdrop numeral="02" stamp="-7.6817° S · 110.8351° E // SUKOHARJO" stampHref={SITE_CONFIG.contact.mapsUrl} />
+      <ArchBackdrop numeral="02" stamp="-7.6817° S · 110.8351° E // SUKOHARJO" stampHref={SITE_CONFIG.contact.mapsUrl} topo="tr" />
       <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">

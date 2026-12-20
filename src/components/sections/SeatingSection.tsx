@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useMemo, useState } from 're
 import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi, Wind } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { ArchBackdrop } from '../ui/ArchBackdrop';
+import { StickmanPeek } from '../ui/StickmanPoses';
 
 const LiveTable3D = lazy(() => import('./LiveTable3D'));
 
@@ -201,7 +202,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
 
   return (
     <section id="meja" className="blueprint-cream border-t border-obsidian/8 py-11 sm:py-14">
-      <ArchBackdrop numeral="03" stamp="CAD FLOORPLAN · 17 TABLES / 72 SEATS" />
+      <ArchBackdrop numeral="03" stamp="DENAH 4 ZONA · 17 MEJA / 72 KURSI" topo="bl" />
       <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -404,7 +405,8 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
           )}
 
           <aside className="lg:col-span-4">
-            <div className="panel-clean sticky top-24 rounded-2xl bg-white p-5 sm:p-6">
+            <div className="panel-clean relative sticky top-24 mt-6 rounded-2xl bg-white p-5 sm:p-6 lg:mt-0">
+              <StickmanPeek className="pointer-events-none absolute -top-9 right-5 h-11 w-24 select-none" />
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">
                   {selected.areaName}

@@ -113,17 +113,23 @@ export function HeroSection() {
                 <img
                   src="/images/spot-night.jpg"
                   alt="Suasana malam Digidreams"
-                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                  loading="eager"
+                  decoding="async"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 bg-obsidian/40 object-cover shadow-xs"
                 />
                 <img
                   src="/images/spot-coffee.jpg"
                   alt="Coffee bar Digidreams"
-                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                  loading="eager"
+                  decoding="async"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 bg-obsidian/40 object-cover shadow-xs"
                 />
                 <img
                   src="/images/spot-community.jpg"
                   alt="Area duduk komunitas Digidreams"
-                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                  loading="eager"
+                  decoding="async"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 bg-obsidian/40 object-cover shadow-xs"
                 />
               </div>
               <div className="text-left leading-snug">

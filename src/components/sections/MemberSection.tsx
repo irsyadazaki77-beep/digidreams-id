@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { StickmanVip } from '../ui/StickmanPoses';
 
 export function MemberSection() {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
@@ -23,9 +24,10 @@ export function MemberSection() {
   };
 
   return (
-    <section id="member" className="obsidian-grid py-11 text-white sm:py-14">
+    <section id="member" className="obsidian-grid arch-ruler-dark relative py-11 text-white sm:py-14">
       <div className="mx-auto max-w-[1160px] px-5">
-        <div data-reveal="" className="max-w-2xl">
+        <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-2xl">
           <span className="inline-flex items-center rounded-full border border-volt/35 bg-volt/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
             04 — Member Digizens
           </span>
@@ -35,6 +37,14 @@ export function MemberSection() {
           <p className="mt-2.5 text-sm leading-6 text-slate-300">
             Gabung komunitas {SITE_CONFIG.operational.digizensCount} Digizens tanpa biaya pendaftaran—nikmati diskon menu reguler, kumpulkan poin jam terbang, dan raih peluang gratis meja kerja 1 bulan.
           </p>
+          </div>
+          <div className="hidden items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-2 backdrop-blur-xs md:inline-flex">
+            <StickmanVip className="h-16 w-16 shrink-0" />
+            <div className="text-left">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-volt">VIP Pass Gratis</p>
+              <p className="text-xs text-slate-300">Kumpulkan poin tiap ngopi!</p>
+            </div>
+          </div>
         </div>
 
         {/* Dedicated Membership Card + Interactive 3D Virtual Pass */}

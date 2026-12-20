@@ -8,10 +8,10 @@ export interface OperationalBannerConfig {
 export const SITE_CONFIG = {
   brand: {
     name: 'Digidreams',
-    fullName: 'Digidreams Cafe and Space',
+    fullName: 'Digidreams Cafe & Space',
     subTag: 'SPACE & ROASTERY',
     domain: 'https://digidreams.id',
-    copyright: '© 2026 Digidreams Cafe and Space. All Rights Reserved.',
+    copyright: '© 2026 Digidreams Cafe & Space. All Rights Reserved.',
   },
   operational: {
     hours: '09:00 – 02:00 WIB',

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { StickmanWave } from '../ui/StickmanPoses';
 
 const GMAPS_EMBED_URL = `https://maps.google.com/maps?q=Digidreams+Cafe+and+Space+Sukoharjo&ll=${SITE_CONFIG.contact.coordinates.lat},${SITE_CONFIG.contact.coordinates.lng}&z=16&output=embed`;
 
@@ -14,8 +15,12 @@ export function ClosingSection() {
   };
 
   return (
-    <section id="lokasi" className="hero-blue-grid py-11 text-white sm:py-14">
-      <div className="mx-auto max-w-[1160px] px-5">
+    <section id="lokasi" className="hero-blue-grid arch-ruler-dark relative overflow-hidden py-11 text-white sm:py-14">
+      <svg viewBox="0 0 480 260" className="pointer-events-none absolute -right-12 -top-8 hidden h-64 w-[480px] opacity-[0.12] lg:block" aria-hidden="true">
+        <path d="M20 20 C120 45, 180 120, 310 132 C390 138, 440 185, 470 240" fill="none" stroke="#FFFFFF" strokeWidth="1.5" />
+        <path d="M90 0 C190 36, 235 95, 355 106 C420 112, 455 148, 480 190" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="5 6" />
+      </svg>
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div className="grid items-center gap-7 lg:grid-cols-12">
           <div data-reveal="" className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
@@ -37,7 +42,16 @@ export function ClosingSection() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            {/* Mailchimp-style Stickman Wave High-Five Moment */}
+            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-obsidian/20 px-3.5 py-2 backdrop-blur-xs">
+              <StickmanWave className="h-14 w-14 shrink-0" />
+              <div className="text-left leading-snug">
+                <p className="text-xs font-bold text-volt">Ditunggu di depan Menara Wijaya!</p>
+                <p className="text-[11px] text-white/85">Parkir 100% gratis · Langsung masuk &amp; pilih meja</p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <a
                 href={SITE_CONFIG.contact.mapsUrl}
                 target="_blank"

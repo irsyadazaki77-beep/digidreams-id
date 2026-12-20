@@ -4,6 +4,7 @@ import { COMBO_DEALS, MENU_ITEMS, type ComboDeal, type MenuItem } from '../../da
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { formatRp, useCart } from '../../context/CartContext';
 import { ArchBackdrop } from '../ui/ArchBackdrop';
+import { StickmanBarista, StickmanConfused } from '../ui/StickmanPoses';
 
 type MenuMode = 'items' | 'combos' | 'coworking';
 type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
@@ -12,7 +13,7 @@ type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
 const COMBO_DUAL_IMAGES: Record<string, [string, string]> = {
   'kombo-favorit': ['/images/menu/butterscotch-legit.webp', '/images/menu/mix-platter.webp'],
   'kombo-kenyang': ['/images/menu/nasi-ayam-katsu.webp', '/images/menu/salted-caramel.webp'],
-  'kombo-begadang': ['/images/spot-glow.jpg', '/images/menu/kopi-susu-aren.jpg'],
+  'kombo-begadang': ['/images/spot-glow.jpg', '/images/menu/kopi-susu-aren.webp'],
 };
 
 const SUB_FILTERS: { id: SubFilter; label: string }[] = [
@@ -114,7 +115,7 @@ export function MenuSection() {
 
   return (
     <section id="menu" className="digidreams-canvas canvas-glow-blue-tr py-11 sm:py-14">
-      <ArchBackdrop numeral="01" stamp="BREW SPEC · 09:00–02:00 WIB" crosshairs={false} />
+      <ArchBackdrop numeral="01" stamp="BREW SPEC · 09:00–02:00 WIB" crosshairs={false} doodle="coffee-ring" />
       <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div data-reveal="" className="grid gap-5 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-5">
@@ -222,7 +223,8 @@ export function MenuSection() {
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
-                type="search"
+                type="text"
+                inputMode="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari kopi, matcha, katsu..."
@@ -243,8 +245,9 @@ export function MenuSection() {
           </div>
 
           {filteredItems.length === 0 && (
-            <div className="mt-5 rounded-2xl border border-obsidian/10 bg-white px-5 py-8 text-center">
-              <p className="text-sm font-semibold text-obsidian">Menu "{searchQuery}" tidak ditemukan di kategori ini.</p>
+            <div className="mt-5 flex flex-col items-center rounded-2xl border border-obsidian/10 bg-white px-5 py-8 text-center">
+              <StickmanConfused className="h-20 w-20" />
+              <p className="mt-2 text-sm font-semibold text-obsidian">Menu "{searchQuery}" tidak ditemukan di kategori ini.</p>
               <button
                 type="button"
                 onClick={() => {
@@ -276,6 +279,7 @@ export function MenuSection() {
                         loading="eager"
                         decoding="async"
                         className="coffee-card-img h-full w-full object-cover"
+                      onError={(e) => { e.currentTarget.src = '/images/spot-coffee.jpg'; }}
                       />
                       {/* Subtle contrast edge for bright-background drinks like Peach Splash */}
                       <div
@@ -358,9 +362,12 @@ export function MenuSection() {
                 className="card-clean group flex flex-col justify-between rounded-2xl bg-obsidian p-5 text-white"
               >
                 <div>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/30 text-volt">
-                    <Coffee className="h-5 w-5" />
-                  </span>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/30 text-volt">
+                      <Coffee className="h-5 w-5" />
+                    </span>
+                    <StickmanBarista className="-mr-1 -mt-1 h-14 w-14 shrink-0" />
+                  </div>
                   <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
                     Katalog Lengkap
                   </p>

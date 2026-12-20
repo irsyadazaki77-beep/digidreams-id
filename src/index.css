@@ -454,3 +454,46 @@ input:focus-visible,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Subtle thin scrollbar inside rounded modals */
+.modal-sheet-in .overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(10, 15, 30, 0.18) transparent;
+}
+
+/* Architectural drafting-board scale ruler along color-break transitions */
+.arch-ruler-dark::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 8px;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 8px);
+  background-size: 100% 8px, 100% 4px;
+  background-repeat: no-repeat;
+  background-position: top left, top left;
+}
+
+/* Stickman secondary pose micro-animations */
+@keyframes stickmanBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes stickmanWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  55% { transform: rotate(5deg); }
+}
+.stickman-bob {
+  animation: stickmanBob 3.4s ease-in-out infinite;
+}
+.stickman-wave-arm {
+  transform-origin: 54px 64px;
+  animation: stickmanWave 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stickman-bob, .stickman-wave-arm { animation: none !important; }
+}

@@ -175,7 +175,7 @@ export function ReviewsAndFaqSection() {
 
       {/* 07 — Panduan Kunjungan Cepat + Ringkasan 5 Info Utama */}
       <section id="faq" className="digidreams-canvas canvas-glow-volt-bl border-t border-obsidian/8 py-11 sm:py-14">
-        <ArchBackdrop numeral="07" stamp="GUIDE · BUKA SETIAP HARI" />
+        <ArchBackdrop numeral="07" stamp="GUIDE · BUKA SETIAP HARI" doodle="wifi-plug" />
         <div className="relative z-10 mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
