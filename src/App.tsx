@@ -7,7 +7,8 @@ import { MenuSection } from './components/sections/MenuSection';
 import { PartnerStrip } from './components/sections/PartnerStrip';
 import { SpaceSection } from './components/sections/SpaceSection';
 import { SeatingSection } from './components/sections/SeatingSection';
-import { EcosystemSection } from './components/sections/EcosystemSection';
+import { MemberSection } from './components/sections/MemberSection';
+import { ServicesSection } from './components/sections/ServicesSection';
 import { ReviewsAndFaqSection } from './components/sections/ReviewsAndFaqSection';
 import { ClosingSection } from './components/sections/ClosingSection';
 
@@ -21,7 +22,8 @@ export default function App() {
         <PartnerStrip />
         <SpaceSection />
         <SeatingSection />
-        <EcosystemSection />
+        <MemberSection />
+        <ServicesSection />
         <ReviewsAndFaqSection />
         <ClosingSection />
       </main>

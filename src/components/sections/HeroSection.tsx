@@ -4,8 +4,8 @@ import { SITE_CONFIG } from '../../data/siteConfig';
 
 export function HeroSection() {
   const [isSipping, setIsSipping] = useState(false);
-  const [eyeOffset, setEyeOffset] = useState({ dx: 0, dy: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const eyesRef = useRef<SVGGElement | null>(null);
   const sipTimeout = useRef<number | null>(null);
 
   const triggerSip = useCallback(() => {
@@ -25,41 +25,44 @@ export function HeroSection() {
     };
   }, [triggerSip]);
 
+  // Zero-rerender eye tracking via direct SVG transform, skipped when hero is scrolled out of view
   useEffect(() => {
+    let rafId = 0;
     const onMouseMove = (e: MouseEvent) => {
-      const el = svgRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const dx = Math.max(-2.2, Math.min(2.2, (e.clientX - (rect.left + rect.width * 0.35)) / 140));
-      const dy = Math.max(-1.6, Math.min(1.6, (e.clientY - (rect.top + rect.height * 0.42)) / 140));
-      setEyeOffset({ dx, dy });
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const svgEl = svgRef.current;
+        const eyesEl = eyesRef.current;
+        if (!svgEl || !eyesEl) return;
+        const rect = svgEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight) return;
+        const dx = Math.max(-2.2, Math.min(2.2, (e.clientX - (rect.left + rect.width * 0.35)) / 140));
+        const dy = Math.max(-1.6, Math.min(1.6, (e.clientY - (rect.top + rect.height * 0.42)) / 140));
+        eyesEl.setAttribute('transform', `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`);
+      });
     };
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
     <>
       <section
         id="top"
-        className="hero-blue-grid relative overflow-hidden pb-20 pt-24 text-white sm:pb-24 sm:pt-28 lg:pb-24 lg:pt-28"
+        className="hero-blue-grid relative overflow-hidden pb-16 pt-22 text-white sm:pb-20 sm:pt-24"
       >
-        <div className="pointer-events-none absolute left-5 top-28 hidden -rotate-3 rounded-xl border border-white/30 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/95 backdrop-blur-sm 2xl:block">
-          Buka Tiap Hari s/d 02:00
-        </div>
-        <div className="pointer-events-none absolute right-6 top-28 hidden rotate-3 rounded-xl border border-white/30 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/95 backdrop-blur-sm 2xl:block">
-          Depan Menara Wijaya
-        </div>
-
-        <div className="relative z-10 mx-auto grid max-w-[1160px] items-center gap-8 px-5 lg:grid-cols-12 lg:gap-8">
+        <div className="relative z-10 mx-auto grid max-w-[1160px] items-center gap-7 px-5 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/90">
               <span className="h-2 w-2 rounded-full bg-volt" />
               Sukoharjo · Buka Setiap Hari {SITE_CONFIG.operational.hours} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
             </p>
 
-            <h1 className="font-display mt-3.5 text-[54px] font-extrabold uppercase leading-[0.9] text-white sm:text-[66px] lg:text-[74px]">
+            <h1 className="font-display mt-3 text-[52px] font-extrabold uppercase leading-[0.9] text-white sm:text-[64px] lg:text-[72px]">
               NGOPI.<br />
               NUGAS.<br />
               <span className="whitespace-nowrap">
@@ -67,21 +70,21 @@ export function HeroSection() {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-md text-base leading-7 text-white/90 sm:text-[17px]">
+            <p className="mt-4 max-w-md text-base leading-7 text-white/90 sm:text-[17px]">
               Kafe sekaligus ruang kerja nyaman di depan Menara Wijaya Sukoharjo. WiFi fiber {SITE_CONFIG.operational.wifiSpeed}, 17 meja bercolokan, parkir 100% gratis, dan kopi enak teman lembur.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#menu"
-                className="inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-obsidian/20 transition-all hover:-translate-y-0.5 hover:bg-cream"
+                className="inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-obsidian shadow-lg shadow-obsidian/20 transition-all hover:-translate-y-0.5 hover:bg-cream"
               >
                 <Coffee className="h-4 w-4 text-brand" />
                 <span>Lihat Menu</span>
               </a>
               <a
                 href="#meja"
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <Armchair className="h-4 w-4" />
                 <span>Cek 17 Meja</span>
@@ -90,9 +93,9 @@ export function HeroSection() {
           </div>
 
           <div className="lg:col-span-6 lg:pl-4">
-            <div className="relative mx-auto max-w-[500px]">
+            <div className="relative mx-auto max-w-[490px]">
               {/* Yellow Starburst Sticker */}
-              <div className="pointer-events-none absolute -right-3 top-10 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-12 sm:h-28 sm:w-28">
+              <div className="pointer-events-none absolute -right-3 top-9 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full drop-shadow-md" aria-hidden="true">
                   <polygon
                     fill="#FACC15"
@@ -117,23 +120,23 @@ export function HeroSection() {
                   }
                 }}
                 aria-label="Klik untuk melihat maskot Stickman menyeruput kopi"
-                className="mascot-card relative cursor-pointer rounded-[28px] border border-white/80 bg-cream p-5 pb-10 shadow-[0_28px_60px_-20px_rgba(10,15,30,0.45)] sm:p-7 sm:pb-11"
+                className="mascot-card relative cursor-pointer rounded-[28px] border border-white/80 bg-cream p-5 pb-9 shadow-[0_24px_54px_-20px_rgba(10,15,30,0.42)] sm:p-6 sm:pb-10"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-obsidian/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian shadow-xs">
                     <span className="h-2 w-2 rounded-full bg-rose-500" />
                     Sukoharjo Space — 17 Meja
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-600">
                     {isSipping ? 'Sruput es kopi dulu...' : 'Klik buat sruput kopi'}
                   </span>
                 </div>
 
-                <div className="mt-3 flex items-center justify-center">
+                <div className="mt-2.5 flex items-center justify-center">
                   <svg
                     ref={svgRef}
                     viewBox="0 0 340 245"
-                    className={`stickman-svg h-auto w-full max-w-[350px] select-none ${isSipping ? 'is-sipping' : ''}`}
+                    className={`stickman-svg h-auto w-full max-w-[340px] select-none ${isSipping ? 'is-sipping' : ''}`}
                     aria-hidden="true"
                   >
                     <line x1="34" y1="224" x2="306" y2="224" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
@@ -167,8 +170,10 @@ export function HeroSection() {
                       <path d="M90 90 C105 83 125 82 141 87 C142 91 140 94 136 94 C122 90 105 91 93 96 C90 96 89 93 90 90 Z" fill="#1664FE" stroke="#0F172A" strokeWidth="3" />
                       <circle cx="114" cy="60" r="6" fill="#1664FE" stroke="#0F172A" strokeWidth="3" />
                       <g className="stick-eyes">
-                        <circle cx={113 + eyeOffset.dx} cy={99 + eyeOffset.dy} r="2.7" fill="#0F172A" />
-                        <circle cx={127 + eyeOffset.dx} cy={99 + eyeOffset.dy} r="2.7" fill="#0F172A" />
+                        <g ref={eyesRef}>
+                          <circle cx="113" cy="99" r="2.7" fill="#0F172A" />
+                          <circle cx="127" cy="99" r="2.7" fill="#0F172A" />
+                        </g>
                       </g>
                       <path d="M113 108 Q121 114 128 107" fill="none" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
                     </g>
@@ -217,8 +222,8 @@ export function HeroSection() {
 
       {/* Diagonal Color-Coded Dark Marquee Ribbon */}
       <div className="ticker-outer" aria-label="Keunggulan Utama Digidreams">
-        <div className="ticker-wrap border-y border-white/15 bg-obsidian py-3.5 sm:py-4">
-          <div className="marquee-track items-center text-[15px] font-extrabold uppercase tracking-[0.06em] sm:text-lg">
+        <div className="ticker-wrap border-y border-white/15 bg-obsidian py-3 sm:py-3.5">
+          <div className="marquee-track items-center text-[14px] font-extrabold uppercase tracking-[0.06em] sm:text-base">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-6 px-3" aria-hidden={dup === 1}>
                 <span className="text-white">WIFI 100+ MBPS</span>

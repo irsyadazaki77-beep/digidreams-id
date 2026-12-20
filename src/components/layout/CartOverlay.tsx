@@ -10,6 +10,9 @@ import {
 } from '../../data/menu';
 import { formatRp, useCart } from '../../context/CartContext';
 
+const ACTIVE_PILL = 'border-brand bg-brand text-white shadow-xs';
+const INACTIVE_PILL = 'border-slate-200 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian';
+
 export function CartOverlay() {
   const {
     items,
@@ -38,6 +41,28 @@ export function CartOverlay() {
   const [iceId, setIceId] = useState<(typeof BREW_ICE_LEVELS)[number]['id']>('normal-ice');
   const [sugarId, setSugarId] = useState<(typeof BREW_SUGAR_LEVELS)[number]['id']>('normal-sugar');
   const [addonIds, setAddonIds] = useState<BrewAddOn['id'][]>([]);
+
+  const hasOpenModal = isCartOpen || Boolean(drinkPrompt) || Boolean(variantPrompt);
+
+  // Lock background scroll & support Escape key to close any open modal
+  useEffect(() => {
+    if (!hasOpenModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (drinkPrompt) closeDrinkPrompt();
+      else if (variantPrompt) closeVariantPrompt();
+      else if (isCartOpen) closeCart();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [hasOpenModal, drinkPrompt, variantPrompt, isCartOpen, closeDrinkPrompt, closeVariantPrompt, closeCart]);
 
   useEffect(() => {
     if (drinkPrompt) {
@@ -72,7 +97,7 @@ export function CartOverlay() {
 
   const handleConfirmDrink = () => {
     if (!drinkPrompt) return;
-    const sizeLabel = BREW_SIZES.find((s) => s.id === sizeId)?.label ?? 'Reguler';
+    const sizeLabel = sizeId === 'large' ? 'Large' : 'Reguler';
     const tempLabel = tempId === 'iced' ? 'Iced' : 'Hot';
     const iceLabel = tempId === 'iced' ? BREW_ICE_LEVELS.find((i) => i.id === iceId)?.label : null;
     const sugarLabel = BREW_SUGAR_LEVELS.find((sg) => sg.id === sugarId)?.label ?? 'Manis Normal';
@@ -81,10 +106,10 @@ export function CartOverlay() {
       .filter((x): x is string => Boolean(x));
 
     const parts = [
-      sizeId === 'large' ? sizeLabel : null,
       tempLabel,
-      iceLabel && iceId !== 'normal-ice' ? iceLabel : null,
-      sugarId !== 'normal-sugar' ? sugarLabel : null,
+      sizeLabel,
+      iceLabel,
+      sugarLabel,
       ...addonLabels,
     ].filter((x): x is string => Boolean(x));
 
@@ -144,7 +169,7 @@ export function CartOverlay() {
         >
           <div className="w-full max-w-lg rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 id="cart-modal-title" className="font-display text-2xl font-extrabold uppercase text-slate-900">
+              <h3 id="cart-modal-title" className="font-display text-2xl font-extrabold uppercase text-obsidian">
                 Keranjang Pesanan
               </h3>
               <button
@@ -157,7 +182,7 @@ export function CartOverlay() {
               </button>
             </div>
 
-            <div className="mt-4 max-h-[46vh] space-y-3 overflow-y-auto pr-1">
+            <div className="modal-scroll mt-4 max-h-[46vh] space-y-3 overflow-y-auto pr-1">
               {isEmpty ? (
                 <p className="py-8 text-center text-sm text-slate-500">
                   Keranjang masih kosong. Yuk pilih kopi atau paket meja dulu.
@@ -169,7 +194,7 @@ export function CartOverlay() {
                     className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">{item.name}</p>
+                      <p className="truncate text-sm font-bold text-obsidian">{item.name}</p>
                       {item.variant && <p className="mt-0.5 text-xs leading-4 text-slate-500">{item.variant}</p>}
                       <p className="tabular-nums mt-1 text-xs font-semibold text-brand">{formatRp(item.price)}</p>
                     </div>
@@ -198,7 +223,7 @@ export function CartOverlay() {
             <div className="mt-5 border-t border-slate-200 pt-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-slate-600">Total Pesanan</span>
-                <span className="tabular-nums text-lg font-extrabold text-slate-900">{formatRp(totalAmount)}</span>
+                <span className="tabular-nums text-lg font-extrabold text-obsidian">{formatRp(totalAmount)}</span>
               </div>
               {!isEmpty && (
                 <div className="mt-3">
@@ -210,7 +235,7 @@ export function CartOverlay() {
                     type="text"
                     value={orderNote}
                     onChange={(e) => setOrderNote(e.target.value)}
-                    placeholder="Contoh: Atas nama Zaki, datang jam 19.00, atau catatan khusus"
+                    placeholder="Contoh: Atas nama Budi, datang jam 19.00, atau catatan khusus"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-brand focus:outline-none"
                   />
                 </div>
@@ -249,7 +274,7 @@ export function CartOverlay() {
         </div>
       )}
 
-      {/* Drink Customizer Modal (Fore Coffee / Blue Bottle / Baymard Standard) */}
+      {/* Drink Customizer Modal — Unified Active State System */}
       {drinkPrompt && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
@@ -260,7 +285,7 @@ export function CartOverlay() {
             if (e.target === e.currentTarget) closeDrinkPrompt();
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+          <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5 pb-4">
               <div className="flex items-center gap-3.5">
                 <img
@@ -270,7 +295,7 @@ export function CartOverlay() {
                 />
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand">Atur Minuman</p>
-                  <h3 id="drink-modal-title" className="font-display text-2xl font-extrabold uppercase leading-tight text-slate-900">
+                  <h3 id="drink-modal-title" className="font-display text-2xl font-extrabold uppercase leading-tight text-obsidian">
                     {drinkPrompt.name}
                   </h3>
                   {drinkPrompt.flavorTag && (
@@ -288,7 +313,7 @@ export function CartOverlay() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div className="modal-scroll flex-1 space-y-4 overflow-y-auto p-5">
               {/* Suhu */}
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Pilih Suhu</p>
@@ -299,9 +324,7 @@ export function CartOverlay() {
                       type="button"
                       onClick={() => setTempId(t.id)}
                       className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
-                        tempId === t.id
-                          ? 'border-brand bg-brand text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-brand'
+                        tempId === t.id ? ACTIVE_PILL : INACTIVE_PILL
                       }`}
                     >
                       {t.label}
@@ -320,13 +343,11 @@ export function CartOverlay() {
                       type="button"
                       onClick={() => setSizeId(s.id)}
                       className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
-                        sizeId === s.id
-                          ? 'border-obsidian bg-obsidian text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-brand'
+                        sizeId === s.id ? ACTIVE_PILL : INACTIVE_PILL
                       }`}
                     >
                       <span>{s.label}</span>
-                      <span className="tabular-nums opacity-80">
+                      <span className="tabular-nums opacity-85">
                         {s.priceDelta > 0 ? `+${formatRp(s.priceDelta)}` : 'Standar'}
                       </span>
                     </button>
@@ -345,9 +366,7 @@ export function CartOverlay() {
                         type="button"
                         onClick={() => setIceId(ice.id)}
                         className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
-                          iceId === ice.id
-                            ? 'border-brand bg-brand-light text-brand'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                          iceId === ice.id ? ACTIVE_PILL : INACTIVE_PILL
                         }`}
                       >
                         {ice.label}
@@ -367,9 +386,7 @@ export function CartOverlay() {
                       type="button"
                       onClick={() => setSugarId(sg.id)}
                       className={`rounded-xl border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
-                        sugarId === sg.id
-                          ? 'border-brand bg-brand-light text-brand'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                        sugarId === sg.id ? ACTIVE_PILL : INACTIVE_PILL
                       }`}
                     >
                       {sg.label}
@@ -391,20 +408,20 @@ export function CartOverlay() {
                         onClick={() => toggleAddon(addon.id)}
                         className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                           checked
-                            ? 'border-brand bg-brand-light/40'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
+                            ? 'border-brand bg-brand-light/50'
+                            : 'border-slate-200 bg-white hover:border-brand/40'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <span
-                            className={`flex h-4 w-4 items-center justify-center rounded border ${
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                               checked ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white'
                             }`}
                           >
                             {checked && <Check className="h-3 w-3" />}
                           </span>
                           <div>
-                            <p className="text-xs font-semibold text-slate-900">{addon.label}</p>
+                            <p className="text-xs font-semibold text-obsidian">{addon.label}</p>
                             <p className="text-[11px] text-slate-500">{addon.tag}</p>
                           </div>
                         </div>
@@ -418,7 +435,7 @@ export function CartOverlay() {
               </div>
             </div>
 
-            <div className="border-t border-slate-100 bg-slate-50/70 p-4">
+            <div className="border-t border-slate-100 bg-cream/60 p-4">
               <button
                 type="button"
                 onClick={handleConfirmDrink}
@@ -448,7 +465,7 @@ export function CartOverlay() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">Pilih Varian</p>
-                <h3 id="variant-modal-title" className="font-display mt-1 text-2xl font-extrabold uppercase text-slate-900">
+                <h3 id="variant-modal-title" className="font-display mt-1 text-2xl font-extrabold uppercase text-obsidian">
                   {variantPrompt.name}
                 </h3>
               </div>
@@ -470,7 +487,7 @@ export function CartOverlay() {
                     addItem(variantPrompt.id, variantPrompt.name, variantPrompt.price, variant);
                     closeVariantPrompt();
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-colors hover:border-brand hover:bg-brand-light/40"
+                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-obsidian transition-colors hover:border-brand hover:bg-brand-light/40"
                 >
                   <span>{variant}</span>
                   <span className="tabular-nums text-xs font-bold text-brand">{formatRp(variantPrompt.price)}</span>

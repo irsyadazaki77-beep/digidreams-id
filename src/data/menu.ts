@@ -257,7 +257,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isHot: true,
     price: 8000,
     priceLabel: 'Rp 8.000',
-    description: 'Akses meja coworking 8 jam + WiFi 100+ Mbps + colokan + free refill air mineral.',
+    description: 'Akses meja kerja 8 jam + WiFi 100+ Mbps + colokan + free refill air mineral.',
     imageUrl: '/images/spot-afternoon.jpg',
     flavorTag: 'Cuma Rp 1.000/jam • WiFi 100+ Mbps',
     note: 'Khusus Pelajar',
@@ -268,9 +268,9 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'coworking',
     price: 15000,
     priceLabel: 'Rp 15.000',
-    description: 'Akses workspace 6 jam penuh lengkap dengan stopkontak pribadi & free water refill.',
+    description: 'Akses meja kerja 6 jam penuh lengkap dengan stopkontak pribadi & free water refill.',
     imageUrl: '/images/spot-night.jpg',
-    flavorTag: 'Cocok Deep Work & Meeting',
+    flavorTag: 'Cocok Fokus Kerja & Meeting',
   },
   {
     id: 'paket-seharian',
@@ -278,8 +278,8 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'coworking',
     price: 45000,
     priceLabel: 'Rp 45.000',
-    description: 'Akses seharian penuh (09:00 – 02:00 WIB) untuk deep work & tim kecil.',
-    imageUrl: '/images/spot-camping.jpg',
+    description: 'Akses seharian penuh (09:00 – 02:00 WIB) untuk kerja fokus & diskusi tim kecil.',
+    imageUrl: '/images/spot-community.jpg',
     flavorTag: 'Akses 17 Jam Penuh',
   },
 ];
@@ -345,10 +345,10 @@ export const BREW_ADDONS: BrewAddOn[] = [
   },
   {
     id: 'coworking-pass',
-    label: 'Bundle Coworking 8 Jam (Pelajar)',
+    label: 'Bundle Meja Kerja 8 Jam (Pelajar)',
     shortLabel: '+8J Pass',
     price: 8000,
-    tag: 'Termasuk akses WiFi 100+ Mbps',
+    tag: 'Opsional · Beli kopi saja sudah bisa duduk & pakai WiFi',
   },
 ];
 

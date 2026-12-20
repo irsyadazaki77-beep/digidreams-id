@@ -1,137 +1,181 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, Menu, ShoppingBag, X } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { useCart } from '../../context/CartContext';
 
 const NAV_LINKS = [
-  { label: 'Menu', href: '#menu' },
-  { label: 'Ruang & Fasilitas', href: '#ruang' },
-  { label: '17 Meja', href: '#meja' },
-  { label: 'Layanan & Member', href: '#layanan' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Lokasi', href: '#lokasi' },
+  { id: 'menu', label: 'Menu', href: '#menu' },
+  { id: 'ruang', label: 'Ruang', href: '#ruang' },
+  { id: 'meja', label: '17 Meja', href: '#meja' },
+  { id: 'member', label: 'Member', href: '#member' },
+  { id: 'layanan', label: 'Layanan', href: '#layanan' },
+  { id: 'lokasi', label: 'Lokasi', href: '#lokasi' },
 ] as const;
 
 export function Navbar() {
   const { totalQty, badgePopKey, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>('');
 
   useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
+      const top = doc.scrollTop;
       const denom = doc.scrollHeight - doc.clientHeight;
-      if (denom <= 0) return;
-      setScrollPct(Math.min(100, Math.max(0, (doc.scrollTop / denom) * 100)));
+      setScrolled(top > 12);
+      if (denom > 0) {
+        setScrollPct(Math.min(100, Math.max(0, (top / denom) * 100)));
+      }
+
+      // Lightweight scrollspy for active section indicator
+      const offset = top + 120;
+      let current = '';
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= offset) {
+          current = item.id;
+        }
+      }
+      setActiveId(current);
     };
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className="fixed left-0 top-0 z-[60] h-[3px] bg-volt transition-[width] duration-75 ease-linear"
-        style={{ width: `${scrollPct}%` }}
-      />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b border-obsidian/10 bg-white/95 backdrop-blur-md transition-shadow ${
+        scrolled ? 'shadow-sm' : ''
+      }`}
+    >
+      <nav
+        aria-label="Navigasi Utama"
+        className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-4 px-5"
+      >
+        <a href="#top" className="flex shrink-0 items-center" aria-label="Beranda Digidreams">
+          <img
+            src="/images/logo-light.png"
+            alt="Digidreams Cafe & Space"
+            width={136}
+            height={32}
+            loading="eager"
+            decoding="sync"
+            className="block h-7 w-auto shrink-0 sm:h-8"
+          />
+        </a>
 
-      <header className="pointer-events-none fixed left-0 right-0 top-3 z-50 px-3 sm:px-5">
-        <nav
-          aria-label="Navigasi Utama"
-          className="pointer-events-auto mx-auto flex max-w-[1160px] items-center justify-between gap-3 rounded-full border border-obsidian/15 bg-white/95 px-4 py-2.5 shadow-[0_14px_32px_-12px_rgba(10,15,30,0.24)] backdrop-blur-md sm:px-6"
-        >
-          <a href="#top" className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Digidreams">
-            <img src="/images/logo-light.png" alt="Digidreams Cafe & Space" className="h-7 w-auto sm:h-8" />
-          </a>
-
-          <div className="hidden items-center gap-7 text-sm font-medium text-slate-700 lg:flex">
-            {NAV_LINKS.map((item) => (
-              <a key={item.href} href={item.href} className="transition-colors hover:text-brand">
+        <div className="hidden items-center gap-1 lg:flex">
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-brand-light font-semibold text-brand'
+                    : 'font-medium text-slate-600 hover:bg-cream hover:text-obsidian'
+                }`}
+              >
                 {item.label}
               </a>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <a
-              href={SITE_CONFIG.links.registerMember}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:text-brand sm:inline-flex"
-            >
-              Member
-            </a>
-            <a
-              href="#menu"
-              className="hidden items-center gap-1.5 rounded-full border border-obsidian/20 bg-cream px-4 py-2 text-sm font-semibold text-obsidian transition-colors hover:border-obsidian hover:bg-obsidian hover:text-white sm:inline-flex"
-            >
-              <span>Pesan Menu</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </a>
-            <button
-              type="button"
-              onClick={openCart}
-              aria-label="Buka keranjang pesanan"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-obsidian/15 bg-cream text-obsidian transition-colors hover:border-brand hover:bg-brand-light hover:text-brand"
-            >
-              <ShoppingBag className="h-4 w-4" />
+        <div className="flex items-center gap-2.5">
+          <a
+            href={SITE_CONFIG.links.liveTables}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark sm:inline-flex"
+          >
+            <span className="h-2 w-2 rounded-full bg-volt" />
+            <span>Cek Live Meja</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={totalQty > 0 ? `Buka keranjang (${totalQty} item)` : 'Buka keranjang pesanan'}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-obsidian/12 bg-cream text-obsidian transition-colors hover:border-brand hover:bg-brand-light hover:text-brand"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {totalQty > 0 && (
               <span
                 key={badgePopKey}
-                className={`tabular-nums absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold ${
-                  totalQty > 0 ? 'bg-volt text-obsidian ring-2 ring-obsidian' : 'bg-obsidian text-white'
-                } ${badgePopKey > 0 ? 'cart-pop' : ''}`}
+                className={`tabular-nums absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-volt px-1 text-[11px] font-bold text-obsidian ring-2 ring-white ${
+                  badgePopKey > 0 ? 'cart-pop' : ''
+                }`}
               >
                 {totalQty}
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Toggle menu navigasi"
-              aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-obsidian/15 bg-cream text-obsidian lg:hidden"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </nav>
+            )}
+          </button>
 
-        {mobileOpen && (
-          <div className="pointer-events-auto mx-auto mt-2 max-w-[1160px] rounded-2xl border-2 border-obsidian bg-white p-4 shadow-[6px_6px_0_#0A0F1E] lg:hidden">
-            <div className="grid gap-1 text-sm font-medium text-slate-700">
-              {NAV_LINKS.map((item) => (
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle menu navigasi"
+            aria-expanded={mobileOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-obsidian/12 bg-cream text-obsidian lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Subtle scroll progress bar tucked along the bottom border of the sticky header */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] bg-brand transition-[width] duration-75 ease-linear"
+        style={{ width: `${scrollPct}%` }}
+      />
+
+      {mobileOpen && (
+        <div className="border-t border-obsidian/10 bg-white px-5 pb-5 pt-3 shadow-lg lg:hidden">
+          <div className="grid gap-1 text-sm font-medium text-slate-700">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl px-3.5 py-2.5 hover:bg-cream hover:text-brand"
+                  className={`rounded-xl px-3.5 py-2.5 transition-colors ${
+                    isActive ? 'bg-brand-light font-semibold text-brand' : 'hover:bg-cream hover:text-obsidian'
+                  }`}
                 >
                   {item.label}
                 </a>
-              ))}
-            </div>
-            <div className="mt-3 flex gap-2 border-t border-slate-200 pt-3">
-              <a
-                href={SITE_CONFIG.links.registerMember}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 rounded-full border border-obsidian/20 bg-cream py-2 text-center text-xs font-semibold text-obsidian"
-              >
-                Daftar Member
-              </a>
-              <a
-                href={SITE_CONFIG.links.waGeneral}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 rounded-full bg-brand py-2 text-center text-xs font-semibold text-white"
-              >
-                Chat WhatsApp
-              </a>
-            </div>
+              );
+            })}
           </div>
-        )}
-      </header>
-    </>
+          <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+            <a
+              href={SITE_CONFIG.links.liveTables}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 rounded-full bg-brand py-2.5 text-center text-xs font-semibold text-white"
+            >
+              Cek Live Meja ↗
+            </a>
+            <a
+              href={SITE_CONFIG.links.waGeneral}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 rounded-full border border-obsidian/15 bg-cream py-2.5 text-center text-xs font-semibold text-obsidian"
+            >
+              Chat WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
