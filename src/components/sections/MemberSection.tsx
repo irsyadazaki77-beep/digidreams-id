@@ -25,7 +25,7 @@ export function MemberSection() {
   return (
     <section id="member" className="obsidian-grid py-11 text-white sm:py-14">
       <div className="mx-auto max-w-[1160px] px-5">
-        <div className="max-w-2xl">
+        <div data-reveal="" className="max-w-2xl">
           <span className="inline-flex items-center rounded-full border border-volt/35 bg-volt/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
             04 — Member Digizens
           </span>
@@ -38,7 +38,7 @@ export function MemberSection() {
         </div>
 
         {/* Dedicated Membership Card + Interactive 3D Virtual Pass */}
-        <div className="mt-7 grid items-center gap-8 rounded-3xl border border-white/15 bg-white/[0.05] p-6 backdrop-blur-xs sm:p-8 lg:grid-cols-12">
+        <div data-reveal="" data-delay="1" className="mt-7 grid items-center gap-8 rounded-3xl border border-white/15 bg-white/[0.05] p-6 backdrop-blur-xs sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-brand/25 px-3 py-1 text-xs font-semibold text-sky-200">
               Member Gratis · {SITE_CONFIG.operational.digizensCount} Digizens
@@ -64,7 +64,7 @@ export function MemberSection() {
                 href={SITE_CONFIG.links.registerMember}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 text-sm font-bold text-obsidian shadow-md transition-transform hover:-translate-y-0.5"
+                className="btn-press inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 text-sm font-bold text-obsidian shadow-md transition-transform hover:-translate-y-0.5"
               >
                 <span>Daftar Member Gratis</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function MemberSection() {
               onMouseMove={handleCardMove}
               onMouseLeave={handleCardLeave}
               style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
-              className="digizen-card rounded-2xl border border-white/25 bg-gradient-to-br from-[#1664FE] via-[#1049BC] to-[#0B1736] p-6 text-white shadow-2xl"
+              className="digizen-card digizen-shimmer rounded-2xl border border-white/25 bg-gradient-to-br from-[#1664FE] via-[#1049BC] to-[#0B1736] p-6 text-white shadow-2xl"
             >
               <div
                 aria-hidden="true"

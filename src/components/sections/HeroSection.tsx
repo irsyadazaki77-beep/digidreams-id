@@ -77,14 +77,14 @@ export function HeroSection() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#menu"
-                className="inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-obsidian shadow-lg shadow-obsidian/20 transition-all hover:-translate-y-0.5 hover:bg-cream"
+                className="btn-press inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-obsidian shadow-lg shadow-obsidian/20 transition-all hover:-translate-y-0.5 hover:bg-cream"
               >
                 <Coffee className="h-4 w-4 text-brand" />
                 <span>Lihat Menu</span>
               </a>
               <a
                 href="#meja"
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
+                className="btn-press inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <Armchair className="h-4 w-4" />
                 <span>Cek 17 Meja</span>
@@ -95,7 +95,7 @@ export function HeroSection() {
           <div className="lg:col-span-6 lg:pl-4">
             <div className="relative mx-auto max-w-[490px]">
               {/* Yellow Starburst Sticker */}
-              <div className="pointer-events-none absolute -right-3 top-9 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
+              <div className="sticker-float pointer-events-none absolute -right-3 top-9 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full drop-shadow-md" aria-hidden="true">
                   <polygon
                     fill="#FACC15"

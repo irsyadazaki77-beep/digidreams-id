@@ -12,8 +12,11 @@ import { MemberSection } from './components/sections/MemberSection';
 import { ServicesSection } from './components/sections/ServicesSection';
 import { ReviewsAndFaqSection } from './components/sections/ReviewsAndFaqSection';
 import { ClosingSection } from './components/sections/ClosingSection';
+import { useScrollReveal } from './hooks/useScrollReveal';
 
 export default function App() {
+  useScrollReveal();
+
   return (
     <CartProvider>
       <Navbar />

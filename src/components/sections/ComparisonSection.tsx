@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Minus, Sparkles, X } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 
 type CompareMode = 'all' | 'cafe' | 'kost';
 
@@ -75,7 +76,7 @@ function StatusIcon({ status }: { status: 'ok' | 'warn' | 'bad' }) {
 }
 
 export function ComparisonSection() {
-  const [mode, setMode] = useState<CompareMode>('all');
+  const [mode, setMode] = useState<CompareMode>(() => (typeof window !== 'undefined' && window.innerWidth < 640 ? 'cafe' : 'all'));
 
   const showCafe = mode === 'all' || mode === 'cafe';
   const showKost = mode === 'all' || mode === 'kost';
@@ -87,9 +88,10 @@ export function ComparisonSection() {
   };
 
   return (
-    <section id="perbandingan" className="border-t border-obsidian/10 bg-sand py-11 sm:py-14">
-      <div className="mx-auto max-w-[1160px] px-5">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <section id="perbandingan" className="digidreams-canvas canvas-glow-volt-bl border-t border-obsidian/8 py-11 sm:py-14">
+      <ArchBackdrop stamp="BENCHMARK · DIGIDREAMS VS KAFE VS KOST" />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
               Kenapa Digidreams?
@@ -134,7 +136,12 @@ export function ComparisonSection() {
         </div>
 
         {/* Clean Responsive Comparison Table Shell */}
-        <div className="panel-clean mt-6 overflow-hidden rounded-3xl bg-white">
+        <div data-reveal="" data-delay="1" className="panel-clean mt-6 overflow-hidden rounded-3xl bg-white">
+          {mode === 'all' && (
+            <p className="border-b border-obsidian/8 bg-cream/40 px-4 py-1.5 text-right text-[11px] font-semibold text-slate-500 sm:hidden">
+              Geser tabel ke kanan →
+            </p>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] border-collapse text-left">
               <thead>

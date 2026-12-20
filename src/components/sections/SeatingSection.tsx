@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
 import { ArrowUpRight, Box, LayoutGrid, MessageCircle, Plug, Snowflake, Users, Wifi, Wind } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 
 const LiveTable3D = lazy(() => import('./LiveTable3D'));
 
@@ -199,9 +200,10 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
   const activeBadge = hasLiveStatus ? STATUS_BADGE[selected.status] : STATIC_BADGE;
 
   return (
-    <section id="meja" className="blueprint-cream border-t border-obsidian/10 py-11 sm:py-14">
-      <div className="mx-auto max-w-[1160px] px-5">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <section id="meja" className="blueprint-cream border-t border-obsidian/8 py-11 sm:py-14">
+      <ArchBackdrop numeral="03" stamp="CAD FLOORPLAN · 17 TABLES / 72 SEATS" />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
               03 — Denah 4 Zona · 17 Meja
@@ -226,14 +228,14 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" aria-label="Filter area meja">
+          <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label="Filter area meja">
             {AREAS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 aria-pressed={area === item.id}
                 onClick={() => handleAreaChange(item.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`btn-press shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                   area === item.id
                     ? 'border-obsidian bg-obsidian text-white shadow-xs'
                     : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'

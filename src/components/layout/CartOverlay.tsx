@@ -159,7 +159,7 @@ export function CartOverlay() {
       {/* Cart Drawer Modal */}
       {isCartOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="modal-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cart-modal-title"
@@ -167,7 +167,7 @@ export function CartOverlay() {
             if (e.target === e.currentTarget) closeCart();
           }}
         >
-          <div className="w-full max-w-lg rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+          <div className="modal-sheet-in w-full max-w-lg rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 id="cart-modal-title" className="font-display text-2xl font-extrabold uppercase text-obsidian">
                 Keranjang Pesanan
@@ -277,7 +277,7 @@ export function CartOverlay() {
       {/* Drink Customizer Modal — Unified Active State System */}
       {drinkPrompt && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="modal-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="drink-modal-title"
@@ -285,7 +285,7 @@ export function CartOverlay() {
             if (e.target === e.currentTarget) closeDrinkPrompt();
           }}
         >
-          <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+          <div className="modal-sheet-in flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5 pb-4">
               <div className="flex items-center gap-3.5">
                 <img
@@ -453,7 +453,7 @@ export function CartOverlay() {
       {/* Variant Picker Modal */}
       {variantPrompt && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="modal-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-obsidian/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="variant-modal-title"
@@ -461,7 +461,7 @@ export function CartOverlay() {
             if (e.target === e.currentTarget) closeVariantPrompt();
           }}
         >
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+          <div className="modal-sheet-in w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">Pilih Varian</p>

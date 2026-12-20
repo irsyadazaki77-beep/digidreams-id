@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 
 const PARTNERS = [
   ['bri.png', 'BRI'],
@@ -18,8 +19,9 @@ const PARTNERS = [
 
 export function PartnerStrip() {
   return (
-    <section aria-label="Komunitas dan partner Digidreams" className="border-y border-obsidian/10 bg-sand py-8">
-      <div className="mx-auto max-w-[1160px] px-5">
+    <section aria-label="Komunitas dan partner Digidreams" className="digidreams-canvas border-y border-obsidian/8 py-8">
+      <ArchBackdrop />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div className="flex justify-center">
           <p className="inline-flex items-center gap-2 rounded-full border border-obsidian/10 bg-white px-3.5 py-1 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-obsidian">
             <span className="h-2 w-2 rounded-full bg-brand" />

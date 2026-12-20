@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 export interface CartEntry {
@@ -50,6 +50,37 @@ interface CartContextValue {
   closeDrinkPrompt: () => void;
 }
 
+const STORAGE_KEY = 'digidreams_cart_v1';
+
+interface PersistedCart {
+  items: CartEntry[];
+  orderNote: string;
+}
+
+function loadPersistedCart(): PersistedCart {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { items: [], orderNote: '' };
+    const parsed = JSON.parse(raw) as Partial<PersistedCart>;
+    const validItems = Array.isArray(parsed.items)
+      ? parsed.items.filter(
+          (i): i is CartEntry =>
+            Boolean(i) &&
+            typeof i.key === 'string' &&
+            typeof i.id === 'string' &&
+            typeof i.name === 'string' &&
+            typeof i.price === 'number' &&
+            typeof i.qty === 'number' &&
+            i.qty > 0,
+        )
+      : [];
+    const validNote = typeof parsed.orderNote === 'string' ? parsed.orderNote : '';
+    return { items: validItems, orderNote: validNote };
+  } catch {
+    return { items: [], orderNote: '' };
+  }
+}
+
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function formatRp(value: number): string {
@@ -57,14 +88,31 @@ export function formatRp(value: number): string {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartEntry[]>([]);
+  const [initial] = useState<PersistedCart>(() => loadPersistedCart());
+  const [items, setItems] = useState<CartEntry[]>(initial.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [variantPrompt, setVariantPrompt] = useState<VariantPromptItem | null>(null);
   const [drinkPrompt, setDrinkPrompt] = useState<DrinkPromptItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [orderNote, setOrderNote] = useState('');
+  const [orderNote, setOrderNote] = useState(initial.orderNote);
   const [badgePopKey, setBadgePopKey] = useState(0);
   const toastTimer = useRef<number | null>(null);
+
+  // Persist cart items & orderNote safely to localStorage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, orderNote }));
+    } catch {
+      // Ignore storage quota or private-mode restrictions
+    }
+  }, [items, orderNote]);
+
+  // Clear pending toast timer on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    };
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -106,6 +154,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     showToast('Keranjang dikosongkan');
   }, [showToast]);
 
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const openVariantPrompt = useCallback((item: VariantPromptItem) => setVariantPrompt(item), []);
+  const closeVariantPrompt = useCallback(() => setVariantPrompt(null), []);
+  const openDrinkPrompt = useCallback((item: DrinkPromptItem) => setDrinkPrompt(item), []);
+  const closeDrinkPrompt = useCallback(() => setDrinkPrompt(null), []);
+
   const totalQty = useMemo(() => items.reduce((sum, item) => sum + item.qty, 0), [items]);
   const totalAmount = useMemo(() => items.reduce((sum, item) => sum + item.price * item.qty, 0), [items]);
 
@@ -142,12 +197,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       increment,
       decrement,
       clearCart,
-      openCart: () => setIsCartOpen(true),
-      closeCart: () => setIsCartOpen(false),
-      openVariantPrompt: (item) => setVariantPrompt(item),
-      closeVariantPrompt: () => setVariantPrompt(null),
-      openDrinkPrompt: (item) => setDrinkPrompt(item),
-      closeDrinkPrompt: () => setDrinkPrompt(null),
+      openCart,
+      closeCart,
+      openVariantPrompt,
+      closeVariantPrompt,
+      openDrinkPrompt,
+      closeDrinkPrompt,
     }),
     [
       items,
@@ -164,6 +219,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       increment,
       decrement,
       clearCart,
+      openCart,
+      closeCart,
+      openVariantPrompt,
+      closeVariantPrompt,
+      openDrinkPrompt,
+      closeDrinkPrompt,
     ],
   );
 

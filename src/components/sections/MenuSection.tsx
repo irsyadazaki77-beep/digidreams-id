@@ -3,6 +3,7 @@ import { ArrowUpRight, Coffee, Plus, SlidersHorizontal } from 'lucide-react';
 import { COMBO_DEALS, MENU_ITEMS, type ComboDeal, type MenuItem } from '../../data/menu';
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { formatRp, useCart } from '../../context/CartContext';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 
 type MenuMode = 'items' | 'combos' | 'coworking';
 type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
@@ -23,7 +24,7 @@ const SUB_FILTERS: { id: SubFilter; label: string }[] = [
 ];
 
 export function MenuSection() {
-  const { addItem, openVariantPrompt, openDrinkPrompt } = useCart();
+  const { items: cartItems, addItem, openVariantPrompt, openDrinkPrompt } = useCart();
   const [mode, setMode] = useState<MenuMode>('items');
   const [subFilter, setSubFilter] = useState<SubFilter>('all');
 
@@ -48,6 +49,14 @@ export function MenuSection() {
     () => MENU_ITEMS.filter((item) => item.category === 'coworking'),
     [],
   );
+
+  const cartQtyById = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const c of cartItems) {
+      map[c.id] = (map[c.id] ?? 0) + c.qty;
+    }
+    return map;
+  }, [cartItems]);
 
   const filteredItems = useMemo(() => {
     return regularItems.filter((item) => {
@@ -91,9 +100,10 @@ export function MenuSection() {
   };
 
   return (
-    <section id="menu" className="bg-cream py-11 sm:py-14">
-      <div className="mx-auto max-w-[1160px] px-5">
-        <div className="grid gap-5 lg:grid-cols-12 lg:items-end">
+    <section id="menu" className="digidreams-canvas canvas-glow-blue-tr py-11 sm:py-14">
+      <ArchBackdrop numeral="01" stamp="BREW SPEC · 09:00–02:00 WIB" crosshairs={false} />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div data-reveal="" className="grid gap-5 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-5">
             <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
               01 — Menu &amp; Paket
@@ -172,14 +182,14 @@ export function MenuSection() {
         </div>
 
         {/* TAB 1: Menu Kopi & Makanan (Keep-Alive CSS hidden/block prevents gray image flash) */}
-        <div className={mode === 'items' ? 'block' : 'hidden'}>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className={mode === 'items' ? 'tab-fade-in block' : 'hidden'}>
+          <div className="no-scrollbar mt-4 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {SUB_FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setSubFilter(f.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`btn-press shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                   subFilter === f.id
                     ? 'border-brand bg-brand text-white shadow-xs'
                     : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'
@@ -207,7 +217,7 @@ export function MenuSection() {
                         alt={item.name}
                         loading="eager"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="coffee-card-img h-full w-full object-cover"
                       />
                       {/* Subtle contrast edge for bright-background drinks like Peach Splash */}
                       <div
@@ -221,6 +231,11 @@ export function MenuSection() {
                           }`}
                         >
                           {item.note || 'Best Seller'}
+                        </span>
+                      )}
+                      {(cartQtyById[item.id] ?? 0) > 0 && (
+                        <span className="tabular-nums absolute right-2.5 top-2.5 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                          {cartQtyById[item.id]}× di keranjang
                         </span>
                       )}
                     </div>
@@ -308,7 +323,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 2: Combo Deals Grid (Keep-Alive CSS hidden/block) */}
-        <div className={mode === 'combos' ? 'mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
+        <div className={mode === 'combos' ? 'tab-fade-in mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
           {COMBO_DEALS.map((combo) => {
             const [imgA, imgB] = COMBO_DUAL_IMAGES[combo.id] ?? [
               '/images/menu/butterscotch-legit.webp',
@@ -344,6 +359,11 @@ export function MenuSection() {
                     <span className="absolute left-3 top-3 rounded-full bg-volt px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-obsidian shadow-xs">
                       {combo.savingsLabel}
                     </span>
+                    {(cartQtyById[combo.id] ?? 0) > 0 && (
+                      <span className="tabular-nums absolute right-3 top-3 rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                        {cartQtyById[combo.id]}× di keranjang
+                      </span>
+                    )}
                   </div>
                   <div className="p-4 sm:p-5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-brand">{combo.badge}</p>
@@ -375,7 +395,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 3: Coworking Packages Grid (Keep-Alive CSS hidden/block) */}
-        <div className={mode === 'coworking' ? 'mt-5 space-y-4' : 'hidden'}>
+        <div className={mode === 'coworking' ? 'tab-fade-in mt-5 space-y-4' : 'hidden'}>
           <div className="rounded-2xl border border-obsidian/10 bg-white px-4 py-3 text-xs leading-5 text-slate-700 shadow-xs">
             <strong className="font-bold text-obsidian">Bedanya dengan beli kopi biasa:</strong> Beli kopi/makanan saja sudah bisa duduk &amp; pakai WiFi/colokan. Paket Meja Kerja cocok kalau kamu ingin duduk lebih lama tanpa wajib pesan menu tambahan (Paket Pelajar berlaku untuk pelajar &amp; mahasiswa).
           </div>
@@ -399,6 +419,11 @@ export function MenuSection() {
                     {pkg.note && (
                       <span className="absolute left-3 top-3 rounded-full bg-volt px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-obsidian shadow-xs">
                         {pkg.note}
+                      </span>
+                    )}
+                    {(cartQtyById[pkg.id] ?? 0) > 0 && (
+                      <span className="tabular-nums absolute right-3 top-3 rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                        {cartQtyById[pkg.id]}× di keranjang
                       </span>
                     )}
                   </div>

@@ -1,11 +1,22 @@
-import { ArrowRight, ArrowUpRight, Briefcase, Code2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Briefcase, Check, Code2, Copy } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 
 export function ServicesSection() {
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleCopyCode = () => {
+    navigator.clipboard?.writeText('WISUDA10').catch(() => {});
+    setCopiedCode(true);
+    window.setTimeout(() => setCopiedCode(false), 2200);
+  };
+
   return (
-    <section id="layanan" className="border-t border-obsidian/10 bg-sand py-11 sm:py-14">
-      <div className="mx-auto max-w-[1160px] px-5">
-        <div className="max-w-2xl">
+    <section id="layanan" className="digidreams-canvas canvas-glow-blue-tr border-t border-obsidian/8 py-11 sm:py-14">
+      <ArchBackdrop numeral="05" stamp="DIGIDREAMS STUDIO · DIGITAL & MITRA" crosshairs={false} />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div data-reveal="" className="max-w-2xl">
           <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
             05 — Layanan Digital &amp; Mitra
           </span>
@@ -17,7 +28,7 @@ export function ServicesSection() {
           </p>
         </div>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-2">
+        <div data-reveal="" data-delay="1" className="mt-7 grid gap-5 md:grid-cols-2">
           <article className="card-clean flex flex-col justify-between rounded-3xl bg-white p-6">
             <div>
               <div className="flex items-center justify-between gap-3">
@@ -41,7 +52,7 @@ export function ServicesSection() {
                 href={SITE_CONFIG.links.waWebConsult}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                className="btn-press inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark"
               >
                 <span>Konsultasi via WA</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -65,9 +76,19 @@ export function ServicesSection() {
                   <Briefcase className="h-3.5 w-3.5" />
                   Karier &amp; CPNS
                 </span>
-                <span className="rounded-full bg-volt/45 px-2.5 py-0.5 text-[11px] font-bold text-obsidian">
-                  Kode: WISUDA10
-                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  aria-label="Salin kode promo WISUDA10"
+                  className={`btn-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    copiedCode
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-volt/45 text-obsidian hover:bg-volt'
+                  }`}
+                >
+                  {copiedCode ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  <span>{copiedCode ? 'WISUDA10 Tersalin' : 'Kode: WISUDA10'}</span>
+                </button>
               </div>
               <h3 className="font-display mt-2.5 text-2xl font-extrabold uppercase leading-tight text-obsidian sm:text-3xl">
                 LulusKerja.id — CPNS 2026 &amp; Cek CV
@@ -81,7 +102,7 @@ export function ServicesSection() {
                 href={SITE_CONFIG.links.lulusKerjaHome}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                className="btn-press inline-flex items-center gap-1.5 rounded-full bg-obsidian px-4 py-2 text-xs font-semibold text-white hover:bg-brand"
               >
                 <span>Coba LulusKerja.id</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -99,7 +120,7 @@ export function ServicesSection() {
           </article>
         </div>
 
-        <div className="mt-4 flex flex-col justify-between gap-2.5 rounded-2xl border border-obsidian/10 bg-white/80 px-5 py-3.5 sm:flex-row sm:items-center">
+        <div data-reveal="" data-delay="2" className="mt-4 flex flex-col justify-between gap-2.5 rounded-2xl border border-obsidian/10 bg-white/80 px-5 py-3.5 sm:flex-row sm:items-center">
           <p className="text-xs text-slate-700 sm:text-sm">
             Lagi nugas di kafe? Bisa ngobrol langsung secara offline bareng tim kami di lokasi.
           </p>

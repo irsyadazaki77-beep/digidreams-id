@@ -7,8 +7,8 @@
   --color-brand-dark: #0E4ED1;
   --color-brand-light: #EAF1FF;
   --color-obsidian: #0A0F1E;
-  --color-cream: #F4EFE6;
-  --color-sand: #EAE2D3;
+  --color-cream: #F7F5F0;
+  --color-sand: #ECE8DF;
   --color-volt: #FACC15;
 }
 
@@ -16,7 +16,7 @@
   color-scheme: light;
   font-family: var(--font-sans);
   color: #0F172A;
-  background-color: #F4EFE6;
+  background-color: #F7F5F0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -29,7 +29,7 @@ body {
   min-width: 320px;
   margin: 0;
   overflow-x: hidden;
-  background-color: #F4EFE6;
+  background-color: #F7F5F0;
 }
 
 button, a {
@@ -39,6 +39,14 @@ button, a {
 button {
   cursor: pointer;
 }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1664FE;
+  outline-offset: 2px;
+}
+
 
 .font-display {
   font-family: var(--font-display);
@@ -47,6 +55,15 @@ button {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly on mobile horizontal filter strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Architectural blueprint grid for Electric Blue Hero & Closing CTA */
@@ -60,13 +77,85 @@ button {
   background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
 }
 
-/* Subtle architectural blueprint grid on Warm Café Cream (Floorplan / Seating section) */
-.blueprint-cream {
-  background-color: #F4EFE6;
+/* Digidreams Signature Canvas: Warm Architectural Paper + Electric Blue blueprint dots + tactile SVG grain */
+.digidreams-canvas {
+  position: relative;
+  background-color: #F7F5F0;
   background-image:
-    linear-gradient(to right, rgba(10, 15, 30, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 15, 30, 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
+  background-size: 180px 180px, 24px 24px;
+}
+
+/* Subtle ambient color-wash modifiers on the unified canvas (depth without changing base color) */
+.canvas-glow-blue-tr {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 92% 10%, rgba(22, 100, 254, 0.065) 0%, transparent 44%),
+    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
+  background-size: 180px 180px, 100% 100%, 24px 24px;
+}
+
+.canvas-glow-blue-tl {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 8% 12%, rgba(22, 100, 254, 0.06) 0%, transparent 42%),
+    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
+  background-size: 180px 180px, 100% 100%, 24px 24px;
+}
+
+.canvas-glow-volt-bl {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 12% 88%, rgba(250, 204, 21, 0.11) 0%, transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(22, 100, 254, 0.045) 0%, transparent 40%),
+    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
+  background-size: 180px 180px, 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Architectural CAD blueprint grid on same Warm Paper base (Floorplan / Seating section) */
+.blueprint-cream {
+  position: relative;
+  background-color: #F7F5F0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 85% 15%, rgba(22, 100, 254, 0.06) 0%, transparent 42%),
+    linear-gradient(to right, rgba(22, 100, 254, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 100, 254, 0.055) 1px, transparent 1px);
+  background-size: 180px 180px, 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* Vercel Geist-inspired '+' crosshair intersection marker */
+.arch-crosshair {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  transform: translateY(-50%);
+}
+.arch-crosshair::before,
+.arch-crosshair::after {
+  content: '';
+  position: absolute;
+  background-color: rgba(22, 100, 254, 0.45);
+  border-radius: 1px;
+}
+.arch-crosshair::before {
+  left: 6px;
+  top: 0;
+  width: 1px;
+  height: 13px;
+}
+.arch-crosshair::after {
+  left: 0;
+  top: 6px;
+  width: 13px;
+  height: 1px;
+}
+
+/* Ultra-subtle architectural outline ghost numeral */
+.arch-ghost-numeral {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(22, 100, 254, 0.11);
 }
 
 /* Dark Obsidian blueprint grid with subtle Electric Blue ambient highlight */
@@ -84,21 +173,102 @@ button {
 .card-clean {
   border: 1px solid rgba(10, 15, 30, 0.11);
   box-shadow: 0 2px 8px -2px rgba(10, 15, 30, 0.05);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease;
 }
 
 .card-clean:hover {
   border-color: rgba(22, 100, 254, 0.38);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px rgba(10, 15, 30, 0.14);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -12px rgba(10, 15, 30, 0.15);
+}
+
+/* Coffee shop tactile cup hover (Chamberlain / Blank Street style) */
+.coffee-card-img {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .coffee-card-img {
+  transform: scale(1.06) rotate(-1.3deg);
+}
+
+/* Tactile spring press on buttons */
+.btn-press {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
 }
 
 /* Unified Design System: Anchored surface panel (Sticky Table Card, FAQ Shell, Maps Embed) */
 .panel-clean {
   border: 1px solid rgba(10, 15, 30, 0.12);
   box-shadow: 0 14px 32px -14px rgba(10, 15, 30, 0.14);
+}
+
+/* Scroll-Reveal (smooth 60fps once-only entry) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+[data-reveal][data-delay="1"] { transition-delay: 70ms; }
+[data-reveal][data-delay="2"] { transition-delay: 140ms; }
+[data-reveal][data-delay="3"] { transition-delay: 210ms; }
+
+/* Native-app Modal & Bottom-Sheet Entry */
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-backdrop-in {
+  animation: backdropIn 0.2s ease-out both;
+}
+.modal-sheet-in {
+  animation: sheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tab-fade-in {
+  animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gentle Float for Hero Yellow Starburst Sticker */
+@keyframes stickerFloat {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+.sticker-float {
+  animation: stickerFloat 4.6s ease-in-out infinite;
+}
+
+/* Holographic Foil Shimmer for DIGIZEN PASS Virtual Card */
+@keyframes foilSweep {
+  0%, 72% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  82% { opacity: 0.32; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+.digizen-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  pointer-events: none;
+  animation: foilSweep 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Clean custom thin scrollbar inside rounded modals */
@@ -271,8 +441,13 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .stick-head, .stick-eyes, .arm-left, .arm-right, .leg-swing, .type-sparks {
+  .marquee-track, .stick-head, .stick-eyes, .arm-left, .arm-right, .leg-swing, .type-sparks, .sticker-float, .digizen-shimmer::after {
     animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   *, *::before, *::after {
     scroll-behavior: auto !important;

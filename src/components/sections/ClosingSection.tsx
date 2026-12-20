@@ -1,14 +1,23 @@
-import { MapPin, MessageCircle, Navigation } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 const GMAPS_EMBED_URL = `https://maps.google.com/maps?q=Digidreams+Cafe+and+Space+Sukoharjo&ll=${SITE_CONFIG.contact.coordinates.lat},${SITE_CONFIG.contact.coordinates.lng}&z=16&output=embed`;
 
 export function ClosingSection() {
+  const [copiedAddr, setCopiedAddr] = useState(false);
+
+  const handleCopyAddress = () => {
+    navigator.clipboard?.writeText(SITE_CONFIG.contact.address).catch(() => {});
+    setCopiedAddr(true);
+    window.setTimeout(() => setCopiedAddr(false), 2200);
+  };
+
   return (
     <section id="lokasi" className="hero-blue-grid py-11 text-white sm:py-14">
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="grid items-center gap-7 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div data-reveal="" className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
               <span className="h-2 w-2 rounded-full bg-volt" />
               Buka Setiap Hari · {SITE_CONFIG.operational.hours}
@@ -28,12 +37,12 @@ export function ClosingSection() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <a
                 href={SITE_CONFIG.contact.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-obsidian shadow-lg shadow-obsidian/20 transition-transform hover:-translate-y-0.5 hover:bg-volt"
+                className="btn-press inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-obsidian shadow-lg shadow-obsidian/20 hover:-translate-y-0.5 hover:bg-volt"
               >
                 <MapPin className="h-4 w-4 text-brand" />
                 <span>Buka di Google Maps</span>
@@ -42,16 +51,24 @@ export function ClosingSection() {
                 href={SITE_CONFIG.links.waGeneral}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition-transform hover:-translate-y-0.5 hover:bg-white/20"
+                className="btn-press inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Chat WhatsApp</span>
               </a>
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="btn-press inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 py-3 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20"
+              >
+                {copiedAddr ? <Check className="h-3.5 w-3.5 text-volt" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedAddr ? 'Alamat Tersalin' : 'Salin Alamat'}</span>
+              </button>
             </div>
           </div>
 
           {/* Live Google Maps Embed + Compact Landmark Strip */}
-          <div className="lg:col-span-6">
+          <div data-reveal="" data-delay="1" className="lg:col-span-6">
             <div className="overflow-hidden rounded-3xl border border-white/25 bg-white shadow-2xl">
               <div className="relative aspect-[16/10] w-full bg-sand">
                 <iframe

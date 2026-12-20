@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ArchBackdrop } from '../ui/ArchBackdrop';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -76,11 +77,12 @@ export function ReviewsAndFaqSection() {
   return (
     <>
       {/* 06 — Ulasan Google Maps */}
-      <section id="ulasan" className="bg-white py-11 sm:py-14">
-        <div className="mx-auto max-w-[1160px] px-5">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <section id="ulasan" className="digidreams-canvas canvas-glow-blue-tl border-t border-obsidian/8 py-11 sm:py-14">
+        <ArchBackdrop numeral="06" stamp="GOOGLE MAPS · 4.7/5 (85+ ULASAN)" />
+        <div className="relative z-10 mx-auto max-w-[1160px] px-5">
+          <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <span className="inline-flex items-center rounded-full border border-brand/15 bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
+              <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
                 06 — Kata Mereka
               </span>
               <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
@@ -100,7 +102,7 @@ export function ReviewsAndFaqSection() {
                   className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     group === g
                       ? 'border-obsidian bg-obsidian text-white shadow-xs'
-                      : 'border-obsidian/12 bg-cream text-slate-700 hover:border-brand/50 hover:text-obsidian'
+                      : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'
                   }`}
                 >
                   {g}
@@ -113,7 +115,7 @@ export function ReviewsAndFaqSection() {
             {visibleReviews.map((review, index) => (
               <article
                 key={review.id}
-                className="card-clean flex flex-col justify-between rounded-2xl bg-cream p-5"
+                className="card-clean flex flex-col justify-between rounded-2xl bg-white p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -150,7 +152,7 @@ export function ReviewsAndFaqSection() {
               <button
                 type="button"
                 onClick={() => setShowAllReviews((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-obsidian/15 bg-cream px-5 py-2 text-xs font-semibold text-obsidian transition-colors hover:border-brand hover:bg-brand hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-obsidian/15 bg-white px-5 py-2 text-xs font-semibold text-obsidian shadow-2xs transition-colors hover:border-brand hover:bg-brand hover:text-white"
               >
                 {showAllReviews ? 'Tampilkan Lebih Ringkas' : `Lihat Semua ${filteredReviews.length} Ulasan`}
               </button>
@@ -169,8 +171,9 @@ export function ReviewsAndFaqSection() {
       </section>
 
       {/* 07 — Panduan Kunjungan Cepat + Ringkasan 5 Info Utama */}
-      <section id="faq" className="border-t border-obsidian/10 bg-cream py-11 sm:py-14">
-        <div className="mx-auto max-w-[1160px] px-5">
+      <section id="faq" className="digidreams-canvas canvas-glow-volt-bl border-t border-obsidian/8 py-11 sm:py-14">
+        <ArchBackdrop numeral="07" stamp="GUIDE · BUKA SETIAP HARI" />
+        <div className="relative z-10 mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
               <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
@@ -188,7 +191,7 @@ export function ReviewsAndFaqSection() {
             </span>
           </div>
 
-          <div className="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start">
+          <div data-reveal="" data-delay="1" className="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start">
             {/* Left 6 cols: Practical First-Timer Guide + Quiet/Peak Hours + Promo/Event CTA */}
             <div className="panel-clean rounded-3xl bg-white p-5 sm:p-6 lg:col-span-6">
               <div className="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-3.5">
@@ -286,7 +289,7 @@ export function ReviewsAndFaqSection() {
                         />
                       </button>
                       {isOpen && (
-                        <p className="pb-1.5 pr-4 pt-1 text-xs leading-6 text-slate-600 sm:text-[13px]">
+                        <p className="tab-fade-in pb-1.5 pr-4 pt-1 text-xs leading-6 text-slate-600 sm:text-[13px]">
                           {faq.answer}
                         </p>
                       )}
