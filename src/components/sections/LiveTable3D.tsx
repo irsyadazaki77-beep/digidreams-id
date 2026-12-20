@@ -12,6 +12,7 @@ export interface LiveTable3DProps {
   selectedId: string;
   onSelectTable: (id: string) => void;
   activeArea: AreaFilter;
+  hasLiveStatus?: boolean;
   onFallbackToGrid: () => void;
 }
 
@@ -85,32 +86,35 @@ export default function LiveTable3D({
   selectedId,
   onSelectTable,
   activeArea,
+  hasLiveStatus = false,
   onFallbackToGrid,
 }: LiveTable3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [webglError, setWebglError] = useState<string | null>(null);
+  const [webglError, setWebglError] = useState<string | null>(() =>
+    typeof window !== 'undefined' && !isWebGLAvailable()
+      ? 'Tampilan denah 3D belum bisa dimuat di perangkat atau browser ini.'
+      : null,
+  );
   const [guestMode, setGuestMode] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
   const [brightMode, setBrightMode] = useState(true);
   const [pins, setPins] = useState<ProjectedPin[]>([]);
 
   const selectedIdRef = useRef(selectedId);
-  selectedIdRef.current = selectedId;
-
   const tablesRef = useRef(tables);
-  tablesRef.current = tables;
-
   const onSelectRef = useRef(onSelectTable);
-  onSelectRef.current = onSelectTable;
-
   const guestModeRef = useRef(guestMode);
-  guestModeRef.current = guestMode;
-
   const doorOpenRef = useRef(doorOpen);
-  doorOpenRef.current = doorOpen;
-
   const brightModeRef = useRef(brightMode);
-  brightModeRef.current = brightMode;
+
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+    tablesRef.current = tables;
+    onSelectRef.current = onSelectTable;
+    guestModeRef.current = guestMode;
+    doorOpenRef.current = doorOpen;
+    brightModeRef.current = brightMode;
+  }, [selectedId, tables, onSelectTable, guestMode, doorOpen, brightMode]);
 
   const cameraGoalRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -160,13 +164,9 @@ export default function LiveTable3D({
   };
 
   useEffect(() => {
+    if (webglError) return;
     const container = containerRef.current;
     if (!container) return;
-
-    if (!isWebGLAvailable()) {
-      setWebglError('Tampilan denah 3D belum bisa dimuat di perangkat atau browser ini.');
-      return;
-    }
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -723,7 +723,7 @@ export default function LiveTable3D({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [webglError]);
 
   if (webglError) {
     return (
@@ -790,77 +790,91 @@ export default function LiveTable3D({
         })}
       </div>
 
-      {/* Top-Left Live POS Status Badge */}
-      <div className="pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-        <span>LIVE · {statusCounts.available} Meja Kosong</span>
-      </div>
-
-      {/* Top-Right 3D Controls (matching Digidreams live-tables) */}
-      <div className="absolute right-3 top-3 z-20 flex flex-wrap justify-end gap-1.5">
-        <button
-          type="button"
-          onClick={() => {
-            const next = !guestMode;
-            setGuestMode(next);
-            if (next) {
-              cameraGoalRef.current = {
-                pos: new THREE.Vector3(-0.4, 1.75, 6.2),
-                target: new THREE.Vector3(-0.4, 1.35, -1.5),
-              };
-            } else {
-              moveToPreset('all');
-            }
-          }}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold shadow-sm transition-colors ${
-            guestMode
-              ? 'bg-brand text-white'
-              : 'border border-slate-200 bg-white/95 text-slate-700 hover:border-brand hover:text-brand'
+      {/* Top Responsive HUD Bar (prevents overlap on narrow mobile screens) */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div
+          className={`inline-flex w-fit items-center gap-2 rounded-full border bg-white/95 px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-[11px] ${
+            hasLiveStatus
+              ? 'border-emerald-200 text-emerald-700'
+              : 'border-brand/20 text-brand'
           }`}
         >
-          <Footprints className="h-3.5 w-3.5" />
-          <span>Mode Tamu</span>
-        </button>
+          <span
+            className={`h-2 w-2 rounded-full ${
+              hasLiveStatus ? 'animate-pulse bg-emerald-500' : 'bg-brand'
+            }`}
+          />
+          <span className="whitespace-nowrap">
+            {hasLiveStatus ? `LIVE · ${statusCounts.available} Meja Kosong` : `${tables.length} Meja · 4 Zona`}
+          </span>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => moveToPreset('entrance')}
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand"
-        >
-          <DoorOpen className="h-3.5 w-3.5" />
-          <span>Pintu Masuk</span>
-        </button>
+        <div className="pointer-events-auto flex flex-wrap gap-1.5 sm:justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !guestMode;
+              setGuestMode(next);
+              if (next) {
+                cameraGoalRef.current = {
+                  pos: new THREE.Vector3(-0.4, 1.75, 6.2),
+                  target: new THREE.Vector3(-0.4, 1.35, -1.5),
+                };
+              } else {
+                moveToPreset('all');
+              }
+            }}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm transition-colors sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px] ${
+              guestMode
+                ? 'bg-brand text-white'
+                : 'border border-slate-200 bg-white/95 text-slate-700 hover:border-brand hover:text-brand'
+            }`}
+          >
+            <Footprints className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            <span>Mode Tamu</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setBrightMode((v) => !v)}
-          className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand sm:inline-flex"
-        >
-          {brightMode ? <Sun className="h-3.5 w-3.5 text-amber-500" /> : <Sunset className="h-3.5 w-3.5 text-orange-500" />}
-          <span>{brightMode ? 'Siang Terang' : 'Sore Hangat'}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => moveToPreset('entrance')}
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px]"
+          >
+            <DoorOpen className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            <span>Pintu Masuk</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => moveToPreset('all')}
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset 3D</span>
-        </button>
+          <button
+            type="button"
+            aria-label={brightMode ? 'Ganti ke pencahayaan sore hangat' : 'Ganti ke pencahayaan siang terang'}
+            onClick={() => setBrightMode((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px]"
+          >
+            {brightMode ? <Sun className="h-3 w-3 text-amber-500 sm:h-3.5 sm:w-3.5" /> : <Sunset className="h-3 w-3 text-orange-500 sm:h-3.5 sm:w-3.5" />}
+            <span className="hidden sm:inline">{brightMode ? 'Siang Terang' : 'Sore Hangat'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => moveToPreset('all')}
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-brand hover:text-brand sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px]"
+          >
+            <RotateCcw className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            <span>Reset 3D</span>
+          </button>
+        </div>
       </div>
 
       {/* Bottom-Center Sliding Door Action Pill */}
-      <div className="absolute bottom-11 left-1/2 z-20 -translate-x-1/2 sm:bottom-3">
+      <div className="absolute bottom-12 left-3 z-20 sm:bottom-3 sm:left-1/2 sm:-translate-x-1/2">
         <button
           type="button"
           onClick={() => setDoorOpen((v) => !v)}
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-400/70 bg-obsidian/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-[1.02]"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-400/70 bg-obsidian/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-[1.02] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11px]"
         >
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-300">
+          <span className="hidden h-5 w-5 items-center justify-center rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-300 sm:inline-flex">
             E
           </span>
-          <span>Pintu Geser Semi-Outdoor</span>
+          <span>Pintu Geser</span>
           <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-obsidian">
             {doorOpen ? 'Tutup' : 'Buka'}
           </span>
@@ -868,10 +882,10 @@ export default function LiveTable3D({
       </div>
 
       {/* Bottom-Left Status Legend / WASD Hint */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 rounded-full bg-obsidian/85 px-3 py-1.5 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 rounded-full bg-obsidian/85 px-3 py-1 text-[10px] font-medium text-slate-200 backdrop-blur-sm sm:py-1.5">
         {guestMode ? (
           <span>WASD Jalan · SPACE Lompat · SHIFT Lari · E Pintu</span>
-        ) : (
+        ) : hasLiveStatus ? (
           <>
             <span className="inline-flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -886,6 +900,8 @@ export default function LiveTable3D({
               {statusCounts.reserved} Booked
             </span>
           </>
+        ) : (
+          <span>Geser untuk putar · Klik meja untuk reservasi</span>
         )}
       </div>
 

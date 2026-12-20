@@ -39,13 +39,19 @@ const VISIT_STEPS = [
 ] as const;
 
 function getJakartaOpenStatus(): { isOpen: boolean; label: string } {
+  if (SITE_CONFIG.operational.banner.mode === 'renovation') {
+    return {
+      isOpen: false,
+      label: 'Tutup Sementara · Renovasi (Est. 21 Des 2026)',
+    };
+  }
   try {
     const hourStr = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Jakarta',
       hour: 'numeric',
       hour12: false,
     }).format(new Date());
-    const hour = Number.parseInt(hourStr, 10);
+    const hour = Number.parseInt(hourStr, 10) % 24;
     const isOpen = hour >= 9 || hour < 2;
     return isOpen
       ? { isOpen: true, label: 'Sedang Buka · Tutup 02:00 WIB' }

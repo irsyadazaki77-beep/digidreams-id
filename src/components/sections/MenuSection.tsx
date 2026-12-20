@@ -12,11 +12,11 @@ type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
 const COMBO_DUAL_IMAGES: Record<string, [string, string]> = {
   'kombo-favorit': ['/images/menu/butterscotch-legit.webp', '/images/menu/mix-platter.webp'],
   'kombo-kenyang': ['/images/menu/nasi-ayam-katsu.webp', '/images/menu/salted-caramel.webp'],
-  'kombo-begadang': ['/images/spot-night.jpg', '/images/menu/kopi-susu-aren.jpg'],
+  'kombo-begadang': ['/images/spot-night.jpg', '/images/menu/kopi-susu-aren.webp'],
 };
 
 const SUB_FILTERS: { id: SubFilter; label: string }[] = [
-  { id: 'all', label: 'Semua (15)' },
+  { id: 'all', label: 'Semua' },
   { id: 'bestseller', label: 'Best Seller' },
   { id: 'coffee', label: 'Kopi' },
   { id: 'non-coffee', label: 'Non-Kopi' },
@@ -119,7 +119,7 @@ export function MenuSection() {
           <div className="lg:col-span-7 lg:flex lg:flex-col lg:items-end lg:justify-between">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-obsidian/10 bg-white px-4 py-2.5 text-xs shadow-xs sm:px-5">
               <div className="flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className={`h-2.5 w-2.5 rounded-full ${SITE_CONFIG.operational.banner.mode === 'renovation' ? 'bg-amber-400' : 'bg-emerald-500'}`} />
                 <span className="font-bold text-obsidian">17 Meja · 4 Zona</span>
                 <span className="text-slate-300">|</span>
                 <span className="text-slate-700">WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
@@ -155,9 +155,11 @@ export function MenuSection() {
             ).map(([id, label]) => (
               <button
                 key={id}
+                id={`menu-tab-${id}`}
                 type="button"
                 role="tab"
                 aria-selected={mode === id}
+                aria-controls={`menu-panel-${id}`}
                 onClick={() => setMode(id)}
                 className={`rounded-full px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:text-sm ${
                   mode === id
@@ -182,7 +184,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 1: Menu Kopi & Makanan (Keep-Alive CSS hidden/block prevents gray image flash) */}
-        <div className={mode === 'items' ? 'tab-fade-in block' : 'hidden'}>
+        <div id="menu-panel-items" role="tabpanel" aria-labelledby="menu-tab-items" className={mode === 'items' ? 'tab-fade-in block' : 'hidden'}>
           <div className="no-scrollbar mt-4 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {SUB_FILTERS.map((f) => (
               <button
@@ -195,7 +197,7 @@ export function MenuSection() {
                     : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'
                 }`}
               >
-                {f.label}
+                {f.id === 'all' ? `${f.label} (${regularItems.length})` : f.label}
               </button>
             ))}
           </div>
@@ -254,8 +256,8 @@ export function MenuSection() {
                       <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">{item.description}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-obsidian/8 bg-cream/35 px-3.5 py-2.5">
-                    <span className="tabular-nums text-sm font-extrabold text-obsidian">{item.priceLabel}</span>
+                  <div className="flex items-center justify-between gap-1.5 border-t border-obsidian/8 bg-cream/35 px-3 py-2.5 sm:gap-2 sm:px-3.5">
+                    <span className="tabular-nums shrink-0 whitespace-nowrap text-xs font-extrabold text-obsidian sm:text-sm">{item.priceLabel}</span>
                     {isDrink ? (
                       <button
                         type="button"
@@ -323,7 +325,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 2: Combo Deals Grid (Keep-Alive CSS hidden/block) */}
-        <div className={mode === 'combos' ? 'tab-fade-in mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
+        <div id="menu-panel-combos" role="tabpanel" aria-labelledby="menu-tab-combos" className={mode === 'combos' ? 'tab-fade-in mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
           {COMBO_DEALS.map((combo) => {
             const [imgA, imgB] = COMBO_DUAL_IMAGES[combo.id] ?? [
               '/images/menu/butterscotch-legit.webp',
@@ -335,21 +337,23 @@ export function MenuSection() {
                 className="card-clean flex flex-col justify-between overflow-hidden rounded-2xl bg-white"
               >
                 <div>
-                  <div className="relative grid aspect-[16/10] grid-cols-2 gap-0.5 overflow-hidden border-b border-obsidian/8 bg-obsidian">
-                    <img
-                      src={imgA}
-                      alt={`${combo.name} - item 1`}
-                      loading="eager"
-                      decoding="async"
-                      className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${combo.id === 'kombo-begadang' ? 'object-right' : 'object-center'}`}
-                    />
-                    <img
-                      src={imgB}
-                      alt={`${combo.name} - item 2`}
-                      loading="eager"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                    />
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-obsidian/8 bg-obsidian">
+                    <div className="absolute inset-0 grid grid-cols-2 gap-0.5">
+                      <img
+                        src={imgA}
+                        alt={`${combo.name} - item 1`}
+                        loading="lazy"
+                        decoding="async"
+                        className={`h-full min-h-0 w-full min-w-0 object-cover transition-transform duration-300 hover:scale-105 ${combo.id === 'kombo-begadang' ? 'object-right' : 'object-center'}`}
+                      />
+                      <img
+                        src={imgB}
+                        alt={`${combo.name} - item 2`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full min-h-0 w-full min-w-0 object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-obsidian text-xs font-extrabold text-volt shadow-md"
@@ -395,7 +399,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 3: Coworking Packages Grid (Keep-Alive CSS hidden/block) */}
-        <div className={mode === 'coworking' ? 'tab-fade-in mt-5 space-y-4' : 'hidden'}>
+        <div id="menu-panel-coworking" role="tabpanel" aria-labelledby="menu-tab-coworking" className={mode === 'coworking' ? 'tab-fade-in mt-5 space-y-4' : 'hidden'}>
           <div className="rounded-2xl border border-obsidian/10 bg-white px-4 py-3 text-xs leading-5 text-slate-700 shadow-xs">
             <strong className="font-bold text-obsidian">Bedanya dengan beli kopi biasa:</strong> Beli kopi/makanan saja sudah bisa duduk &amp; pakai WiFi/colokan. Paket Meja Kerja cocok kalau kamu ingin duduk lebih lama tanpa wajib pesan menu tambahan (Paket Pelajar berlaku untuk pelajar &amp; mahasiswa).
           </div>
@@ -410,7 +414,7 @@ export function MenuSection() {
                     <img
                       src={pkg.imageUrl}
                       alt={pkg.name}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${
                         pkg.id === 'paket-starter' ? 'object-right' : 'object-center'

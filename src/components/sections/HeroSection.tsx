@@ -53,7 +53,7 @@ export function HeroSection() {
     <>
       <section
         id="top"
-        className="hero-blue-grid relative overflow-hidden pb-16 pt-22 text-white sm:pb-20 sm:pt-24"
+        className="hero-blue-grid relative overflow-hidden pb-16 pt-32 text-white sm:pb-20 sm:pt-34"
       >
         <div className="relative z-10 mx-auto grid max-w-[1160px] items-center gap-7 px-5 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
@@ -95,7 +95,7 @@ export function HeroSection() {
           <div className="lg:col-span-6 lg:pl-4">
             <div className="relative mx-auto max-w-[490px]">
               {/* Yellow Starburst Sticker */}
-              <div className="sticker-float pointer-events-none absolute -right-3 top-9 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
+              <div className="sticker-float pointer-events-none absolute -top-14 right-0 z-20 flex h-20 w-20 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full drop-shadow-md" aria-hidden="true">
                   <polygon
                     fill="#FACC15"
@@ -103,8 +103,8 @@ export function HeroSection() {
                   />
                 </svg>
                 <div className="relative z-10 text-center leading-none text-obsidian">
-                  <div className="font-display text-2xl font-extrabold sm:text-[28px]">100+</div>
-                  <div className="text-[9px] font-bold uppercase tracking-wider">MBPS WIFI</div>
+                  <div className="font-display text-xl font-extrabold sm:text-[28px]">100+</div>
+                  <div className="text-[8px] font-bold uppercase tracking-wider sm:text-[9px]">MBPS WIFI</div>
                 </div>
               </div>
 

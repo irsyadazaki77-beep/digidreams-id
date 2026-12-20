@@ -2,15 +2,30 @@ import { useState } from 'react';
 import { Check, Copy, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
-const GMAPS_EMBED_URL = `https://maps.google.com/maps?q=Digidreams+Cafe+and+Space+Sukoharjo&ll=${SITE_CONFIG.contact.coordinates.lat},${SITE_CONFIG.contact.coordinates.lng}&z=16&output=embed`;
+const GMAPS_EMBED_URL = `https://maps.google.com/maps?q=${SITE_CONFIG.contact.coordinates.lat},${SITE_CONFIG.contact.coordinates.lng}&hl=id&z=16&output=embed`;
 
 export function ClosingSection() {
   const [copiedAddr, setCopiedAddr] = useState(false);
 
-  const handleCopyAddress = () => {
-    navigator.clipboard?.writeText(SITE_CONFIG.contact.address).catch(() => {});
-    setCopiedAddr(true);
-    window.setTimeout(() => setCopiedAddr(false), 2200);
+  const handleCopyAddress = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(SITE_CONFIG.contact.address);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = SITE_CONFIG.contact.address;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopiedAddr(true);
+      window.setTimeout(() => setCopiedAddr(false), 2200);
+    } catch {
+      setCopiedAddr(false);
+    }
   };
 
   return (
@@ -19,8 +34,10 @@ export function ClosingSection() {
         <div className="grid items-center gap-7 lg:grid-cols-12">
           <div data-reveal="" className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
-              <span className="h-2 w-2 rounded-full bg-volt" />
-              Buka Setiap Hari · {SITE_CONFIG.operational.hours}
+              <span className={`h-2 w-2 rounded-full ${SITE_CONFIG.operational.banner.mode === 'renovation' ? 'bg-amber-300' : 'bg-volt'}`} />
+              {SITE_CONFIG.operational.banner.mode === 'renovation'
+                ? 'Tutup Sementara · Estimasi Buka 21 Des 2026'
+                : `Buka Setiap Hari · ${SITE_CONFIG.operational.hours}`}
             </span>
             <h2 className="font-display mt-3 text-5xl font-extrabold uppercase leading-[0.92] text-white sm:text-6xl">
               Gas Produktif Hari Ini di Digidreams!

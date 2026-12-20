@@ -6,10 +6,25 @@ import { ArchBackdrop } from '../ui/ArchBackdrop';
 export function ServicesSection() {
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const handleCopyCode = () => {
-    navigator.clipboard?.writeText('WISUDA10').catch(() => {});
-    setCopiedCode(true);
-    window.setTimeout(() => setCopiedCode(false), 2200);
+  const handleCopyCode = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText('WISUDA10');
+      } else {
+        const input = document.createElement('textarea');
+        input.value = 'WISUDA10';
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 2200);
+    } catch {
+      setCopiedCode(false);
+    }
   };
 
   return (

@@ -301,6 +301,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                       selectedId={selected.id}
                       onSelectTable={setSelectedId}
                       activeArea={area}
+                      hasLiveStatus={hasLiveStatus}
                       onFallbackToGrid={() => setViewMode('grid')}
                     />
                   </Suspense>
