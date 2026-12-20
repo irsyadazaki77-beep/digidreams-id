@@ -34,7 +34,9 @@ export function ContactFooter() {
           </p>
           <p className="mt-2.5 text-xs leading-5 text-slate-400">{SITE_CONFIG.contact.address}</p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-volt">
-            Setiap hari · {SITE_CONFIG.operational.hours}
+            {SITE_CONFIG.operational.banner.mode === 'renovation'
+              ? 'Tutup sementara untuk renovasi · Info buka kembali via WhatsApp'
+              : `Setiap hari · ${SITE_CONFIG.operational.hours}`}
           </p>
         </div>
 

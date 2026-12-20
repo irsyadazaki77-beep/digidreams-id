@@ -112,7 +112,7 @@ export function MenuSection() {
               Menu Pilihan Teman Lembur
             </h2>
             <p className="mt-2.5 text-sm leading-6 text-slate-700">
-              Dari kopi favorit Digizens sampai paket meja kerja mulai Rp 8.000. Atur suhu, gula, atau add-on langsung sebelum kirim pesanan via WhatsApp.
+              Dari kopi favorit Digizens sampai paket meja kerja mulai Rp 8.000. Jelajahi menu dan atur pesanan; layanan dine-in dan takeaway kembali setelah renovasi.
             </p>
           </div>
 
@@ -127,12 +127,14 @@ export function MenuSection() {
                 <span className="hidden text-slate-700 sm:inline">QRIS · VA · Debit · Cash</span>
               </div>
               <a
-                href={SITE_CONFIG.links.liveTables}
+                href={SITE_CONFIG.operational.banner.mode === 'renovation'
+                  ? SITE_CONFIG.operational.banner.renovationWaUrl
+                  : SITE_CONFIG.links.liveTables}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 font-bold text-brand hover:underline"
               >
-                <span>Cek Live Meja</span>
+                <span>{SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Cek Live Meja'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>

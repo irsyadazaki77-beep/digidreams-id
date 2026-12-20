@@ -159,6 +159,7 @@ interface SeatingSectionProps {
 }
 
 export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionProps = {}) {
+  const isRenovating = SITE_CONFIG.operational.banner.mode === 'renovation';
   const hasLiveStatus = Boolean(liveStatusMap && Object.keys(liveStatusMap).length > 0);
 
   const tablesWithStatus = useMemo(
@@ -195,7 +196,9 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
     ? `Halo Digidreams! Saya lihat ${selected.areaName} ${selected.number} sedang terisi. Boleh info meja lain yang masih kosong di area ${selected.areaName}? Terima kasih.`
     : `Halo Digidreams! Saya mau reservasi ${selected.areaName} ${selected.number}.\nJam datang: ...\nJumlah orang: ...\nMohon konfirmasi ketersediaannya ya, terima kasih.`;
 
-  const reserveUrl = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+  const reserveUrl = isRenovating
+    ? SITE_CONFIG.operational.banner.renovationWaUrl
+    : `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(waText)}`;
   const activeZoneTip = area !== 'all' ? ZONE_TIPS[area] : null;
   const activeBadge = hasLiveStatus ? STATUS_BADGE[selected.status] : STATIC_BADGE;
 
@@ -209,7 +212,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
               03 — Denah 4 Zona · 17 Meja
             </span>
             <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
-              Pilih Spot Duduk Sebelum Berangkat
+              {isRenovating ? 'Rencanakan Spot Favoritmu' : 'Pilih Spot Duduk Sebelum Berangkat'}
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -220,8 +223,8 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-obsidian/15 bg-white px-4 py-2 text-xs font-bold text-obsidian shadow-xs transition-colors hover:border-brand hover:bg-brand hover:text-white"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Cek Status Real-Time</span>
+              <span className={`h-2 w-2 rounded-full ${isRenovating ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+              <span>{isRenovating ? 'Lihat Peta Meja' : 'Cek Status Real-Time'}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -411,7 +414,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   {selected.areaName}
                 </span>
                 <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${activeBadge.className}`}>
-                  {activeBadge.label}
+                  {isRenovating ? 'Info setelah renovasi' : activeBadge.label}
                 </span>
               </div>
 
@@ -419,7 +422,9 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                 {selected.areaName} {selected.number}
               </h3>
               <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                {isOccupied
+                {isRenovating
+                  ? 'Lihat karakter dan fasilitas tiap zona untuk merencanakan kunjungan. Reservasi dibuka kembali setelah renovasi selesai.'
+                  : isOccupied
                   ? 'Meja ini sedang terisi. Kamu bisa cek meja lain yang kosong di Peta Meja Live atau langsung tanya staf kami via WhatsApp.'
                   : 'Setiap meja dilengkapi stopkontak pribadi. Klik tombol di bawah untuk reservasi via WhatsApp, atau cek status kursi real-time sebelum berangkat.'}
               </p>
@@ -457,7 +462,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   }`}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>{isOccupied ? 'Tanya Meja Lain via WA' : 'Reservasi Meja Ini via WA'}</span>
+                  <span>{isRenovating ? 'Info Buka Kembali via WA' : isOccupied ? 'Tanya Meja Lain via WA' : 'Reservasi Meja Ini via WA'}</span>
                 </a>
                 <a
                   href={SITE_CONFIG.links.liveTables}
@@ -465,7 +470,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-obsidian/15 bg-cream px-5 py-2.5 text-xs font-semibold text-obsidian transition-colors hover:border-brand hover:text-brand"
                 >
-                  <span>Cek Status Kursi Real-Time</span>
+                  <span>{isRenovating ? 'Lihat Peta Meja' : 'Cek Status Kursi Real-Time'}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -474,7 +479,9 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
         </div>
 
         <p className="mt-5 text-xs leading-5 text-slate-600">
-          Total kapasitas kafe 72 kursi. Reservasi meja gratis tanpa DP—cukup konfirmasi ke staf via WhatsApp dan meja ditahan ±15 menit dari jam kedatangan. Cek ketersediaan langsung di{' '}
+          {isRenovating
+            ? 'Kapasitas kafe 72 kursi di 4 zona. Reservasi gratis tanpa DP dapat dikonfirmasi ke staf setelah kafe buka kembali. Lihat peta meja dan rencanakan spot favoritmu di '
+            : 'Total kapasitas kafe 72 kursi. Reservasi meja gratis tanpa DP—cukup konfirmasi ke staf via WhatsApp dan meja ditahan ±15 menit dari jam kedatangan. Cek ketersediaan langsung di '}
           <a href={SITE_CONFIG.links.liveTables} target="_blank" rel="noreferrer" className="font-bold text-obsidian underline underline-offset-2 hover:text-brand">
             Peta Meja Live
           </a>.

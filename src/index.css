@@ -66,51 +66,41 @@ input:focus-visible,
   display: none;
 }
 
-/* Architectural blueprint grid for Electric Blue Hero & Closing CTA */
+/* Electric blue brand surface with a quieter, warmer café-first treatment */
 .hero-blue-grid {
-  background-color: #1664FE;
+  background-color: #1356DE;
   background-image:
-    radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.13) 0%, transparent 45%),
-    radial-gradient(circle at 12% 85%, rgba(10, 15, 30, 0.2) 0%, transparent 48%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+    radial-gradient(ellipse at 78% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 38%),
+    radial-gradient(ellipse at 15% 90%, rgba(10, 15, 30, 0.18) 0%, transparent 46%);
+  background-size: 100% 100%, 100% 100%;
 }
 
-/* Digidreams Signature Canvas: Warm Architectural Paper + Electric Blue blueprint dots + tactile SVG grain */
+/* Warm canvas keeps attention on the café photography and menu */
 .digidreams-canvas {
   position: relative;
   background-color: #F7F5F0;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
-  background-size: 180px 180px, 24px 24px;
+  background-image: radial-gradient(ellipse at 90% 0%, rgba(22, 100, 254, 0.045), transparent 38%);
+  background-size: 100% 100%;
 }
 
 /* Subtle ambient color-wash modifiers on the unified canvas (depth without changing base color) */
 .canvas-glow-blue-tr {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 92% 10%, rgba(22, 100, 254, 0.065) 0%, transparent 44%),
-    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
-  background-size: 180px 180px, 100% 100%, 24px 24px;
+    radial-gradient(circle at 92% 10%, rgba(22, 100, 254, 0.055) 0%, transparent 42%);
+  background-size: 100% 100%;
 }
 
 .canvas-glow-blue-tl {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 8% 12%, rgba(22, 100, 254, 0.06) 0%, transparent 42%),
-    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
-  background-size: 180px 180px, 100% 100%, 24px 24px;
+    radial-gradient(circle at 8% 12%, rgba(22, 100, 254, 0.05) 0%, transparent 42%);
+  background-size: 100% 100%;
 }
 
 .canvas-glow-volt-bl {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 12% 88%, rgba(250, 204, 21, 0.11) 0%, transparent 45%),
-    radial-gradient(circle at 90% 15%, rgba(22, 100, 254, 0.045) 0%, transparent 40%),
-    radial-gradient(rgba(22, 100, 254, 0.085) 1px, transparent 1px);
-  background-size: 180px 180px, 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(circle at 12% 88%, rgba(250, 204, 21, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 90% 15%, rgba(22, 100, 254, 0.04) 0%, transparent 40%);
+  background-size: 100% 100%, 100% 100%;
 }
 
 /* Architectural CAD blueprint grid on same Warm Paper base (Floorplan / Seating section) */
@@ -293,15 +283,15 @@ input:focus-visible,
   z-index: 25;
   overflow-x: clip;
   overflow-y: visible;
-  padding: 1.15rem 0;
-  margin-top: -2.4rem;
+  padding: 0.8rem 0;
+  margin-top: -1.55rem;
   margin-bottom: 0;
 }
 
 .ticker-wrap {
   width: 108vw;
   margin-left: -4vw;
-  transform: rotate(-1.4deg);
+  transform: rotate(-0.65deg);
   transform-origin: center;
   box-shadow: 0 16px 32px -14px rgba(10, 15, 30, 0.38);
 }
@@ -311,14 +301,17 @@ input:focus-visible,
     transform: none !important;
   }
   .ticker-wrap {
-    transform: rotate(-1deg);
+    transform: rotate(-0.4deg);
+  }
+  .sticker-float {
+    display: none;
   }
 }
 
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeRun 30s linear infinite;
+  animation: marqueeRun 38s linear infinite;
 }
 
 .marquee-track:hover {

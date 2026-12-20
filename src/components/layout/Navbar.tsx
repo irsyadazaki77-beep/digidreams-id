@@ -117,11 +117,13 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <a
-            href="#meja"
+            href={SITE_CONFIG.operational.banner.mode === 'renovation' ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
+            target={SITE_CONFIG.operational.banner.mode === 'renovation' ? '_blank' : undefined}
+            rel={SITE_CONFIG.operational.banner.mode === 'renovation' ? 'noopener noreferrer' : undefined}
             className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark sm:inline-flex"
           >
             <span className={`h-2 w-2 rounded-full ${SITE_CONFIG.operational.banner.mode === 'renovation' ? 'bg-amber-300' : 'bg-volt'}`} />
-            <span>Pilih 17 Meja</span>
+            <span>{SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Pilih 17 Meja'}</span>
           </a>
 
           <button
@@ -183,11 +185,13 @@ export function Navbar() {
           </div>
           <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
             <a
-              href="#meja"
+              href={SITE_CONFIG.operational.banner.mode === 'renovation' ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
+              target={SITE_CONFIG.operational.banner.mode === 'renovation' ? '_blank' : undefined}
+              rel={SITE_CONFIG.operational.banner.mode === 'renovation' ? 'noopener noreferrer' : undefined}
               onClick={() => setMobileOpen(false)}
               className="flex-1 rounded-full bg-brand py-2.5 text-center text-xs font-semibold text-white"
             >
-              Pilih 17 Meja
+              {SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Pilih 17 Meja'}
             </a>
             <a
               href={SITE_CONFIG.links.waGeneral}

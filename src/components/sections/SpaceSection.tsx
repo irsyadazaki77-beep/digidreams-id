@@ -35,7 +35,7 @@ const FACILITIES = [
   { icon: Wifi, label: 'WiFi Fiber 100+ Mbps' },
   { icon: Plug, label: 'Colokan di Setiap Meja' },
   { icon: Car, label: 'Parkir Luas & 100% Gratis' },
-  { icon: Clock, label: 'Buka Setiap Hari s/d 02:00 Subuh' },
+  { icon: Clock, label: 'Jam normal 09:00–02:00 WIB' },
   { icon: Snowflake, label: 'Full AC & Kursi Ergonomis' },
   { icon: Droplets, label: 'Free Refill Air Mineral' },
   { icon: Gamepad2, label: 'Board Game & Kartu Gratis' },

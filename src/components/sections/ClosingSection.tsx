@@ -40,7 +40,9 @@ export function ClosingSection() {
                 : `Buka Setiap Hari · ${SITE_CONFIG.operational.hours}`}
             </span>
             <h2 className="font-display mt-3 text-5xl font-extrabold uppercase leading-[0.92] text-white sm:text-6xl">
-              Gas Produktif Hari Ini di Digidreams!
+              {SITE_CONFIG.operational.banner.mode === 'renovation'
+                ? 'Sampai Jumpa Setelah Renovasi'
+                : 'Gas Produktif Hari Ini di Digidreams!'}
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-7 text-white/95 sm:text-base">
               {SITE_CONFIG.contact.address} ({SITE_CONFIG.contact.landmark}).
@@ -62,7 +64,7 @@ export function ClosingSection() {
                 className="btn-press inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-obsidian shadow-lg shadow-obsidian/20 hover:-translate-y-0.5 hover:bg-volt"
               >
                 <MapPin className="h-4 w-4 text-brand" />
-                <span>Buka di Google Maps</span>
+                <span>{SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Lihat Lokasi Digidreams' : 'Buka di Google Maps'}</span>
               </a>
               <a
                 href={SITE_CONFIG.links.waGeneral}

@@ -9,6 +9,7 @@ import {
   type BrewAddOn,
 } from '../../data/menu';
 import { formatRp, useCart, type DrinkPromptItem } from '../../context/CartContext';
+import { SITE_CONFIG } from '../../data/siteConfig';
 
 const ACTIVE_PILL = 'border-brand bg-brand text-white shadow-xs';
 const INACTIVE_PILL = 'border-slate-200 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian';
@@ -225,6 +226,7 @@ function DrinkCustomizerContent({ drinkPrompt, onAdd, onClose }: DrinkCustomizer
 }
 
 export function CartOverlay() {
+  const isRenovating = SITE_CONFIG.operational.banner.mode === 'renovation';
   const {
     items,
     totalQty,
@@ -329,12 +331,12 @@ export function CartOverlay() {
                 Rincian
               </button>
               <a
-                href={waCheckoutUrl}
+                href={isRenovating ? SITE_CONFIG.operational.banner.renovationWaUrl : waCheckoutUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-volt px-3.5 py-2 text-[11px] font-bold text-obsidian transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
               >
-                <span>Pesan WA</span>
+                <span>{isRenovating ? 'Info Buka' : 'Pesan WA'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </a>
             </div>
@@ -436,7 +438,9 @@ export function CartOverlay() {
                 </div>
               )}
               <p className="mt-2 text-[11px] leading-4 text-slate-500">
-                Khusus dine-in &amp; takeaway. Pesanan dikirim ke WhatsApp untuk konfirmasi staf, lalu bayar langsung di kasir (QRIS · VA · Debit · Cash).
+                {isRenovating
+                  ? 'Kafe sedang tutup sementara untuk renovasi. Simpan pilihan menu ini untuk nanti atau hubungi kami untuk info jadwal buka kembali.'
+                  : 'Khusus dine-in dan takeaway. Pesanan dikirim ke WhatsApp untuk konfirmasi staf, lalu bayar langsung di kasir (QRIS · VA · Debit · Cash).'}
               </p>
               <div className="mt-4 flex gap-2.5">
                 <button
@@ -448,7 +452,7 @@ export function CartOverlay() {
                   Kosongkan
                 </button>
                 <a
-                  href={isEmpty ? undefined : waCheckoutUrl}
+                  href={isEmpty ? undefined : isRenovating ? SITE_CONFIG.operational.banner.renovationWaUrl : waCheckoutUrl}
                   target={isEmpty ? undefined : '_blank'}
                   rel={isEmpty ? undefined : 'noreferrer'}
                   aria-disabled={isEmpty}
@@ -461,7 +465,7 @@ export function CartOverlay() {
                   }`}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Kirim Pesanan via WhatsApp</span>
+                  <span>{isRenovating ? 'Tanya Jadwal Buka via WhatsApp' : 'Kirim Pesanan via WhatsApp'}</span>
                 </a>
               </div>
             </div>

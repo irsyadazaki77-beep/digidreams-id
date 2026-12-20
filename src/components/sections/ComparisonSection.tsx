@@ -17,7 +17,9 @@ interface CompareRow {
 const COMPARE_ROWS: CompareRow[] = [
   {
     aspect: 'Jam Operasional',
-    digidreams: '09:00 – 02:00 WIB setiap hari (aman buat lembur)',
+    digidreams: SITE_CONFIG.operational.banner.mode === 'renovation'
+      ? 'Jam normal 09:00 – 02:00 WIB (setelah renovasi)'
+      : '09:00 – 02:00 WIB setiap hari (aman buat lembur)',
     cafe: 'Umumnya tutup jam 21:00 – 22:00',
     cafeStatus: 'bad',
     kost: 'Bebas, tapi rawan ketiduran sebelum kelar',

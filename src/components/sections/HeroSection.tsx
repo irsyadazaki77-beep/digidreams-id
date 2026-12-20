@@ -3,6 +3,7 @@ import { Armchair, Coffee } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 export function HeroSection() {
+  const isRenovating = SITE_CONFIG.operational.banner.mode === 'renovation';
   const [isSipping, setIsSipping] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const eyesRef = useRef<SVGGElement | null>(null);
@@ -59,7 +60,7 @@ export function HeroSection() {
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/90">
               <span className="h-2 w-2 rounded-full bg-volt" />
-              Sukoharjo · Buka Setiap Hari {SITE_CONFIG.operational.hours} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
+              Sukoharjo · {isRenovating ? 'Tutup sementara untuk renovasi' : `Buka setiap hari ${SITE_CONFIG.operational.hours}`} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
             </p>
 
             <h1 className="font-display mt-3 text-[52px] font-extrabold uppercase leading-[0.9] text-white sm:text-[64px] lg:text-[72px]">
@@ -71,7 +72,9 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-4 max-w-md text-base leading-7 text-white/90 sm:text-[17px]">
-              Kafe sekaligus ruang kerja nyaman di depan Menara Wijaya Sukoharjo. WiFi fiber {SITE_CONFIG.operational.wifiSpeed}, 17 meja bercolokan, parkir 100% gratis, dan kopi enak teman lembur.
+              {isRenovating
+                ? `Kafe, ruang kerja, dan titik temu komunitas di depan Menara Wijaya Sukoharjo. Kami kembali melayani setelah renovasi, dengan kopi, WiFi fiber ${SITE_CONFIG.operational.wifiSpeed}, dan 17 meja bercolokan.`
+                : `Kafe, ruang kerja, dan titik temu komunitas di depan Menara Wijaya Sukoharjo. Nikmati kopi, WiFi fiber ${SITE_CONFIG.operational.wifiSpeed}, 17 meja bercolokan, dan parkir gratis.`}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -83,11 +86,13 @@ export function HeroSection() {
                 <span>Lihat Menu</span>
               </a>
               <a
-                href="#meja"
+                href={isRenovating ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
+                target={isRenovating ? '_blank' : undefined}
+                rel={isRenovating ? 'noopener noreferrer' : undefined}
                 className="btn-press inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <Armchair className="h-4 w-4" />
-                <span>Cek 17 Meja</span>
+                <span>{isRenovating ? 'Info buka kembali' : 'Lihat 17 Meja'}</span>
               </a>
             </div>
           </div>
@@ -125,7 +130,7 @@ export function HeroSection() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full border border-obsidian/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian shadow-xs">
                     <span className="h-2 w-2 rounded-full bg-rose-500" />
-                    Sukoharjo Space — 17 Meja
+                    Digidreams Cafe &amp; Space
                   </span>
                   <span className="text-[11px] font-medium text-slate-600">
                     {isSipping ? 'Sruput es kopi dulu...' : 'Klik buat sruput kopi'}
@@ -212,7 +217,7 @@ export function HeroSection() {
                 </div>
 
                 <div className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white bg-brand px-5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-white shadow-md">
-                  Buka Sampai 02:00 WIB
+                  {isRenovating ? 'Buka kembali segera' : `Buka sampai ${SITE_CONFIG.operational.hours.split('–')[1]?.trim() ?? '02:00 WIB'}`}
                 </div>
               </div>
             </div>
@@ -232,7 +237,7 @@ export function HeroSection() {
                 <span className="text-volt">•</span>
                 <span className="text-white/95">PARKIR 100% GRATIS</span>
                 <span className="text-volt">•</span>
-                <span className="text-volt">NGOPI. NUGAS. SAMPAI 02:00.</span>
+                <span className="text-volt">JAM NORMAL 09:00–02:00 WIB</span>
                 <span className="text-volt">•</span>
                 <span className="text-white/95">AIR MINUM REFILL GRATIS</span>
                 <span className="text-volt">•</span>
