@@ -64,9 +64,9 @@ export const SITE_CONFIG = {
     officialLinks: 'https://digidreams.id/links',
     privacyPolicy: 'https://digidreams.id/privacy-policy',
     waGeneral:
-      'https://wa.me/6287879841058?text=Hi%20kak,%20mau%20tanya%20tentang%20Digidreams%20dong',
+      'https://api.whatsapp.com/send?phone=6287879841058&text=Hi%20kak,%20mau%20tanya%20tentang%20Digidreams%20dong',
     waReserveTable:
-      'https://wa.me/6287879841058?text=Halo%20Digidreams!%20Saya%20mau%20reservasi%20%2F%20tanya%20ketersediaan%20meja%20di%20area%20Main%20Coworking%20untuk%20nugas%20malam%20ini.',
+      'https://api.whatsapp.com/send?phone=6287879841058&text=Halo%20Digidreams!%20Saya%20mau%20reservasi%20%2F%20tanya%20ketersediaan%20meja%20di%20area%20Main%20Coworking%20untuk%20nugas%20malam%20ini.',
     waWebConsult:
       'https://wa.me/6287879841058?text=Halo%20Digidreams,%20saya%20tertarik%20konsultasi%20jasa%20pembuatan%20website%20/%20aplikasi.',
     waWebEstimate:

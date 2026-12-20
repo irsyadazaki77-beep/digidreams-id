@@ -23,7 +23,7 @@ const OFFICIAL_LINKS = [
 
 export function ContactFooter() {
   return (
-    <footer className="border-t border-white/10 bg-obsidian pb-24 text-slate-300">
+    <footer className="border-t border-white/10 bg-obsidian pb-32 text-slate-300">
       <div className="mx-auto grid max-w-[1160px] gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <a href="#top" aria-label="Kembali ke atas" className="inline-block">
@@ -34,9 +34,7 @@ export function ContactFooter() {
           </p>
           <p className="mt-2.5 text-xs leading-5 text-slate-400">{SITE_CONFIG.contact.address}</p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-volt">
-            {SITE_CONFIG.operational.banner.mode === 'renovation'
-              ? 'Tutup sementara untuk renovasi · Info buka kembali via WhatsApp'
-              : `Setiap hari · ${SITE_CONFIG.operational.hours}`}
+            Setiap hari · {SITE_CONFIG.operational.hours}
           </p>
         </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Coffee, Plus, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Coffee, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { COMBO_DEALS, MENU_ITEMS, type ComboDeal, type MenuItem } from '../../data/menu';
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { formatRp, useCart } from '../../context/CartContext';
@@ -12,11 +12,11 @@ type SubFilter = 'all' | 'bestseller' | 'coffee' | 'non-coffee' | 'food-snack';
 const COMBO_DUAL_IMAGES: Record<string, [string, string]> = {
   'kombo-favorit': ['/images/menu/butterscotch-legit.webp', '/images/menu/mix-platter.webp'],
   'kombo-kenyang': ['/images/menu/nasi-ayam-katsu.webp', '/images/menu/salted-caramel.webp'],
-  'kombo-begadang': ['/images/spot-night.jpg', '/images/menu/kopi-susu-aren.webp'],
+  'kombo-begadang': ['/images/spot-glow.jpg', '/images/menu/kopi-susu-aren.jpg'],
 };
 
 const SUB_FILTERS: { id: SubFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
+  { id: 'all', label: 'Semua (15)' },
   { id: 'bestseller', label: 'Best Seller' },
   { id: 'coffee', label: 'Kopi' },
   { id: 'non-coffee', label: 'Non-Kopi' },
@@ -27,6 +27,7 @@ export function MenuSection() {
   const { items: cartItems, addItem, openVariantPrompt, openDrinkPrompt } = useCart();
   const [mode, setMode] = useState<MenuMode>('items');
   const [subFilter, setSubFilter] = useState<SubFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Allow Opsi A segment cards to jump straight to 'combos' or 'coworking' tab
   useEffect(() => {
@@ -59,13 +60,25 @@ export function MenuSection() {
   }, [cartItems]);
 
   const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return regularItems.filter((item) => {
-      if (subFilter === 'all') return true;
-      if (subFilter === 'bestseller') return Boolean(item.isBestSeller || item.isHot);
-      if (subFilter === 'food-snack') return item.category === 'food' || item.category === 'snack';
-      return item.category === subFilter;
+      const matchCategory =
+        subFilter === 'all'
+          ? true
+          : subFilter === 'bestseller'
+            ? Boolean(item.isBestSeller || item.isHot)
+            : subFilter === 'food-snack'
+              ? item.category === 'food' || item.category === 'snack'
+              : item.category === subFilter;
+      if (!matchCategory) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        (item.flavorTag?.toLowerCase().includes(q) ?? false)
+      );
     });
-  }, [regularItems, subFilter]);
+  }, [regularItems, subFilter, searchQuery]);
 
   const handleAddMenu = (item: MenuItem) => {
     if (item.category === 'coffee' || item.category === 'non-coffee') {
@@ -112,14 +125,14 @@ export function MenuSection() {
               Menu Pilihan Teman Lembur
             </h2>
             <p className="mt-2.5 text-sm leading-6 text-slate-700">
-              Dari kopi favorit Digizens sampai paket meja kerja mulai Rp 8.000. Jelajahi menu dan atur pesanan; layanan dine-in dan takeaway kembali setelah renovasi.
+              Dari kopi favorit Digizens sampai paket meja kerja mulai Rp 8.000. Atur suhu, gula, atau add-on langsung sebelum kirim pesanan via WhatsApp.
             </p>
           </div>
 
           <div className="lg:col-span-7 lg:flex lg:flex-col lg:items-end lg:justify-between">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-obsidian/10 bg-white px-4 py-2.5 text-xs shadow-xs sm:px-5">
               <div className="flex items-center gap-2.5">
-                <span className={`h-2.5 w-2.5 rounded-full ${SITE_CONFIG.operational.banner.mode === 'renovation' ? 'bg-amber-400' : 'bg-emerald-500'}`} />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 <span className="font-bold text-obsidian">17 Meja · 4 Zona</span>
                 <span className="text-slate-300">|</span>
                 <span className="text-slate-700">WiFi {SITE_CONFIG.operational.wifiSpeed}</span>
@@ -127,14 +140,12 @@ export function MenuSection() {
                 <span className="hidden text-slate-700 sm:inline">QRIS · VA · Debit · Cash</span>
               </div>
               <a
-                href={SITE_CONFIG.operational.banner.mode === 'renovation'
-                  ? SITE_CONFIG.operational.banner.renovationWaUrl
-                  : SITE_CONFIG.links.liveTables}
+                href={SITE_CONFIG.links.liveTables}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 font-bold text-brand hover:underline"
               >
-                <span>{SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Cek Live Meja'}</span>
+                <span>Cek Live Meja</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -157,11 +168,9 @@ export function MenuSection() {
             ).map(([id, label]) => (
               <button
                 key={id}
-                id={`menu-tab-${id}`}
                 type="button"
                 role="tab"
                 aria-selected={mode === id}
-                aria-controls={`menu-panel-${id}`}
                 onClick={() => setMode(id)}
                 className={`rounded-full px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:text-sm ${
                   mode === id
@@ -174,35 +183,80 @@ export function MenuSection() {
             ))}
           </div>
 
-          <a
-            href={SITE_CONFIG.links.products}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-obsidian transition-colors hover:text-brand"
-          >
-            <span>Lihat 60+ Menu Lengkap</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+              Susun Pesanan → Kirim ke WA Kasir
+            </span>
+            <a
+              href={SITE_CONFIG.links.products}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-obsidian transition-colors hover:text-brand"
+            >
+              <span>Lihat 60+ Menu</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
         {/* TAB 1: Menu Kopi & Makanan (Keep-Alive CSS hidden/block prevents gray image flash) */}
-        <div id="menu-panel-items" role="tabpanel" aria-labelledby="menu-tab-items" className={mode === 'items' ? 'tab-fade-in block' : 'hidden'}>
-          <div className="no-scrollbar mt-4 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-            {SUB_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setSubFilter(f.id)}
-                className={`btn-press shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                  subFilter === f.id
-                    ? 'border-brand bg-brand text-white shadow-xs'
-                    : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'
-                }`}
-              >
-                {f.id === 'all' ? `${f.label} (${regularItems.length})` : f.label}
-              </button>
-            ))}
+        <div className={mode === 'items' ? 'tab-fade-in block' : 'hidden'}>
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+              {SUB_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSubFilter(f.id)}
+                  className={`btn-press shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                    subFilter === f.id
+                      ? 'border-brand bg-brand text-white shadow-xs'
+                      : 'border-obsidian/12 bg-white text-slate-700 hover:border-brand/50 hover:text-obsidian'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari kopi, matcha, katsu..."
+                aria-label="Cari menu Digidreams"
+                className="w-full rounded-full border border-obsidian/12 bg-white py-1.5 pl-9 pr-8 text-xs font-medium text-obsidian placeholder:text-slate-400 shadow-2xs transition-colors focus:border-brand focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-cream hover:text-obsidian"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
+
+          {filteredItems.length === 0 && (
+            <div className="mt-5 rounded-2xl border border-obsidian/10 bg-white px-5 py-8 text-center">
+              <p className="text-sm font-semibold text-obsidian">Menu "{searchQuery}" tidak ditemukan di kategori ini.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSubFilter('all');
+                }}
+                className="btn-press mt-3 inline-flex items-center rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark"
+              >
+                Tampilkan Semua Menu
+              </button>
+            </div>
+          )}
 
           <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
             {filteredItems.map((item) => {
@@ -258,14 +312,14 @@ export function MenuSection() {
                       <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">{item.description}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-1.5 border-t border-obsidian/8 bg-cream/35 px-3 py-2.5 sm:gap-2 sm:px-3.5">
-                    <span className="tabular-nums shrink-0 whitespace-nowrap text-xs font-extrabold text-obsidian sm:text-sm">{item.priceLabel}</span>
+                  <div className="flex items-center justify-between gap-2 border-t border-obsidian/8 bg-cream/35 px-3.5 py-2.5">
+                    <span className="tabular-nums text-sm font-extrabold text-obsidian">{item.priceLabel}</span>
                     {isDrink ? (
                       <button
                         type="button"
                         onClick={() => handleAddMenu(item)}
                         aria-label={`Atur rasa dan tambah ${item.name} ke keranjang`}
-                        className="inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark"
+                        className="btn-press relative z-10 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-dark"
                       >
                         <SlidersHorizontal className="h-3 w-3" />
                         <span>Atur</span>
@@ -296,7 +350,7 @@ export function MenuSection() {
             })}
 
             {/* 16th Card: Fills orphan slot on 4-col grid when showing all 15 items */}
-            {subFilter === 'all' && (
+            {subFilter === 'all' && !searchQuery.trim() && (
               <a
                 href={SITE_CONFIG.links.products}
                 target="_blank"
@@ -327,7 +381,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 2: Combo Deals Grid (Keep-Alive CSS hidden/block) */}
-        <div id="menu-panel-combos" role="tabpanel" aria-labelledby="menu-tab-combos" className={mode === 'combos' ? 'tab-fade-in mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
+        <div className={mode === 'combos' ? 'tab-fade-in mt-5 grid gap-4 md:grid-cols-3' : 'hidden'}>
           {COMBO_DEALS.map((combo) => {
             const [imgA, imgB] = COMBO_DUAL_IMAGES[combo.id] ?? [
               '/images/menu/butterscotch-legit.webp',
@@ -339,23 +393,22 @@ export function MenuSection() {
                 className="card-clean flex flex-col justify-between overflow-hidden rounded-2xl bg-white"
               >
                 <div>
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-obsidian/8 bg-obsidian">
-                    <div className="absolute inset-0 grid grid-cols-2 gap-0.5">
-                      <img
-                        src={imgA}
-                        alt={`${combo.name} - item 1`}
-                        loading="lazy"
-                        decoding="async"
-                        className={`h-full min-h-0 w-full min-w-0 object-cover transition-transform duration-300 hover:scale-105 ${combo.id === 'kombo-begadang' ? 'object-right' : 'object-center'}`}
-                      />
-                      <img
-                        src={imgB}
-                        alt={`${combo.name} - item 2`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full min-h-0 w-full min-w-0 object-cover transition-transform duration-300 hover:scale-105"
-                      />
-                    </div>
+                  <div className="relative grid aspect-[16/10] grid-cols-2 gap-0.5 overflow-hidden border-b border-obsidian/8 bg-obsidian">
+                    <img
+                      src={imgA}
+                      alt={`${combo.name} - item 1`}
+                      loading="eager"
+                      decoding="async"
+                      className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
+                      onError={(e) => { e.currentTarget.src = '/images/spot-community.jpg'; }}
+                    />
+                    <img
+                      src={imgB}
+                      alt={`${combo.name} - item 2`}
+                      loading="eager"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-obsidian text-xs font-extrabold text-volt shadow-md"
@@ -401,7 +454,7 @@ export function MenuSection() {
         </div>
 
         {/* TAB 3: Coworking Packages Grid (Keep-Alive CSS hidden/block) */}
-        <div id="menu-panel-coworking" role="tabpanel" aria-labelledby="menu-tab-coworking" className={mode === 'coworking' ? 'tab-fade-in mt-5 space-y-4' : 'hidden'}>
+        <div className={mode === 'coworking' ? 'tab-fade-in mt-5 space-y-4' : 'hidden'}>
           <div className="rounded-2xl border border-obsidian/10 bg-white px-4 py-3 text-xs leading-5 text-slate-700 shadow-xs">
             <strong className="font-bold text-obsidian">Bedanya dengan beli kopi biasa:</strong> Beli kopi/makanan saja sudah bisa duduk &amp; pakai WiFi/colokan. Paket Meja Kerja cocok kalau kamu ingin duduk lebih lama tanpa wajib pesan menu tambahan (Paket Pelajar berlaku untuk pelajar &amp; mahasiswa).
           </div>
@@ -416,7 +469,7 @@ export function MenuSection() {
                     <img
                       src={pkg.imageUrl}
                       alt={pkg.name}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${
                         pkg.id === 'paket-starter' ? 'object-right' : 'object-center'

@@ -35,7 +35,7 @@ const FACILITIES = [
   { icon: Wifi, label: 'WiFi Fiber 100+ Mbps' },
   { icon: Plug, label: 'Colokan di Setiap Meja' },
   { icon: Car, label: 'Parkir Luas & 100% Gratis' },
-  { icon: Clock, label: 'Jam normal 09:00–02:00 WIB' },
+  { icon: Clock, label: 'Buka Setiap Hari s/d 02:00 Subuh' },
   { icon: Snowflake, label: 'Full AC & Kursi Ergonomis' },
   { icon: Droplets, label: 'Free Refill Air Mineral' },
   { icon: Gamepad2, label: 'Board Game & Kartu Gratis' },
@@ -69,6 +69,7 @@ const QUICK_PROFILES = [
 
 export function SpaceSection() {
   const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [showAllFacilities, setShowAllFacilities] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const visiblePhotos = showAllPhotos ? PHOTOS : PHOTOS.slice(0, 4);
 
@@ -102,7 +103,7 @@ export function SpaceSection() {
 
   return (
     <section id="ruang" className="digidreams-canvas canvas-glow-blue-tl py-11 sm:py-14">
-      <ArchBackdrop numeral="02" stamp="-7.6817° S · 110.8351° E // SUKOHARJO" />
+      <ArchBackdrop numeral="02" stamp="-7.6817° S · 110.8351° E // SUKOHARJO" stampHref={SITE_CONFIG.contact.mapsUrl} />
       <div className="relative z-10 mx-auto max-w-[1160px] px-5">
         <div data-reveal="" className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">
@@ -187,10 +188,10 @@ export function SpaceSection() {
           </div>
 
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {FACILITIES.map(({ icon: Icon, label }) => (
+            {FACILITIES.map(({ icon: Icon, label }, idx) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-2xl border border-obsidian/10 bg-cream/65 px-4 py-3 transition-colors hover:border-brand/40 hover:bg-cream"
+                className={`${!showAllFacilities && idx >= 4 ? 'hidden sm:flex' : 'flex'} items-center gap-3 rounded-2xl border border-obsidian/10 bg-cream/65 px-4 py-3 transition-colors hover:border-brand/40 hover:bg-cream`}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand">
                   <Icon className="h-4 w-4" />
@@ -198,6 +199,15 @@ export function SpaceSection() {
                 <p className="text-sm font-semibold text-obsidian">{label}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-3 sm:hidden">
+            <button
+              type="button"
+              onClick={() => setShowAllFacilities((prev) => !prev)}
+              className="btn-press w-full rounded-full border border-obsidian/15 bg-cream py-2 text-xs font-semibold text-obsidian hover:border-brand hover:text-brand"
+            >
+              {showAllFacilities ? 'Ringkas Fasilitas' : `Lihat ${FACILITIES.length - 4} Fasilitas Lainnya`}
+            </button>
           </div>
 
           <div className="mt-5 grid gap-2.5 border-t border-obsidian/10 pt-5 md:grid-cols-3">

@@ -23,17 +23,13 @@ const AVATAR_TONES = [
 const VISIT_STEPS = [
   {
     step: '01',
-    title: SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Rencanakan kunjungan' : 'Langsung datang & pilih spot',
-    desc: SITE_CONFIG.operational.banner.mode === 'renovation'
-      ? 'Lihat pilihan zona indoor AC, sofa L, lesehan, dan outdoor. Reservasi meja bisa dilakukan setelah kafe buka kembali.'
-      : 'Bebas duduk indoor AC, sofa L, lesehan, atau outdoor—tanpa wajib reservasi dulu.',
+    title: 'Langsung datang & pilih spot',
+    desc: 'Bebas duduk indoor AC, sofa L, lesehan, atau outdoor—tanpa wajib reservasi dulu.',
   },
   {
     step: '02',
     title: 'Pesan menu atau paket meja',
-    desc: SITE_CONFIG.operational.banner.mode === 'renovation'
-      ? 'Setelah buka kembali, bayar mudah di kasir (QRIS, VA, Debit, Cash) atau pesan lewat WhatsApp.'
-      : 'Bayar mudah di kasir (QRIS, VA, Debit, Cash) atau pesan cepat lewat keranjang WA.',
+    desc: 'Bayar mudah di kasir (QRIS, VA, Debit, Cash) atau pesan cepat lewat keranjang WA.',
   },
   {
     step: '03',
@@ -44,10 +40,7 @@ const VISIT_STEPS = [
 
 function getJakartaOpenStatus(): { isOpen: boolean; label: string } {
   if (SITE_CONFIG.operational.banner.mode === 'renovation') {
-    return {
-      isOpen: false,
-      label: 'Tutup Sementara · Renovasi (Est. 21 Des 2026)',
-    };
+    return { isOpen: false, label: 'Tutup Sementara · Renovasi (Est. 21 Des 2026)' };
   }
   try {
     const hourStr = new Intl.DateTimeFormat('en-US', {
@@ -55,7 +48,7 @@ function getJakartaOpenStatus(): { isOpen: boolean; label: string } {
       hour: 'numeric',
       hour12: false,
     }).format(new Date());
-    const hour = Number.parseInt(hourStr, 10) % 24;
+    const hour = Number.parseInt(hourStr, 10);
     const isOpen = hour >= 9 || hour < 2;
     return isOpen
       ? { isOpen: true, label: 'Sedang Buka · Tutup 02:00 WIB' }
@@ -300,9 +293,7 @@ export function ReviewsAndFaqSection() {
                       </button>
                       {isOpen && (
                         <p className="tab-fade-in pb-1.5 pr-4 pt-1 text-xs leading-6 text-slate-600 sm:text-[13px]">
-                          {SITE_CONFIG.operational.banner.mode === 'renovation' && faq.code === 'Q.04'
-                            ? 'Saat ini kafe tutup sementara untuk renovasi. Kamu tetap bisa menghubungi staf via WhatsApp untuk menanyakan jadwal buka kembali; walk-in dan reservasi meja tersedia setelah kafe beroperasi lagi.'
-                            : faq.answer}
+                          {faq.answer}
                         </p>
                       )}
                     </div>

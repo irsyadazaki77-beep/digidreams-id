@@ -118,7 +118,7 @@ export const MENU_ITEMS: MenuItem[] = [
     price: 18000,
     priceLabel: 'Rp 18.000',
     description: 'Racikan kopi susu gula aren autentik — teman setia maraton tugas.',
-    imageUrl: '/images/menu/kopi-susu-aren.webp',
+    imageUrl: '/images/menu/kopi-susu-aren.jpg',
     flavorTag: 'Manis Aren • Ramah di Lambung',
   },
   {
@@ -160,7 +160,7 @@ export const MENU_ITEMS: MenuItem[] = [
     price: 22000,
     priceLabel: 'Rp 22.000',
     description: 'Layer susu dingin, espresso, dan drizzle karamel aromatik.',
-    imageUrl: '/images/menu/caramel-macchiato.webp',
+    imageUrl: '/images/menu/caramel-macchiato.jpg',
     flavorTag: 'Creamy Caramel Layer',
   },
   {
@@ -181,7 +181,7 @@ export const MENU_ITEMS: MenuItem[] = [
     price: 20000,
     priceLabel: 'Rp 20.000',
     description: 'Pure Japanese-style matcha lembut dengan keseimbangan umami & manis.',
-    imageUrl: '/images/menu/matcha-signature.webp',
+    imageUrl: '/images/menu/matcha-signature.jpg',
     flavorTag: 'Non-Kopi • Umami Lembut',
   },
   {
@@ -258,7 +258,7 @@ export const MENU_ITEMS: MenuItem[] = [
     price: 8000,
     priceLabel: 'Rp 8.000',
     description: 'Akses meja kerja 8 jam + WiFi 100+ Mbps + colokan + free refill air mineral.',
-    imageUrl: '/images/spot-afternoon.jpg',
+    imageUrl: '/images/spot-coffee.jpg',
     flavorTag: 'Cuma Rp 1.000/jam • WiFi 100+ Mbps',
     note: 'Khusus Pelajar',
   },

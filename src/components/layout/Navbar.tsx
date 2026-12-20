@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, Menu, ShoppingBag, X } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 import { useCart } from '../../context/CartContext';
-import { OperationalStrip } from './OperationalStrip';
 
 const NAV_LINKS = [
   { id: 'menu', label: 'Menu', href: '#menu' },
@@ -78,7 +77,6 @@ export function Navbar() {
         scrolled ? 'shadow-sm' : ''
       }`}
     >
-      <OperationalStrip />
       <nav
         aria-label="Navigasi Utama"
         className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-4 px-5"
@@ -117,13 +115,14 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <a
-            href={SITE_CONFIG.operational.banner.mode === 'renovation' ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
-            target={SITE_CONFIG.operational.banner.mode === 'renovation' ? '_blank' : undefined}
-            rel={SITE_CONFIG.operational.banner.mode === 'renovation' ? 'noopener noreferrer' : undefined}
+            href={SITE_CONFIG.links.liveTables}
+            target="_blank"
+            rel="noreferrer"
             className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark sm:inline-flex"
           >
-            <span className={`h-2 w-2 rounded-full ${SITE_CONFIG.operational.banner.mode === 'renovation' ? 'bg-amber-300' : 'bg-volt'}`} />
-            <span>{SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Pilih 17 Meja'}</span>
+            <span className="h-2 w-2 rounded-full bg-volt" />
+            <span>Cek Live Meja</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
 
           <button
@@ -185,13 +184,12 @@ export function Navbar() {
           </div>
           <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
             <a
-              href={SITE_CONFIG.operational.banner.mode === 'renovation' ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
-              target={SITE_CONFIG.operational.banner.mode === 'renovation' ? '_blank' : undefined}
-              rel={SITE_CONFIG.operational.banner.mode === 'renovation' ? 'noopener noreferrer' : undefined}
-              onClick={() => setMobileOpen(false)}
+              href={SITE_CONFIG.links.liveTables}
+              target="_blank"
+              rel="noreferrer"
               className="flex-1 rounded-full bg-brand py-2.5 text-center text-xs font-semibold text-white"
             >
-              {SITE_CONFIG.operational.banner.mode === 'renovation' ? 'Info Buka Kembali' : 'Pilih 17 Meja'}
+              Cek Live Meja ↗
             </a>
             <a
               href={SITE_CONFIG.links.waGeneral}

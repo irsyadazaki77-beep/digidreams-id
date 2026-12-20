@@ -3,7 +3,6 @@ import { Armchair, Coffee } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
 export function HeroSection() {
-  const isRenovating = SITE_CONFIG.operational.banner.mode === 'renovation';
   const [isSipping, setIsSipping] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const eyesRef = useRef<SVGGElement | null>(null);
@@ -54,14 +53,27 @@ export function HeroSection() {
     <>
       <section
         id="top"
-        className="hero-blue-grid relative overflow-hidden pb-16 pt-32 text-white sm:pb-20 sm:pt-34"
+        className="hero-blue-grid relative overflow-hidden pb-16 pt-22 text-white sm:pb-20 sm:pt-24"
       >
         <div className="relative z-10 mx-auto grid max-w-[1160px] items-center gap-7 px-5 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/90">
-              <span className="h-2 w-2 rounded-full bg-volt" />
-              Sukoharjo · {isRenovating ? 'Tutup sementara untuk renovasi' : `Buka setiap hari ${SITE_CONFIG.operational.hours}`} · {SITE_CONFIG.operational.rating}/5 Google ({SITE_CONFIG.operational.reviewCount} Ulasan)
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-xs">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-volt" />
+                <span>
+                  Sukoharjo · {SITE_CONFIG.operational.hours} · ★ {SITE_CONFIG.operational.rating} ({SITE_CONFIG.operational.reviewCount} Ulasan)
+                </span>
+              </p>
+              {SITE_CONFIG.operational.banner.mode === 'renovation' && (
+                <a
+                  href="#faq"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-volt px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-obsidian shadow-xs transition-transform hover:-translate-y-0.5"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-obsidian" />
+                  <span>Info Renovasi</span>
+                </a>
+              )}
+            </div>
 
             <h1 className="font-display mt-3 text-[52px] font-extrabold uppercase leading-[0.9] text-white sm:text-[64px] lg:text-[72px]">
               NGOPI.<br />
@@ -72,9 +84,7 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-4 max-w-md text-base leading-7 text-white/90 sm:text-[17px]">
-              {isRenovating
-                ? `Kafe, ruang kerja, dan titik temu komunitas di depan Menara Wijaya Sukoharjo. Kami kembali melayani setelah renovasi, dengan kopi, WiFi fiber ${SITE_CONFIG.operational.wifiSpeed}, dan 17 meja bercolokan.`
-                : `Kafe, ruang kerja, dan titik temu komunitas di depan Menara Wijaya Sukoharjo. Nikmati kopi, WiFi fiber ${SITE_CONFIG.operational.wifiSpeed}, 17 meja bercolokan, dan parkir gratis.`}
+              Kafe sekaligus ruang kerja nyaman di depan Menara Wijaya Sukoharjo. WiFi fiber {SITE_CONFIG.operational.wifiSpeed}, 17 meja bercolokan, parkir 100% gratis, dan kopi enak teman lembur.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -86,21 +96,47 @@ export function HeroSection() {
                 <span>Lihat Menu</span>
               </a>
               <a
-                href={isRenovating ? SITE_CONFIG.operational.banner.renovationWaUrl : '#meja'}
-                target={isRenovating ? '_blank' : undefined}
-                rel={isRenovating ? 'noopener noreferrer' : undefined}
+                href="#meja"
                 className="btn-press inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <Armchair className="h-4 w-4" />
-                <span>{isRenovating ? 'Info buka kembali' : 'Lihat 17 Meja'}</span>
+                <span>Eksplor 17 Meja</span>
               </a>
             </div>
+
+            {/* 3-Photo Interior Preview Strip (answers "is the place cozy?" in 3 seconds) */}
+            <a
+              href="#ruang"
+              className="group mt-5 inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-obsidian/20 p-2.5 pr-4 backdrop-blur-xs transition-colors hover:bg-obsidian/30"
+            >
+              <div className="flex -space-x-2">
+                <img
+                  src="/images/spot-night.jpg"
+                  alt="Suasana malam Digidreams"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                />
+                <img
+                  src="/images/spot-coffee.jpg"
+                  alt="Coffee bar Digidreams"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                />
+                <img
+                  src="/images/spot-community.jpg"
+                  alt="Area duduk komunitas Digidreams"
+                  className="h-10 w-13 rounded-lg border-2 border-white/90 object-cover shadow-xs"
+                />
+              </div>
+              <div className="text-left leading-snug">
+                <p className="text-xs font-bold text-white group-hover:text-volt">Intip Suasana Asli (6 Foto) ↗</p>
+                <p className="text-[11px] text-white/80">Indoor Full AC · Outdoor · Colokan Tiap Meja</p>
+              </div>
+            </a>
           </div>
 
           <div className="lg:col-span-6 lg:pl-4">
             <div className="relative mx-auto max-w-[490px]">
               {/* Yellow Starburst Sticker */}
-              <div className="sticker-float pointer-events-none absolute -top-14 right-0 z-20 flex h-20 w-20 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
+              <div className="sticker-float pointer-events-none absolute -right-3 top-9 z-20 flex h-24 w-24 items-center justify-center sm:-right-5 sm:top-10 sm:h-28 sm:w-28">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full drop-shadow-md" aria-hidden="true">
                   <polygon
                     fill="#FACC15"
@@ -108,8 +144,8 @@ export function HeroSection() {
                   />
                 </svg>
                 <div className="relative z-10 text-center leading-none text-obsidian">
-                  <div className="font-display text-xl font-extrabold sm:text-[28px]">100+</div>
-                  <div className="text-[8px] font-bold uppercase tracking-wider sm:text-[9px]">MBPS WIFI</div>
+                  <div className="font-display text-2xl font-extrabold sm:text-[28px]">100+</div>
+                  <div className="text-[9px] font-bold uppercase tracking-wider">MBPS WIFI</div>
                 </div>
               </div>
 
@@ -130,10 +166,10 @@ export function HeroSection() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full border border-obsidian/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian shadow-xs">
                     <span className="h-2 w-2 rounded-full bg-rose-500" />
-                    Digidreams Cafe &amp; Space
+                    Sukoharjo Space — 17 Meja
                   </span>
-                  <span className="text-[11px] font-medium text-slate-600">
-                    {isSipping ? 'Sruput es kopi dulu...' : 'Klik buat sruput kopi'}
+                  <span className="rounded-full bg-brand-light px-2.5 py-1 text-[11px] font-semibold text-brand">
+                    {isSipping ? 'Sruput es kopi dulu...' : '✦ Geser kursor / klik maskot'}
                   </span>
                 </div>
 
@@ -217,7 +253,7 @@ export function HeroSection() {
                 </div>
 
                 <div className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white bg-brand px-5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-white shadow-md">
-                  {isRenovating ? 'Buka kembali segera' : `Buka sampai ${SITE_CONFIG.operational.hours.split('–')[1]?.trim() ?? '02:00 WIB'}`}
+                  Buka Sampai 02:00 WIB
                 </div>
               </div>
             </div>
@@ -237,7 +273,7 @@ export function HeroSection() {
                 <span className="text-volt">•</span>
                 <span className="text-white/95">PARKIR 100% GRATIS</span>
                 <span className="text-volt">•</span>
-                <span className="text-volt">JAM NORMAL 09:00–02:00 WIB</span>
+                <span className="text-volt">NGOPI. NUGAS. SAMPAI 02:00.</span>
                 <span className="text-volt">•</span>
                 <span className="text-white/95">AIR MINUM REFILL GRATIS</span>
                 <span className="text-volt">•</span>
