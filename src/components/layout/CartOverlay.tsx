@@ -123,8 +123,8 @@ export function CartOverlay() {
     <>
       {/* Floating Bottom WhatsApp Cart Bar */}
       {totalQty > 0 && (
-        <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-40 px-4">
-          <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-full border border-white/15 bg-obsidian px-5 py-3 text-white shadow-2xl">
+        <div className="pointer-events-none fixed bottom-3 left-0 right-0 z-40 px-4">
+          <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-full border border-white/15 bg-obsidian/95 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md">
             <button type="button" onClick={openCart} className="flex items-center gap-3 text-left">
               <span className="tabular-nums flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
                 {totalQty}

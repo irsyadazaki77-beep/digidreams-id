@@ -29,13 +29,17 @@ export function Navbar() {
         setScrollPct(Math.min(100, Math.max(0, (top / denom) * 100)));
       }
 
-      // Lightweight scrollspy for active section indicator
-      const offset = top + 120;
+      // Accurate viewport-relative scrollspy (triggers when section enters upper-middle reading zone)
+      const probe = Math.max(160, Math.round(window.innerHeight * 0.36));
       let current = '';
-      for (const item of NAV_LINKS) {
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= offset) {
-          current = item.id;
+      if (top + window.innerHeight >= doc.scrollHeight - 48) {
+        current = NAV_LINKS[NAV_LINKS.length - 1].id;
+      } else {
+        for (const item of NAV_LINKS) {
+          const el = document.getElementById(item.id);
+          if (el && el.getBoundingClientRect().top <= probe) {
+            current = item.id;
+          }
         }
       }
       setActiveId(current);
@@ -64,6 +68,7 @@ export function Navbar() {
             height={32}
             loading="eager"
             decoding="sync"
+            fetchPriority="high"
             className="block h-7 w-auto shrink-0 sm:h-8"
           />
         </a>

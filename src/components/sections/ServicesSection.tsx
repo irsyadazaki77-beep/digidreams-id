@@ -6,7 +6,7 @@ export function ServicesSection() {
     <section id="layanan" className="border-t border-obsidian/10 bg-sand py-11 sm:py-14">
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center rounded-full border border-obsidian/10 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
+          <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
             05 — Layanan Digital &amp; Mitra
           </span>
           <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">

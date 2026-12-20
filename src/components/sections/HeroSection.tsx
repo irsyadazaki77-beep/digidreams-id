@@ -226,18 +226,18 @@ export function HeroSection() {
           <div className="marquee-track items-center text-[14px] font-extrabold uppercase tracking-[0.06em] sm:text-base">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-6 px-3" aria-hidden={dup === 1}>
-                <span className="text-white">WIFI 100+ MBPS</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-volt">17 MEJA BERCOLOKAN</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-emerald-400">PARKIR 100% GRATIS</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-sky-400">NGOPI. NUGAS. SAMPAI 02:00.</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-white">AIR MINUM REFILL GRATIS</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-volt">SUKOHARJO</span>
-                <span className="text-slate-500">•</span>
+                <span className="text-white/95">WIFI 100+ MBPS</span>
+                <span className="text-volt">•</span>
+                <span className="text-white/95">17 MEJA BERCOLOKAN</span>
+                <span className="text-volt">•</span>
+                <span className="text-white/95">PARKIR 100% GRATIS</span>
+                <span className="text-volt">•</span>
+                <span className="text-volt">NGOPI. NUGAS. SAMPAI 02:00.</span>
+                <span className="text-volt">•</span>
+                <span className="text-white/95">AIR MINUM REFILL GRATIS</span>
+                <span className="text-volt">•</span>
+                <span className="text-white/95">SUKOHARJO</span>
+                <span className="text-volt">•</span>
               </div>
             ))}
           </div>

@@ -26,7 +26,7 @@ export function MemberSection() {
     <section id="member" className="obsidian-grid py-11 text-white sm:py-14">
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center rounded-full bg-volt px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-obsidian">
+          <span className="inline-flex items-center rounded-full border border-volt/35 bg-volt/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
             04 — Member Digizens
           </span>
           <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-white sm:text-5xl">

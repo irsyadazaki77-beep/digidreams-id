@@ -9,7 +9,8 @@ export function ClosingSection() {
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="grid items-center gap-7 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center rounded-full bg-volt px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-obsidian">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
+              <span className="h-2 w-2 rounded-full bg-volt" />
               Buka Setiap Hari · {SITE_CONFIG.operational.hours}
             </span>
             <h2 className="font-display mt-3 text-5xl font-extrabold uppercase leading-[0.92] text-white sm:text-6xl">

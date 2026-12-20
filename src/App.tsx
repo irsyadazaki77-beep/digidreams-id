@@ -6,6 +6,7 @@ import { HeroSection } from './components/sections/HeroSection';
 import { MenuSection } from './components/sections/MenuSection';
 import { PartnerStrip } from './components/sections/PartnerStrip';
 import { SpaceSection } from './components/sections/SpaceSection';
+import { ComparisonSection } from './components/sections/ComparisonSection';
 import { SeatingSection } from './components/sections/SeatingSection';
 import { MemberSection } from './components/sections/MemberSection';
 import { ServicesSection } from './components/sections/ServicesSection';
@@ -21,6 +22,7 @@ export default function App() {
         <MenuSection />
         <PartnerStrip />
         <SpaceSection />
+        <ComparisonSection />
         <SeatingSection />
         <MemberSection />
         <ServicesSection />

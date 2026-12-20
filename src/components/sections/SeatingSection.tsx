@@ -114,7 +114,7 @@ class Live3DErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-[420px] flex-col items-center justify-center bg-cream px-6 py-10 text-center sm:min-h-[480px]">
+        <div className="flex min-h-[420px] flex-col items-center justify-center bg-cream px-6 pb-20 pt-10 text-center sm:min-h-[480px]">
           <p className="font-display text-2xl font-extrabold uppercase text-obsidian">Denah 3D Belum Tersedia</p>
           <p className="mt-2 max-w-md text-sm text-slate-600">
             Tampilan denah 3D belum bisa dimuat di perangkat atau browser ini. Kamu tetap bisa memilih meja lewat Grid 2D atau buka Peta Meja langsung.
@@ -203,7 +203,7 @@ export function SeatingSection({ liveStatusMap, render3DView }: SeatingSectionPr
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center rounded-full bg-volt px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-obsidian">
+            <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
               03 — Denah 4 Zona · 17 Meja
             </span>
             <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">

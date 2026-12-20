@@ -79,7 +79,7 @@ export function SpaceSection() {
       <div className="mx-auto max-w-[1160px] px-5">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <span className="inline-flex items-center rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
+            <span className="inline-flex items-center rounded-full border border-brand/15 bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
               02 — Ruang &amp; Fasilitas
             </span>
             <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
@@ -107,7 +107,7 @@ export function SpaceSection() {
         </div>
 
         {/* Framed Editorial 4:5 Photo Grid */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+        <div className={`mt-6 grid grid-cols-2 gap-3.5 sm:gap-4 ${showAllPhotos ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
           {visiblePhotos.map((photo, index) => (
             <figure
               key={photo.src}
@@ -133,10 +133,10 @@ export function SpaceSection() {
         </div>
 
         {/* Compact Warm-Cream 9-Facility Panel + Quick Activity Shortcuts (eliminates repetitive 3rd block) */}
-        <div className="panel-clean mt-8 rounded-3xl bg-cream p-6 sm:p-7">
+        <div className="panel-clean mt-8 rounded-3xl bg-white p-6 sm:p-7">
           <div className="flex flex-col justify-between gap-2 border-b border-obsidian/10 pb-4 md:flex-row md:items-end">
             <div>
-              <span className="inline-flex items-center rounded-full bg-volt px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-obsidian">
+              <span className="inline-flex items-center rounded-full border border-obsidian/10 bg-cream px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-obsidian">
                 Sudah Siap Pakai
               </span>
               <h3 className="font-display mt-2 text-3xl font-extrabold uppercase text-obsidian sm:text-4xl">
@@ -150,7 +150,7 @@ export function SpaceSection() {
             {FACILITIES.map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-2xl border border-obsidian/10 bg-white px-4 py-3 transition-colors hover:border-brand/40"
+                className="flex items-center gap-3 rounded-2xl border border-obsidian/10 bg-cream/65 px-4 py-3 transition-colors hover:border-brand/40 hover:bg-cream"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand">
                   <Icon className="h-4 w-4" />
@@ -166,7 +166,7 @@ export function SpaceSection() {
                 key={label}
                 type="button"
                 onClick={() => handleSegmentJump(targetId, menuTab)}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-obsidian/10 bg-white px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-light/40"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-obsidian/10 bg-cream/65 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-light/40"
               >
                 <div className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-obsidian text-volt">

@@ -23,7 +23,7 @@ const OFFICIAL_LINKS = [
 
 export function ContactFooter() {
   return (
-    <footer className="border-t border-white/10 bg-obsidian pb-20 text-slate-300">
+    <footer className="border-t border-white/10 bg-obsidian pb-24 text-slate-300">
       <div className="mx-auto grid max-w-[1160px] gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <a href="#top" aria-label="Kembali ke atas" className="inline-block">

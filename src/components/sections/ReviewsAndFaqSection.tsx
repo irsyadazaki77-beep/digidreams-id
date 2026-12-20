@@ -1,31 +1,63 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, MessageCircle, Star } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Clock,
+  Gift,
+  MessageCircle,
+  Star,
+  Users,
+} from 'lucide-react';
 import { FAQS, TESTIMONIAL_GROUPS, TESTIMONIALS, type TestimonialGroup } from '../../data/testimonialsFaq';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
-const FAQ_CHIP_LABELS: Record<string, string> = {
-  'Q.01': 'Fasilitas apa aja?',
-  'Q.02': 'Kopi enak di Sukoharjo?',
-  'Q.03': 'Jam buka tiap hari?',
-  'Q.04': 'Bisa langsung datang?',
-  'Q.05': 'Harga meja & menu?',
-  'Q.06': 'Jarak dari Solo?',
-  'Q.07': 'Cocok buat nugas?',
-  'Q.08': 'Bisa pesan antar?',
-  'Q.09': 'Metode pembayaran?',
-  'Q.10': 'Cara daftar member?',
-};
+const COMPACT_FAQ_CODES = ['Q.04', 'Q.06', 'Q.08', 'Q.09', 'Q.10'] as const;
 
 const AVATAR_TONES = [
   'bg-brand text-white',
-  'bg-obsidian text-volt',
-  'bg-volt text-obsidian',
+  'bg-obsidian text-white',
+  'bg-brand-light text-brand border border-brand/15',
 ] as const;
+
+const VISIT_STEPS = [
+  {
+    step: '01',
+    title: 'Langsung datang & pilih spot',
+    desc: 'Bebas duduk indoor AC, sofa L, lesehan, atau outdoor—tanpa wajib reservasi dulu.',
+  },
+  {
+    step: '02',
+    title: 'Pesan menu atau paket meja',
+    desc: 'Bayar mudah di kasir (QRIS, VA, Debit, Cash) atau pesan cepat lewat keranjang WA.',
+  },
+  {
+    step: '03',
+    title: 'Connect WiFi & mulai produktif',
+    desc: 'WiFi 100+ Mbps, colokan tiap meja, plus free refill air mineral & board game gratis.',
+  },
+] as const;
+
+function getJakartaOpenStatus(): { isOpen: boolean; label: string } {
+  try {
+    const hourStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jakarta',
+      hour: 'numeric',
+      hour12: false,
+    }).format(new Date());
+    const hour = Number.parseInt(hourStr, 10);
+    const isOpen = hour >= 9 || hour < 2;
+    return isOpen
+      ? { isOpen: true, label: 'Sedang Buka · Tutup 02:00 WIB' }
+      : { isOpen: false, label: 'Buka Lagi Pukul 09:00 WIB' };
+  } catch {
+    return { isOpen: true, label: 'Buka Setiap Hari · 09:00 – 02:00 WIB' };
+  }
+}
 
 export function ReviewsAndFaqSection() {
   const [group, setGroup] = useState<TestimonialGroup>('Semua');
   const [showAllReviews, setShowAllReviews] = useState(false);
-  const [activeFaqIndex, setActiveFaqIndex] = useState(0);
+  const [openFaqCode, setOpenFaqCode] = useState<string>(COMPACT_FAQ_CODES[0]);
 
   const filteredReviews = useMemo(
     () => (group === 'Semua' ? TESTIMONIALS : TESTIMONIALS.filter((t) => t.group === group)),
@@ -33,7 +65,13 @@ export function ReviewsAndFaqSection() {
   );
 
   const visibleReviews = showAllReviews ? filteredReviews : filteredReviews.slice(0, 3);
-  const currentFaq = FAQS[activeFaqIndex] ?? FAQS[0];
+
+  const compactFaqs = useMemo(
+    () => FAQS.filter((faq) => (COMPACT_FAQ_CODES as readonly string[]).includes(faq.code)),
+    [],
+  );
+
+  const openStatus = useMemo(() => getJakartaOpenStatus(), []);
 
   return (
     <>
@@ -42,7 +80,7 @@ export function ReviewsAndFaqSection() {
         <div className="mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <span className="inline-flex items-center rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
+              <span className="inline-flex items-center rounded-full border border-brand/15 bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
                 06 — Kata Mereka
               </span>
               <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
@@ -130,100 +168,144 @@ export function ReviewsAndFaqSection() {
         </div>
       </section>
 
-      {/* 07 — Compact Quick-Chip "Tanya Stickman" FAQ */}
+      {/* 07 — Panduan Kunjungan Cepat + Ringkasan 5 Info Utama */}
       <section id="faq" className="border-t border-obsidian/10 bg-cream py-11 sm:py-14">
         <div className="mx-auto max-w-[1160px] px-5">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
-              <span className="inline-flex items-center rounded-full bg-volt px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-obsidian">
-                07 — Tanya Stickman
+              <span className="inline-flex items-center rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
+                07 — Panduan Kunjungan &amp; Info Cepat
               </span>
               <h2 className="font-display mt-2.5 text-4xl font-extrabold uppercase leading-[0.95] text-obsidian sm:text-5xl">
-                Punya Pertanyaan? Pilih Topiknya
+                Baru Pertama Kali ke Digidreams?
               </h2>
             </div>
-            <a
-              href={SITE_CONFIG.links.waGeneral}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>Tanya Langsung via WhatsApp</span>
-            </a>
+            <span className="inline-flex items-center gap-2 self-start rounded-full border border-obsidian/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian shadow-2xs md:self-auto">
+              <span
+                className={`h-2 w-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : 'bg-amber-500'}`}
+              />
+              <span>{openStatus.label}</span>
+            </span>
           </div>
 
-          <div className="panel-clean mt-6 rounded-3xl bg-white p-5 sm:p-7">
-            <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
-              {/* Left 6 cols: Balanced 2x5 grid of all 10 FAQ topics */}
-              <div className="flex flex-col justify-between lg:col-span-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
-                    Pilih 1 dari {FAQS.length} Topik Populer:
-                  </p>
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {FAQS.map((faq, idx) => {
-                      const active = idx === activeFaqIndex;
-                      return (
-                        <button
-                          key={faq.code}
-                          type="button"
-                          onClick={() => setActiveFaqIndex(idx)}
-                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
-                            active
-                              ? 'border-brand bg-brand text-white shadow-xs'
-                              : 'border-obsidian/10 bg-cream/70 text-slate-800 hover:border-brand/50 hover:bg-cream'
-                          }`}
-                        >
-                          {FAQ_CHIP_LABELS[faq.code] || faq.code}
-                        </button>
-                      );
-                    })}
-                  </div>
+          <div className="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start">
+            {/* Left 6 cols: Practical First-Timer Guide + Quiet/Peak Hours + Promo/Event CTA */}
+            <div className="panel-clean rounded-3xl bg-white p-5 sm:p-6 lg:col-span-6">
+              <div className="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-3.5">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-brand">
+                  Alur Kunjungan 3 Langkah
+                </p>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                  <Clock className="h-3.5 w-3.5 text-brand" />
+                  <span>{SITE_CONFIG.operational.hours}</span>
+                </span>
+              </div>
+
+              <ol className="mt-4 space-y-3">
+                {VISIT_STEPS.map((item) => (
+                  <li
+                    key={item.step}
+                    className="flex items-start gap-3 rounded-2xl border border-obsidian/8 bg-cream/60 px-3.5 py-3"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-obsidian font-mono text-[11px] font-bold text-volt">
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-obsidian sm:text-sm">{item.title}</p>
+                      <p className="mt-0.5 text-xs leading-5 text-slate-600">{item.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              {/* Best Time to Visit + Quick Actions */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl border border-obsidian/8 bg-brand-light/45 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand">09:00 – 17:00</p>
+                  <p className="mt-0.5 text-xs font-bold text-obsidian">Tenang · Fokus Deep Work</p>
+                </div>
+                <div className="rounded-2xl border border-obsidian/8 bg-cream p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">18:00 – 02:00</p>
+                  <p className="mt-0.5 text-xs font-bold text-obsidian">Ramai · Nugas &amp; Nongkrong</p>
                 </div>
               </div>
 
-              {/* Right 6 cols: Equal-height Stickman Answer Panel */}
-              <div className="flex lg:col-span-6">
-                <div className="flex w-full flex-col justify-between rounded-2xl border border-brand/15 bg-brand-light/65 p-5">
-                  <div>
-                    <div className="flex items-center gap-3.5">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-volt">
-                        <svg viewBox="0 0 80 80" className="h-10 w-10" aria-hidden="true">
-                          <circle cx="40" cy="46" r="18" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
-                          <path d="M22 42 C22 28 31 21 40 22 C49 23 57 29 58 40 C46 37 33 38 22 42 Z" fill="#1664FE" stroke="#0F172A" strokeWidth="2.6" />
-                          <circle cx="40" cy="18" r="4.5" fill="#1664FE" stroke="#0F172A" strokeWidth="2.4" />
-                          <circle cx="35" cy="47" r="2.2" fill="#0F172A" />
-                          <circle cx="46" cy="47" r="2.2" fill="#0F172A" />
-                          <path d="M35 54 Q40.5 59 46 53.5" fill="none" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-brand">
-                          Jawaban Stickman · {currentFaq.code}
+              <div className="mt-4 flex flex-wrap gap-2.5 border-t border-obsidian/10 pt-4">
+                <a
+                  href={SITE_CONFIG.links.promo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                >
+                  <Gift className="h-3.5 w-3.5" />
+                  <span>Lihat Promo Terbaru</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={SITE_CONFIG.links.waGeneral}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-obsidian/15 bg-cream px-4 py-2.5 text-xs font-semibold text-obsidian transition-colors hover:border-brand hover:text-brand"
+                >
+                  <Users className="h-3.5 w-3.5 text-brand" />
+                  <span>Booking Rombongan</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right 6 cols: Ultra-Compact 5-Item Accordion FAQ */}
+            <div className="panel-clean rounded-3xl bg-white p-5 sm:p-6 lg:col-span-6">
+              <div className="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-3.5">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">
+                  Info Ringkas ({compactFaqs.length} Hal Paling Sering Ditanya)
+                </p>
+              </div>
+
+              <div className="mt-3 divide-y divide-obsidian/10">
+                {compactFaqs.map((faq) => {
+                  const isOpen = openFaqCode === faq.code;
+                  return (
+                    <div key={faq.code} className="py-2.5 first:pt-1 last:pb-1">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaqCode(isOpen ? '' : faq.code)}
+                        className="flex w-full items-center justify-between gap-3 py-1.5 text-left"
+                      >
+                        <span
+                          className={`text-xs font-bold leading-snug transition-colors sm:text-sm ${
+                            isOpen ? 'text-brand' : 'text-obsidian hover:text-brand'
+                          }`}
+                        >
+                          {faq.question}
                         </span>
-                        <h3 className="mt-0.5 text-sm font-bold leading-snug text-obsidian sm:text-base">
-                          {currentFaq.question}
-                        </h3>
-                      </div>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-brand' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="pb-1.5 pr-4 pt-1 text-xs leading-6 text-slate-600 sm:text-[13px]">
+                          {faq.answer}
+                        </p>
+                      )}
                     </div>
+                  );
+                })}
+              </div>
 
-                    <p className="mt-3.5 text-sm leading-7 text-slate-800">{currentFaq.answer}</p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-obsidian/10 pt-3.5 text-xs font-medium text-slate-700">
-                    <span>Masih butuh info detail lainnya?</span>
-                    <a
-                      href={SITE_CONFIG.links.waGeneral}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-bold text-brand hover:underline"
-                    >
-                      <span>Chat Staf WA</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </div>
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-light/45 px-4 py-3 text-xs">
+                <span className="font-medium text-slate-700">Masih ada pertanyaan lain?</span>
+                <a
+                  href={SITE_CONFIG.links.waGeneral}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 font-bold text-brand hover:underline"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>Chat Staf WA</span>
+                </a>
               </div>
             </div>
           </div>
